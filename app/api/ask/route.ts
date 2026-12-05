@@ -140,7 +140,7 @@ const TOOLS = [
         standard: { type: 'string', description: '시리즈 코드 (예: TSD-G, TSE-H)' },
         xd: { type: 'integer', enum: [3, 5, 10, 15, 20], description: '드릴 깊이 배수' },
         coolant: { type: 'boolean', description: '내부 급유(오일홀) 드릴만' },
-        shape: { type: 'string', enum: ['point', 'square', 'ball', 'corner', 'straight', 'helical'] },
+        shape: { type: 'string', enum: ['point', 'flat180', 'step', 'spot90', 'square', 'ball', 'corner', 'rougher', 'highfeed', 'conical', 'chamfer90', 'thread', 'straight', 'helical', 'drillreamer'] },
         media: { type: 'string', description: '피삭재 원문 (예: SUS304, SKD11 HRC60)' },
       },
       required: [],

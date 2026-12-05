@@ -40,11 +40,24 @@ test('폴백 — 품번·피삭재·수량이 다 있으면 spec, 피삭재는 I
   if (r.kind === 'spec') { assert.equal(r.mat, 'P'); assert.equal(r.qty, 10); }
 });
 
-test('폴백 — 구멍 치수만 주면 드릴을 찾는다 (SUS는 오일홀)', async () => {
+test('폴백 — 구멍 치수만 주면 드릴을 찾는다 (피삭재·깊이·직경별 시리즈)', async () => {
   const { nearestByDims } = await import('../lib/triage');
-  const s = nearestByDims({ id: 8.5, w: 40 }, 'SUS304 ⌀8.5 깊이 40 드릴')!;
-  assert.ok(s, '찾음');
-  assert.match(s.no, /^TSD-G-5DC-08\.5$/);
+  const pick = (id: number, w: number, raw: string) => nearestByDims({ id, w }, raw)?.no;
+  assert.equal(pick(8.5, 40, 'SUS304 ⌀8.5 깊이 40 드릴'), 'TSD-SU-5DC-08.5', 'SUS 5D → 스테인리스 전용');
+  assert.equal(pick(8.5, 40, 'S45C ⌀8.5 깊이 40 드릴'), 'TSD-G-5D-08.5', '강 5D → 범용');
+  assert.equal(pick(8, 60, 'S45C ⌀8 깊이 60 드릴'), 'TSD-G-8DC-08.0', '7.5D → 8D 오일홀');
+  assert.equal(pick(6, 100, 'SCM440 ⌀6 깊이 100'), 'TSD-DH-20DC-06.0', '16.7D → 20D 심공');
+  assert.equal(pick(1.5, 10, '⌀1.5 깊이 10 드릴'), 'TSD-MC-10DC-01.5', '⌀3 미만 → 마이크로');
+  assert.equal(pick(10, 15, 'SKD11 HRC60 ⌀10 깊이 15 드릴'), 'TSD-HD-3D-10.0', '고경도 → TSD-HD');
+  assert.equal(pick(10, 15, '⌀10 평저 드릴 깊이 15'), 'TSD-FB-2D-10.0', '평저 요청 → TSD-FB');
+});
+
+test('카탈로그 — 시리즈 코드는 정확히 일치 (TSE-H가 TSE-HP·HF를 끌어오지 않음)', async () => {
+  const { search, findPartKey } = await import('../lib/catalog/search');
+  assert.ok(search({ standard: 'TSE-H', id_mm: 10 }).exact.every(r => r.std === 'TSE-H'));
+  assert.equal(findPartKey('TSD-ST M8'), 'TSD-ST-M8-06.8');
+  assert.equal(findPartKey('TSE-TM-M10'), 'TSE-TM-M10-07.9');
+  assert.equal(findPartKey('TSD-MC-10DC-1.2'), 'TSD-MC-10DC-01.2');
 });
 
 test('폴백 — 절삭 조건 질문은 계산 결과, 숫자는 계산에서', async () => {

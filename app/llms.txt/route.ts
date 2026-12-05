@@ -22,6 +22,21 @@ const SERIES_EN: Record<string, string> = {
   'TSE-AL': '3-flute end mill for aluminium',
   'TSR-ST': 'straight-flute H7 reamer',
   'TSR-HX': 'helical-flute H7 reamer',
+  'TSD-SU': 'through-coolant drill for stainless steel, 3xD · 5xD',
+  'TSD-NT': 'through-coolant drill for heat-resistant alloys and titanium, 3xD · 5xD',
+  'TSD-HD': 'drill for hardened steel HRC 50–65',
+  'TSD-FB': 'flat-bottom 180° drill, 2xD · 3xD',
+  'TSD-MC': 'micro drill Ø0.5–2.9, 5xD / 10xD / 20xD',
+  'TSD-ST': 'tap-drill + 90° chamfer step drill, M3–M16',
+  'TSE-HP': '6-flute variable-helix end mill for dynamic (trochoidal) milling',
+  'TSE-RF': 'chip-splitting roughing end mill',
+  'TSE-HF': 'high-feed end mill',
+  'TSE-LN': 'long-neck ball and square end mill Ø1–6',
+  'TSE-MC': 'micro end mill Ø0.2–0.9',
+  'TSE-BR': '5-axis conical taper-ball end mill',
+  'TSE-CH': '90° chamfer mill',
+  'TSE-TM': 'thread mill, M3–M16',
+  'TSR-DR': 'drill-reamer for H7 holes without pre-drilling, Ø3–12',
 };
 
 export function GET() {

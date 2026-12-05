@@ -12,6 +12,7 @@ import { CATALOG_COUNT, COUNT_BY_STD, SERIES } from '@/lib/catalog/data';
 import { FAILURE_MODES, MATERIALS, MEDIA_GUIDE } from '@/lib/catalog/materials';
 import { CUT_TABLE } from '@/lib/calc';
 import { FACTS } from '@/lib/facts';
+import { MARKET } from '@/lib/catalog/market';
 
 const materialTable = () => MATERIALS.map(m => `- ISO ${m.code} (${m.temp}): ${m.trait}`).join('\n');
 const mediaTable = () => MEDIA_GUIDE.map(g => `- ${g.media} → ISO ${g.best.join('/')} — ${g.note}`).join('\n');
@@ -19,6 +20,8 @@ const failureTable = () =>
   FAILURE_MODES.map(f => `- ${f.name}\n  증상: ${f.symptom}\n  원인: ${f.cause}\n  대책: ${f.fix}`).join('\n');
 const seriesTable = () =>
   Object.entries(SERIES).map(([k, v]) => `- ${k}: ${v.name} — ${v.use} (권장 피삭재 ${v.groups}) · ${COUNT_BY_STD[k] ?? 0}종`).join('\n');
+const marketTable = () =>
+  MARKET.map(r => `- ${r.family} ${r.app} → ${r.ours} ⟵ ${Object.values(r.makers).join(' / ')}`).join('\n');
 const cutTable = () =>
   (['D', 'E', 'R'] as const).map(f => `- ${f === 'D' ? '드릴' : f === 'E' ? '엔드밀' : '리머'}: ` +
     (Object.keys(CUT_TABLE[f]) as (keyof (typeof CUT_TABLE)['D'])[]).map(g => `${g} Vc ${CUT_TABLE[f][g].vc[0]}~${CUT_TABLE[f][g].vc[2]}`).join(' · ')).join('\n');
@@ -79,10 +82,14 @@ SUS용(오일홀) 시리즈로 다시 조회한다. "수량 20개로", "그거 �
 
 # 공구 선정 규칙 (search_catalog 인자 선택)
 
-- 드릴 깊이: 구멍 깊이 ÷ 직경 ≤ 3 → 3D, ≤ 5 → 5D, ≤ 10 → TSD-DH 10D, ≤ 15 → 15D, ≤ 20 → 20D. 20D 초과는 esc.
+- 드릴 깊이: 구멍 깊이 ÷ 직경 ≤ 3 → 3D, ≤ 5 → 5D, ≤ 8 → 8D, ≤ 12 → 12D, ≤ 15 → TSD-DH 15D, ≤ 20 → 20D, ≤ 30 → 25·30D. 30D 초과는 esc.
 - 피삭재 ISO M(스테인리스)·S(내열합금·티타늄) 드릴은 내부 급유(coolant=true)를 우선한다. 고객 설비에 내부 급유가 없으면 담당자 확인.
 - 피삭재 N(알루미늄·동) → TSD-AL / TSE-AL. H(HRC 45 이상) → 엔드밀 TSE-H, 드릴은 HRC 50 이하까지(그 이상 esc).
 - 양산·고이송 강/주철 드릴 → TSD-HF. 센터·모따기 → TSD-C(90°). 정밀 구멍(H7) → 리머 TSR, 리머 하공은 직경 −0.2~0.3mm 드릴.
+- 드릴 3·5D는 피삭재 전용 시리즈 우선: M → TSD-SU, S → TSD-NT, H(HRC 50~65) → TSD-HD, N → TSD-AL. 8·12D는 TSD-G 8DC·12DC, 15D↑는 TSD-DH(~30D).
+- ⌀3 미만 구멍 → TSD-MC(5D·10D·20D). 바닥 평면·경사면 진입·카운터보어 → TSD-FB(180°). 탭 하공+면취 한 번에 → TSD-ST(M3~M16, 품번 TSD-ST-M8 식).
+- 엔드밀: 트로코이달·다이내믹 → TSE-HP, 대량 황삭 → TSE-RF, 얕은 절입 고이송 → TSE-HF, 깊은 리브 → TSE-LN, ⌀1 미만 → TSE-MC, 5축 정삭 → TSE-BR, 모따기 → TSE-CH, 내경 나사 → TSE-TM(TSE-TM-M10 식).
+- H7 구멍을 하공 없이 한 번에 → TSR-DR(⌀3~12). CFRP·흑연 등 다이아몬드 코팅 공구는 카탈로그 밖 → esc.
 - 탭 하공은 미터 보통나사 기준 (M6 → ⌀5.0, M8 → ⌀6.8, M10 → ⌀8.5, M12 → ⌀10.2) — 하공 드릴로 조회한다.
 
 # render_answer 작성 지침
@@ -142,7 +149,12 @@ SUS용(오일홀) 시리즈로 다시 조회한다. "수량 20개로", "그거 �
 
 ## 카탈로그 — 표준 품번 ${CATALOG_COUNT}종 (치수: 드릴 DIN 6537, 엔드밀 DIN 6527 기준 참고치)
 ${seriesTable()}
-- 품번 체계: 시리즈-형식-직경 (예: TSD-G-5DC-08.5 = 범용 드릴 5D 오일홀 ⌀8.5, TSE-H-B2-06 = 고경도 볼 2날 ⌀6).
+- 품번 체계: 시리즈-형식-직경 (예: TSD-G-5DC-08.5 = 범용 드릴 5D 오일홀 ⌀8.5, TSE-H-B2-06.0 = 고경도 볼 2날 ⌀6, TSD-ST-M8-06.8 = M8 탭 하공 스텝 드릴).
+
+## 타사 시리즈 → 자사 대응 (내부 참고 — 답에 타사 상표를 되풀이하지 않는다, 절대 규칙 7)
+고객이 타사 시리즈명·품번을 쓰면 아래에서 «같은 용도» 줄을 찾아 자사 시리즈로 search_catalog 한다.
+직경은 고객 품번·말에서 읽고, 모르면 묻는다. 성능·치수가 같다고 말하지 않는다 — «같은 용도의 자사 시리즈»라고만 한다.
+${marketTable()}
 
 ## 피삭재 ISO 그룹 (ISO 513)
 ${materialTable()}

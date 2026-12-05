@@ -101,6 +101,58 @@ for (const d of range(3.0, 20.0, 0.5)) {
   list.push(rec('D', 'TSD-PR', '3DC', d, m.l1, m.l, m.sh, 2, 3, 'point', true, SRC_DIN6537));
 }
 
+// TSD-G 중간 깊이 8D·12D 오일홀 — ⌀3.0–16.0, 0.5mm 단위
+const deep = (d: number, xd: number) => {
+  const l1 = Math.round(d * xd + d * 1.5);
+  const sh = d <= 6 ? 6 : d <= 8 ? 8 : d <= 10 ? 10 : d <= 12 ? 12 : d <= 14 ? 14 : 16;
+  return { l1, l: Math.round(l1 + 36 + sh * 0.5), sh };
+};
+for (const d of range(3.0, 16.0, 0.5)) {
+  for (const xd of [8, 12]) {
+    const m = deep(d, xd);
+    list.push(rec('D', 'TSD-G', `${xd}DC`, d, m.l1, m.l, m.sh, 2, xd, 'point', true, SRC_IND));
+  }
+}
+// TSD-DH 초심공 25D·30D — ⌀3.0–10.0, 0.5mm 단위
+for (const d of range(3.0, 10.0, 0.5)) {
+  for (const xd of [25, 30]) {
+    const m = deep(d, xd);
+    list.push(rec('D', 'TSD-DH', `${xd}DC`, d, m.l1, m.l, m.sh, 2, xd, 'point', true, SRC_IND));
+  }
+}
+// TSD-SU 스테인리스 전용 · TSD-NT 내열합금·티타늄 전용 — 오일홀 3D·5D, ⌀3.0–16.0, 0.5mm 단위
+for (const std of ['TSD-SU', 'TSD-NT']) {
+  for (const d of range(3.0, 16.0, 0.5)) {
+    for (const xd of [3, 5] as const) {
+      const m = din6537(d, xd);
+      list.push(rec('D', std, `${xd}DC`, d, m.l1, m.l, m.sh, 2, xd, 'point', true, SRC_DIN6537));
+    }
+  }
+}
+// TSD-HD 고경도강(HRC 50–65) 드릴 3D — ⌀3.0–12.0, 0.5mm 단위
+for (const d of range(3.0, 12.0, 0.5)) {
+  const m = din6537(d, 3);
+  list.push(rec('D', 'TSD-HD', '3D', d, m.l1, m.l, m.sh, 2, 3, 'point', false, SRC_DIN6537));
+}
+// TSD-FB 평저(180°) 드릴 — 2D 일반 / 3D 오일홀, ⌀3.0–20.0, 0.5mm 단위
+for (const d of range(3.0, 20.0, 0.5)) {
+  const m = din6537(d, 3);
+  list.push(rec('D', 'TSD-FB', '2D', d, Math.round(d * 2 + 4), m.l, m.sh, 2, 2, 'flat180', false, SRC_IND));
+  if (d >= 4) list.push(rec('D', 'TSD-FB', '3DC', d, m.l1, m.l, m.sh, 2, 3, 'flat180', true, SRC_DIN6537));
+}
+// TSD-MC 마이크로 드릴 — 5D 일반 ⌀0.5–2.9 / 10D·20D 오일홀 ⌀1.0–2.9, 0.1mm 단위, 생크 3mm
+for (const d of range(0.5, 2.9, 0.1)) {
+  list.push(rec('D', 'TSD-MC', '5D', d, Math.round(d * 5 * 10 + 15) / 10, 38, 3, 2, 5, 'point', false, SRC_IND));
+  if (d >= 1.0) {
+    for (const xd of [10, 20]) list.push(rec('D', 'TSD-MC', `${xd}DC`, d, Math.round(d * (xd + 1.5) * 10) / 10, xd === 10 ? 50 : 70, 3, 2, xd, 'point', true, SRC_IND));
+  }
+}
+// TSD-ST 탭 하공 + 90° 면취 일체 스텝 드릴 — 미터 보통나사 M3–M16 (key의 직경 = 하공 직경)
+for (const [mz, dd] of [[3, 2.5], [4, 3.3], [5, 4.2], [6, 5.0], [8, 6.8], [10, 8.5], [12, 10.2], [14, 12.0], [16, 14.0]] as [number, number][]) {
+  const m = din6537(mz, 3);
+  list.push({ ...rec('D', 'TSD-ST', `M${mz}`, dd, Math.round(dd * 3 + 4), m.l + 4, Math.max(6, Math.ceil(mz)), 2, 3, 'step', mz >= 6, SRC_IND), note: `탭 하공 ⌀${dd} + 90° 면취 ⌀${mz + 0.5}` });
+}
+
 // ── 엔드밀 ────────────────────────────────────────────
 const EM_D = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16, 20];
 const emDims = (d: number) => {
@@ -131,6 +183,48 @@ for (const std of ['TSE-H', 'TSE-S']) {
   }
 }
 
+// TSE-HP 다이내믹(트로코이달) 가변리드 6날 — 스퀘어·코너R, ⌀6–20
+for (const d of [6, 8, 10, 12, 16, 20]) {
+  const m = emDims(d);
+  list.push(rec('E', 'TSE-HP', 'SQ6', d, Math.round(d * 3), m.l + 8, m.sh, 6, 0, 'square', false, SRC_DIN6527));
+  list.push({ ...rec('E', 'TSE-HP', 'CR6', d, Math.round(d * 3), m.l + 8, m.sh, 6, 0, 'corner', false, SRC_DIN6527), note: `R${d <= 8 ? 0.5 : d <= 12 ? 1.0 : 2.0}` });
+}
+// TSE-RF 황삭 칩 분할 4날 — ⌀6–20
+for (const d of [6, 8, 10, 12, 16, 20]) {
+  const m = emDims(d);
+  list.push(rec('E', 'TSE-RF', 'SQ4', d, Math.round(d * 2.5), m.l, m.sh, 4, 0, 'rougher', false, SRC_DIN6527));
+}
+// TSE-HF 고이송 4날 — ⌀4–16, 짧은 날장
+for (const d of [4, 6, 8, 10, 12, 16]) {
+  const m = emDims(d);
+  list.push({ ...rec('E', 'TSE-HF', 'HF4', d, Math.round(d * 0.8), m.l, m.sh, 4, 0, 'highfeed', false, SRC_IND), note: `등가 R${d <= 6 ? 0.75 : d <= 10 ? 1.0 : 1.5}` });
+}
+// TSE-LN 롱넥 2날 — 볼·스퀘어, ⌀1–6, 넥 길이 8×D
+for (const d of [1, 1.5, 2, 2.5, 3, 4, 5, 6]) {
+  for (const [sfx, shp] of [['B2', 'ball'], ['SQ2', 'square']] as [string, string][]) {
+    list.push({ ...rec('E', 'TSE-LN', sfx, d, Math.max(1, Math.round(d * 1.2 * 10) / 10), d <= 3 ? 60 : 75, 6, 2, 0, shp, false, SRC_IND), note: `넥 길이 ${Math.round(d * 8)}mm` });
+  }
+}
+// TSE-MC 마이크로 2날 — 스퀘어·볼, ⌀0.2–0.9 (0.1mm 단위), 생크 4mm
+for (const d of range(0.2, 0.9, 0.1)) {
+  for (const [sfx, shp] of [['SQ2', 'square'], ['B2', 'ball']] as [string, string][]) {
+    list.push(rec('E', 'TSE-MC', sfx, d, Math.max(0.3, Math.round(d * 1.5 * 10) / 10), 45, 4, 2, 0, shp, false, SRC_IND));
+  }
+}
+// TSE-BR 5축 코니컬 테이퍼 볼 4날 — ⌀6–12 (팁 R은 D의 약 20%)
+for (const d of [6, 8, 10, 12]) {
+  const m = emDims(d);
+  list.push({ ...rec('E', 'TSE-BR', 'TB4', d, Math.round(d * 3), m.l + 15, m.sh, 4, 0, 'conical', false, SRC_IND), note: `팁 R${fmtW(Math.round(d * 0.2 * 2) / 2)} · 테이퍼` });
+}
+// TSE-CH 면취 90° 4날 — ⌀3–16
+for (const d of [3, 4, 6, 8, 10, 12, 16]) {
+  list.push(rec('E', 'TSE-CH', '90', d, Math.round(d * 0.6), d <= 6 ? 50 : 63, Math.max(3, d), 4, 0, 'chamfer90', false, SRC_IND));
+}
+// TSE-TM 나사 밀링 3날 — 미터 보통나사 M3–M16 (key의 직경 = 커터 직경)
+for (const [mz, cd, pitch] of [[3, 2.3, 0.5], [4, 3.0, 0.7], [5, 3.8, 0.8], [6, 4.7, 1.0], [8, 6.3, 1.25], [10, 7.9, 1.5], [12, 9.8, 1.75], [16, 12.0, 2.0]] as [number, number, number][]) {
+  list.push({ ...rec('E', 'TSE-TM', `M${mz}`, cd, Math.round(mz * 2 + pitch * 2), cd <= 6 ? 57 : 72, Math.max(6, Math.ceil(cd)), 3, 0, 'thread', cd >= 6, SRC_IND), note: `M${mz}×${pitch} · 가공 깊이 2×D` });
+}
+
 // ── 리머 ──────────────────────────────────────────────
 // TSR-ST 스트레이트 · TSR-HX 헬리컬, H7 — ⌀3.0–20.0, 0.5mm 단위
 for (const d of range(3.0, 20.0, 0.5)) {
@@ -140,6 +234,12 @@ for (const d of range(3.0, 20.0, 0.5)) {
   const sh = d <= 6 ? 6 : Math.ceil(d);
   list.push({ ...rec('R', 'TSR-ST', 'H7', d, l1, l, sh, fl, 0, 'straight', false, SRC_IND), note: 'H7' });
   list.push({ ...rec('R', 'TSR-HX', 'H7', d, l1, l, sh, fl, 0, 'helical', false, SRC_IND), note: 'H7' });
+}
+
+// TSR-DR 드릴 리머 일체 H7 (하공 없이 한 번에) — ⌀3.0–12.0, 0.5mm 단위
+for (const d of range(3.0, 12.0, 0.5)) {
+  const m = din6537(d, 3);
+  list.push({ ...rec('R', 'TSR-DR', 'H7', d, m.l1, m.l, m.sh, 4, 3, 'drillreamer', true, SRC_IND), note: 'H7 · 3D' });
 }
 
 const byKeyMap = new Map<string, SpecRecord>();
@@ -171,4 +271,20 @@ export const SERIES: Record<string, { name: string; use: string; groups: string 
   'TSE-AL': { name: '알루미늄 엔드밀 3날', use: '비철 고속 가공', groups: 'N' },
   'TSR-ST': { name: '스트레이트 리머 H7', use: '관통 구멍 마무리', groups: 'P·K·N' },
   'TSR-HX': { name: '헬리컬 리머 H7', use: '막힌 구멍·칩 배출 중요', groups: 'P·M·K' },
+  // ── 2026-12 세계 제조사 라인업 대조 후 추가 ──
+  'TSD-SU': { name: '스테인리스 전용 오일홀 드릴', use: 'SUS304·316 — 가공경화·구성인선 억제, 3D·5D', groups: 'M' },
+  'TSD-NT': { name: '내열합금·티타늄 드릴', use: '인코넬·Ti-6Al-4V — 저속·내부 급유, 3D·5D', groups: 'S' },
+  'TSD-HD': { name: '고경도강 드릴', use: '열처리강 HRC 50~65 구멍, 3D', groups: 'H' },
+  'TSD-FB': { name: '평저(180°) 드릴', use: '바닥 평면 구멍·경사면·카운터보어 한 번에, 2D·3D', groups: 'P·M·K·N' },
+  'TSD-MC': { name: '마이크로 드릴', use: '⌀0.5~2.9 소경 구멍, 5D·10D·20D(오일홀)', groups: 'P·M·K·N·S' },
+  'TSD-ST': { name: '탭 하공 스텝 드릴', use: 'M3~M16 탭 하공 + 90° 면취 한 번에', groups: 'P·M·K·N' },
+  'TSE-HP': { name: '다이내믹 가공 6날 엔드밀', use: '트로코이달·고효율 측면 가공, 가변 리드로 떨림 억제', groups: 'P·M·K·S' },
+  'TSE-RF': { name: '황삭 칩 분할 엔드밀', use: '대량 절삭 황삭 — 칩 잘게, 부하 감소', groups: 'P·M·K' },
+  'TSE-HF': { name: '고이송 엔드밀', use: '얕은 절입·초고이송 면 황삭, 금형 포켓', groups: 'P·H·S' },
+  'TSE-LN': { name: '롱넥 엔드밀', use: '깊은 리브·좁은 포켓, 볼·스퀘어 ⌀1~6', groups: 'P·H' },
+  'TSE-MC': { name: '마이크로 엔드밀', use: '⌀0.2~0.9 미세 가공 (의료·전자·금형 디테일)', groups: 'P·H·N' },
+  'TSE-BR': { name: '5축 코니컬 테이퍼 볼 엔드밀', use: '임펠러·블레이드·금형 벽 5축 정삭', groups: 'P·S·N' },
+  'TSE-CH': { name: '면취 엔드밀 90°', use: '모따기·디버링·스팟', groups: 'P·M·K·N·H' },
+  'TSE-TM': { name: '나사 밀링 커터', use: 'M3~M16 내경 나사 — 탭 파손 우려·고경도·대형 부품', groups: 'P·M·K·S·H' },
+  'TSR-DR': { name: '드릴 리머', use: '하공 없이 H7 구멍 한 번에 (⌀3~12, 3D)', groups: 'P·K·N' },
 };

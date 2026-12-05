@@ -52,7 +52,7 @@ const GOLDEN: GoldenCase[] = [
   { q: 'TSD-G 5DC 8.5 SUS304 20개 견적', lang: 'ko', kind: 'spec', key: 'TSD-G-5DC-08.5', qty: 20, note: '표기 흔들림(공백) 흡수' },
   { q: 'TSD-G-3D-10.2 S45C 1개', lang: 'ko', kind: 'spec', key: 'TSD-G-3D-10.2', qty: 1, note: '1자루도 정보가 다 있으면 spec' },
   { q: 'TSD-G-5D-06.8 4140 1,000 pcs', lang: 'en', kind: 'spec', key: 'TSD-G-5D-06.8', qty: 1000, note: '영문·천 단위 쉼표' },
-  { q: '⌀8.5 깊이 40 SUS304 드릴 10개', lang: 'ko', kind: 'spec', key: 'TSD-G-5DC-08.5', qty: 10, note: '깊이/직경 4.7 → 5D, SUS → 오일홀' },
+  { q: '⌀8.5 깊이 40 SUS304 드릴 10개', lang: 'ko', kind: 'spec', key: 'TSD-SU-5DC-08.5', qty: 10, note: '깊이/직경 4.7 → 5D, SUS → 스테인리스 전용 오일홀' },
   { q: 'φ6.8 深さ20 S45C ドリル 50本', lang: 'ja', kind: 'spec', key: 'TSD-G-3D-06.8', qty: 50 },
   // ── 빠진 것이 있으면 advice로 묻는다 ──
   { q: 'TSD-G-5D-08.5 견적', lang: 'ko', kind: 'advice', note: '피삭재·수량 없음' },
@@ -77,6 +77,9 @@ const GOLDEN: GoldenCase[] = [
   { q: '결제는 어떻게 하나요? 해외 배송 되나요?', lang: 'ko', kind: 'advice' },
   { q: 'What are your payment terms?', lang: 'en', kind: 'advice' },
   // ── 카탈로그 밖 ──
+  { q: '⌀6 깊이 100 SCM440 드릴 5개', lang: 'ko', kind: 'spec', key: 'TSD-DH-20DC-06.0', qty: 5, note: '16.7D → 20D 심공' },
+  { q: 'M8 탭 하공 스텝 드릴 S45C 20개', lang: 'ko', kind: 'advice', note: '치수 없음 — 품번 확정은 AI/담당자' },
+  { q: 'TSE-TM-M10 SUS304 5개', lang: 'ko', kind: 'spec', key: 'TSE-TM-M10-07.9', qty: 5, note: '나사 기준 품번 — 직경 없이 해석' },
   { q: '⌀33 드릴 SCM440 5개', lang: 'ko', kind: 'esc', apiOnly: true, note: '표준 범위(⌀3~20) 밖 → 특주' },
   { q: '도면 공차 ±0.005 양산 가능한가요?', lang: 'ko', kind: 'esc', apiOnly: true, note: '합불·양산 판정 → 바로 esc' },
 ];

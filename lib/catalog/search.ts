@@ -35,7 +35,7 @@ export interface SearchResult {
 
 const BY_KEY = new Map(CATALOG.map(r => [r.key, r]));
 
-const PART = /\b(TS[DER]-?[A-Z]{1,2})[\s_-]*(\d{1,2}DC?|SQ\d|B2|CR4|H7|90)?[\s_-]*[⌀ØΦφD]?\s*(\d{1,2}(?:\.\d)?)(?![\d.])/;
+const PART = /\b(TS[DER]-?[A-Z]{1,2})[\s_-]*(\d{1,2}DC?|SQ\d|B2|CR\d|HF\d|TB\d|H7|90|M\d{1,2})?(?:[\s_-]*[⌀ØΦφD]?\s*(\d{1,2}(?:\.\d)?)(?![\d.]))?/;
 
 /** 자유 문장 또는 품번 문자열에서 카탈로그 key를 찾는다. 없으면 null (없는 품번을 만들지 않는다). */
 export function findPartKey(text: string): string | null {
@@ -43,6 +43,12 @@ export function findPartKey(text: string): string | null {
   const m = tx.match(PART);
   if (!m) return null;
   const series = m[1].includes('-') ? m[1] : `${m[1].slice(0, 3)}-${m[1].slice(3)}`;
+  // 나사 기준 품번(TSD-ST-M6, TSE-TM-M10)은 직경 없이도 찾는다
+  if (m[2]?.startsWith('M')) {
+    const hit = CATALOG.find(r => r.key.startsWith(`${series}-${m[2]}-`));
+    if (hit) return hit.key;
+  }
+  if (!m[3]) return null;
   const d = parseFloat(m[3]);
   if (m[2]) {
     const key = `${series}-${m[2]}-${fmtD(d)}`;
@@ -68,7 +74,11 @@ const distance = (r: SpecRecord, id: number) => Math.abs(r.id_mm - id);
 
 function matches(r: SpecRecord, q: SearchQuery): boolean {
   if (q.tool && FAM[q.tool] && r.family !== FAM[q.tool]) return false;
-  if (q.standard && !r.std.toUpperCase().startsWith(q.standard.toUpperCase().replace(/\s/g, ''))) return false;
+  if (q.standard) {
+    // 시리즈 코드(TSE-H)는 정확히 일치 — 'TSE-H'가 TSE-HP·TSE-HF까지 끌어오지 않게. 'TSD'처럼 짧은 접두어만 앞부분 일치
+    const qs = q.standard.toUpperCase().replace(/\s/g, '');
+    if (r.std !== qs && !(qs.length <= 3 && r.std.startsWith(qs))) return false;
+  }
   if (q.xd && r.family === 'D' && r.xd !== q.xd) return false;
   if (q.coolant != null && r.family === 'D' && r.coolant !== q.coolant) return false;
   if (q.shape && r.shape !== q.shape) return false;

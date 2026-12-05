@@ -96,15 +96,30 @@ export function detW(tx: string): number | null {
 export function nearestByDims(d: Dims, raw = ''): Spec | null {
   const fam = detectTool(raw) ?? 'D';
   const tool = fam === 'D' ? 'drill' : fam === 'E' ? 'endmill' : 'reamer';
-  // 드릴 깊이 배수 — 적혀 있으면 그것, 없으면 «깊이 ÷ 직경»으로 3D·5D·10D·15D·20D 중 덮는 가장 짧은 것
+  // 드릴 깊이 배수 — 적혀 있으면 그것, 없으면 «깊이 ÷ 직경»으로 3·5·8·12·15·20·25·30D 중 덮는 가장 짧은 것
   const ratio = d.w && d.id ? d.w / d.id : 0;
-  const xd = detectXd(raw) ?? (fam === 'D' && ratio ? [3, 5, 10, 15, 20].find(x => ratio <= x) : undefined);
+  const flatReq = /평저|플랫|flat\s*bottom|180\s*°?|フラット|平底/i.test(raw);
+  // 마이크로 드릴은 5·10·20D, 평저 드릴은 2·3D만
+  const steps = d.id < 3 ? [5, 10, 20] : flatReq ? [2, 3] : [3, 5, 8, 12, 15, 20, 25, 30];
+  const xd = detectXd(raw) ?? (fam === 'D' && ratio ? steps.find(x => ratio <= x) : undefined);
   const mat = detMat(raw);
-  const coolant = fam === 'D' && (mat === 'M' || mat === 'S' || (xd ?? 0) >= 10 || /오일홀|내부\s*급유|coolant|through|オイルホール|内冷/i.test(raw)) ? true : undefined;
-  const standard = fam === 'D' ? ((xd ?? 0) >= 10 ? 'TSD-DH' : mat === 'N' ? 'TSD-AL' : 'TSD-G') : undefined;
+  const deepX = (xd ?? 0) >= 15;
+  const coolant = fam === 'D' && (mat === 'M' || mat === 'S' || (xd ?? 0) >= 8 || /오일홀|내부\s*급유|coolant|through|オイルホール|内冷/i.test(raw)) ? true : undefined;
+  // 드릴 시리즈 — 깊이 우선(15D↑ 심공), 다음 피삭재 전용(3·5D만), 그 외 범용. ⌀3 미만은 마이크로, 평저 요청은 평저
+  const shallow = !xd || xd <= 5;
+  const standard = fam !== 'D' ? undefined
+    : d.id < 3 ? 'TSD-MC'
+    : flatReq ? 'TSD-FB'
+    : deepX ? 'TSD-DH'
+    : shallow && mat === 'M' ? 'TSD-SU'
+    : shallow && mat === 'S' ? 'TSD-NT'
+    : shallow && mat === 'H' ? 'TSD-HD'
+    : shallow && mat === 'N' ? 'TSD-AL'
+    : 'TSD-G';
   const q = { id_mm: d.id, tool, xd, w_mm: fam === 'D' ? undefined : d.w || undefined };
   let r: SpecRecord | undefined = search({ ...q, coolant, standard }).exact[0];
   if (!r) r = search({ ...q, standard }).exact[0];
+  if (!r && fam === 'D') r = search({ ...q, coolant, standard: 'TSD-G' }).exact[0];
   if (!r) r = search(q).exact[0];
   if (!r && !raw) r = nearestRecord(d.id) ?? undefined;
   return r ? toSpec(r) : null;
