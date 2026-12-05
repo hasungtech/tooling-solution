@@ -2,11 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import s from '@/app/legal.module.css';
 import { FACTS } from '@/lib/facts';
-import { Foot, Top } from '../o-ring/Chrome';
+import { Foot, Top } from '@/components/PageChrome';
 
 export const metadata: Metadata = {
-  title: 'Terms of Sale — O-Ring Solution',
-  description: 'Terms of sale for O-Ring Solution: nature of the AI quoting engineer, how a contract is formed, payment (T/T), delivery, returns, governing law.',
+  title: 'Terms of Sale — Tooling Solution',
+  description: 'Terms of sale for Tooling Solution: nature of the AI quoting engineer, how a contract is formed, payment (T/T), delivery, returns, governing law.',
   alternates: { canonical: '/terms' },
 };
 
@@ -25,8 +25,8 @@ export default function Terms() {
 
       <h2 className={s.h2}>1. Scope</h2>
       <p className={s.p}>
-        These Terms govern the quotation, technical consultation and sale of industrial O-rings offered through this website
-        (the &ldquo;Service&rdquo;) by Grit Corporation Co., Ltd. (주식회사 그릿코퍼레이션), operating as {FACTS.parent} / O-Ring Solution
+        These Terms govern the quotation, technical consultation and sale of solid carbide cutting tools (drills, end mills, reamers) offered through this website
+        (the &ldquo;Service&rdquo;) by Grit Corporation Co., Ltd. (주식회사 그릿코퍼레이션), operating as {FACTS.parent} / Tooling Solution
         (the &ldquo;Company&rdquo;), to business customers (the &ldquo;Customer&rdquo;). The Service is intended for business-to-business transactions.
       </p>
 
@@ -95,7 +95,7 @@ export default function Terms() {
         <li className={s.li}>Business registration no.: 130-88-01458</li>
         <li className={s.li}>Mail-order business registration no. (Korea): 2025-Busan Geumjeong-0007 (Geumjeong-gu Office, Busan)</li>
         <li className={s.li}>Registered address: Building B, 28, Jori 2-gil, Geumjeong-gu, Busan, Republic of Korea</li>
-        <li className={s.li}>Contact: team.oringsolution@gmail.com</li>
+        <li className={s.li}>Contact: {FACTS.email || 'e-mail address to be announced'}</li>
       </ul>
     </main>
     <Foot lang="en" />

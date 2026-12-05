@@ -8,16 +8,15 @@
 //  - 가격·납기·재고 문구는 어느 언어에도 두지 않는다 — 담당자가 회신한다.
 //  - 담당자에게 가는 초안·사유는 한국어(lib/locales/ko.ts)로 보낸다 — 담당자는 한국 공장에 있다. 화면에는 고객 언어.
 
-import type { GrooveResult, WeightResult } from '../calc';
+import type { CutResult } from '../calc';
 
-export type { GrooveResult, WeightResult };
+export type { CutResult };
 
 export interface AdviceEntry {
   tx: string;
   ch: string[];
 }
 
-export type GrooveAppLabels = Record<GrooveResult['application'], string>;
 
 export interface Dict {
   /** URL 코드 — 로컬 폴백이 지식 베이스(한국어/영어) 선택·플레이스홀더에 쓴다 */
@@ -70,15 +69,17 @@ export interface Dict {
   th1: string; th2: string; th3: string;
   photoLine: string;
   photoAsk: string;
-  advSteam: AdviceEntry; advOil: AdviceEntry; advHeat: AdviceEntry;
-  advFood: AdviceEntry; advSemi: AdviceEntry; advDef: AdviceEntry;
-  advGrooveAsk: AdviceEntry; advDimsAsk: AdviceEntry;
+  /** 피삭재별 공구 상담 (로컬 폴백) — 스테인리스 · 비철 · 고경도강 · 내열합금 · 깊은구멍 · 기본 */
+  advSus: AdviceEntry; advAlu: AdviceEntry; advHard: AdviceEntry;
+  advHrsa: AdviceEntry; advDeep: AdviceEntry; advDef: AdviceEntry;
+  /** 절삭 조건을 계산하려면 공구·직경·피삭재가 필요할 때 */
+  advCutAsk: AdviceEntry;
   /** 거래 조건 — 결제·인도 조건(EXW)·반품. 금액·기간은 말하지 않는다 */
   advTerms: AdviceEntry;
   /** 기술 계산·고장 진단 템플릿 (로컬 폴백) */
   failAdvice: (name: string, cause: string, fix: string) => AdviceEntry;
-  grooveAdvice: (name: string | null, g: GrooveResult) => AdviceEntry;
-  weightAdvice: (name: string | null, r: WeightResult) => AdviceEntry;
+  /** 절삭 조건 계산 결과 — groupLabel은 피삭재 그룹 이름 */
+  cutAdvice: (name: string | null, r: CutResult, groupLabel: string) => AdviceEntry;
   xrefAdvice: (name: string, refs: string[]) => AdviceEntry;
   escLine: string;
   why: string;
@@ -106,10 +107,7 @@ export interface Dict {
   mapFail: string;
   footCo: string; footParent: string; footContactTbd: string; footHours: string;
   footLegal: string;
+  /** 홈 첫 화면 (디자인 캔버스 히어로) */
+  heroEyebrow: string; heroChipsLabel: string; heroChips: string[]; heroLead: string;
+  heroRows: [string, string][]; heroImgAlt: string; heroImgCap: string;
 }
-
-/** 홈 설계 용도 라벨 — 언어 파일이 자기 표현으로 채운다 */
-export const appOf = (g: GrooveResult, m: GrooveAppLabels): string => m[g.application];
-
-/** 홈 범위 표기 공용 — "2.93–3.18" */
-export const rng = (a: [number, number], sep = '–'): string => `${a[0]}${sep}${a[1]}`;

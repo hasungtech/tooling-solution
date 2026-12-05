@@ -1,16 +1,15 @@
-// 고객 문장에서 품목 줄 뽑기 (서버 전용) — AI가 문의서에 담지 않고 넘어간 경우의 안전망 (2026-11-29 실측: 41.5×2.8이 섞인
-// 3품목 견적 요청에 AI가 «엔지니어 확인» 답만 하고 문의서는 비워 둠 → 접수에 품목이 빠짐)
+// 고객 문장에서 품목 줄 뽑기 (서버 전용) — AI가 문의서에 담지 않고 넘어간 경우의 안전망.
 //
-// 문장을 쉼표·세미콜론·줄바꿈·«und/and/y/et/e/및/和»로 나눠 조각마다 형번(카탈로그) 또는 «내경 × 두께»를 찾는다.
-// 재질·수량은 그 조각에 적힌 것만. 수량이 있으면 견적 줄, 없으면 «질문만» 줄 (고객이 체크해 견적으로 올릴 수 있다).
-import { byKey, search } from './catalog/search';
+// 문장을 쉼표·세미콜론·줄바꿈·«and/및/和»로 나눠 조각마다 품번(카탈로그) 또는 «직경(+깊이)»을 찾는다.
+// 피삭재·수량은 그 조각에 적힌 것만. 수량이 있으면 견적 줄, 없으면 «질문만» 줄 (고객이 체크해 견적으로 올릴 수 있다).
+import { byKey } from './catalog/search';
 import type { LineData, LineOp, SheetBrief } from './inquiry';
 import { customLine, recLine } from './inquiryServer';
 import { QTY_LABEL_RE, QTY_RE, normalizeNumbers } from './numbers';
-import { detDims, detMat, findSpec } from './triage';
+import { detDims, detMat, findSpec, nearestByDims } from './triage';
 
-const HARDWARE = /\b(groove|bore|gland|housing|shaft|rod|piston|cylinder bore|nut|Nut|Bohrung|rainure|ranura|gorge)\b|홈|보어|축경|溝|沟槽|槽深|канавк/i;
-const HARDNESS = /\b(NBR|HNBR|FKM|FFKM|EPDM|VMQ|FVMQ|PTFE|Viton|silicone|Silikon|실리콘|Shore\s*A?)\s*-?\s*([5-9]\d)(?!\s*(?:pcs|pc\b|stk|st\.|ea\b|units?\b|pieces?|pz|unid|Stück|개|个|件|個|шт))(?:\s*(?:Shore\s*A?|A|°|shA))?\b/gi;
+/** 경도 표기(«HRC 60»)를 수량 앞에서 떼어 낸다 */
+const HARDNESS = /\bHRC\s*\d{2}\b/gi;
 const SPLIT = /[;\n]|,(?!\d)|\s(?:und|and|y|et|e|и|및|그리고|和|及|與|と)\s/i;
 
 export function textLines(text: string): LineData[] {
@@ -19,24 +18,23 @@ export function textLines(text: string): LineData[] {
   for (const raw of text.slice(0, 4000).split(SPLIT)) {
     const chunk = raw.trim();
     if (!chunk) continue;
-    // 홈·보어·축 치수는 오링 치수가 아니다 (2026-11-29 리허설: «30 mm bore, 2.4 mm deep groove» → «2 × 4» 줄)
-    if (HARDWARE.test(chunk)) continue;
-    // 경도(«FKM 70», «NBR 90», «Shore 70»)를 수량 앞에서 떼어 낸다 — «FKM 70 200개»가 7만 200개로 읽혔다
-    const n = normalizeNumbers(chunk.replace(HARDNESS, '$1'));
+    const n = normalizeNumbers(chunk.replace(HARDNESS, ' '));
     const qm = n.match(QTY_RE) ?? n.match(QTY_LABEL_RE);
     const qty = qm ? parseInt(qm[1], 10) : null;
     const mat = detMat(chunk);
     const status = qty ? 'quote' as const : 'question' as const;
     let line: LineData | null = null;
-    // «내경 × 두께»가 적혀 있으면 그것이 먼저다 — «150 x 3»의 150을 AS568 대시 번호로 읽지 않는다
-    const d = detDims(chunk);
-    if (d && d.id > d.w) {
-      const rec = search({ id_mm: d.id, w_mm: d.w }).exact[0];
-      line = rec ? recLine(rec, mat, qty, status) : { ...customLine(d.id, d.w, mat, qty), ...(qty ? {} : { status: 'question' as const }) };
-    } else if (!d) {
-      const s = findSpec(chunk);
-      const rec = s?.key ? byKey(s.key) : undefined;
-      if (rec) line = recLine(rec, mat, qty, status);
+    // 품번이 먼저 — 품번 안의 직경(«TSD-G-5D-08.5»)을 따로 치수로 읽지 않는다
+    const s = findSpec(chunk);
+    const rec = s?.key ? byKey(s.key) : undefined;
+    if (rec) line = recLine(rec, mat, qty, status);
+    else {
+      const d = detDims(chunk);
+      if (d) {
+        const hit = nearestByDims(d, chunk);
+        const r2 = hit?.key ? byKey(hit.key) : undefined;
+        line = r2 ? recLine(r2, mat, qty, status) : { ...customLine(d.id, d.w, mat, qty), ...(qty ? {} : { status: 'question' as const }) };
+      }
     }
     if (!line) continue;
     const k = line.key ?? line.label;

@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       api_base:
-        description: '배포 URL (예: https://www.oringsolution.ai) — 입력 시 AI 경로 평가'
+        description: '배포 URL (예: https://tooling-solution.vercel.app) — 입력 시 AI 경로 평가'
         required: false
         default: ''
       dump:
@@ -43,19 +43,14 @@ on:
         type: boolean
         required: false
         default: false
-      daily:
-        description: '매일 색인 돕기 — 구글 사이트맵 재제출·바뀐 페이지 IndexNow·핵심 페이지 색인 조회 (scripts/gsc-daily.ts)'
-        type: boolean
-        required: false
-        default: false
       site:
         description: 'SEO·접수 점검 대상 주소'
         required: false
-        default: 'https://www.oringsolution.ai'
+        default: 'https://tooling-solution.vercel.app'
 
 jobs:
   check:
-    if: ${{ github.event_name != 'schedule' && !inputs.seo && !inputs.smoke && !inputs.health && !inputs.daily }}
+    if: ${{ github.event_name != 'schedule' && !inputs.seo && !inputs.smoke && !inputs.health }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -105,28 +100,8 @@ jobs:
           cache: npm
       - run: npm ci
       - name: SEO·GEO 점검 + IndexNow 통보
-        run: npm run seo -- "${{ inputs.site || 'https://www.oringsolution.ai' }}" --indexnow
-      - name: 서치콘솔 보고 (색인·검색어, 읽기 전용) + SEO·GEO 점수
-        if: ${{ always() }}
-        continue-on-error: true
-        env:
-          GSC_SA_KEY: ${{ secrets.GSC_SA_KEY }}
-        run: npm run gsc
+        run: npm run seo -- "${{ inputs.site || 'https://tooling-solution.vercel.app' }}" --indexnow
 
-  daily:
-    if: ${{ inputs.daily }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: 매일 색인 돕기 (사이트맵 재제출 · 바뀐 페이지 IndexNow · 핵심 페이지 색인 조회)
-        env:
-          GSC_SA_KEY: ${{ secrets.GSC_SA_KEY }}
-        run: npx tsx scripts/gsc-daily.ts
 
   smoke:
     if: ${{ inputs.smoke }}
@@ -139,7 +114,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: 견적 접수 점검
-        run: npm run smoke:ticket -- "${{ inputs.site || 'https://www.oringsolution.ai' }}"
+        run: npm run smoke:ticket -- "${{ inputs.site || 'https://tooling-solution.vercel.app' }}"
 
   health:
     if: ${{ inputs.health }}
@@ -147,7 +122,7 @@ jobs:
     steps:
       - name: 배포 상태 확인
         run: |
-          SITE="${{ inputs.site || 'https://www.oringsolution.ai' }}"
+          SITE="${{ inputs.site || 'https://tooling-solution.vercel.app' }}"
           echo "== /api/health"; curl -sS "$SITE/api/health" | tee /tmp/h.json; echo
           echo "== 검색엔진 소유 확인 태그"; curl -sS "$SITE/" | grep -o '<meta name="\(google-site-verification\|msvalidate.01\)"[^>]*>' | sed 's/content="[^"]\{6\}/content="******/' || echo "(없음)"
           echo "== llms.txt"; curl -sS -o /dev/null -w "%{http_code}\n" "$SITE/llms.txt"

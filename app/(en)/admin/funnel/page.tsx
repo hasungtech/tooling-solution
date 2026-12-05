@@ -7,7 +7,7 @@ import { readFunnel } from '@/lib/funnelServer';
 import { AdminNav, card, page, small, td, th } from '../ui';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: '방문 → 문의 | O-Ring Solution', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: '방문 → 문의 | Tooling Solution', robots: { index: false, follow: false } };
 
 const MAIN: Step[] = ['visit', 'ask', 'answer', 'sheet_add', 'send_open', 'form_view', 'submit', 'ticket_ok'];
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 1000) / 10}%` : '—');

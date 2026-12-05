@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import s from '@/app/legal.module.css';
 import { FACTS } from '@/lib/facts';
-import { Foot, Top } from '../o-ring/Chrome';
+import { Foot, Top } from '@/components/PageChrome';
 
 export const metadata: Metadata = {
-  title: 'Privacy Notice — O-Ring Solution',
-  description: 'How O-Ring Solution collects, uses, shares and transfers contact details submitted with quote requests, retention periods and your rights.',
+  title: 'Privacy Notice — Tooling Solution',
+  description: 'How Tooling Solution collects, uses, shares and transfers contact details submitted with quote requests, retention periods and your rights.',
   alternates: { canonical: '/privacy' },
 };
 
@@ -23,7 +23,7 @@ export default function PrivacyNotice() {
       <p className={s.updated}>Effective 2026-11-29 · Version 1.0</p>
 
       <p className={s.p}>
-        Grit Corporation Co., Ltd. (주식회사 그릿코퍼레이션), operating as {FACTS.parent} / O-Ring Solution (the &ldquo;Company&rdquo;), complies with the
+        Grit Corporation Co., Ltd. (주식회사 그릿코퍼레이션), operating as {FACTS.parent} / Tooling Solution (the &ldquo;Company&rdquo;), complies with the
         Personal Information Protection Act of the Republic of Korea and other applicable data-protection law, and processes personal data as described below.
       </p>
 
@@ -109,7 +109,7 @@ export default function PrivacyNotice() {
       <h2 className={s.h2}>8. Data protection officer</h2>
       <ul className={s.ul}>
         <li className={s.li}>Name / title: Sihyung Song, CEO</li>
-        <li className={s.li}>Contact: team.oringsolution@gmail.com</li>
+        <li className={s.li}>Contact: {FACTS.email || 'e-mail address to be announced'}</li>
       </ul>
 
       <h2 className={s.h2}>9. Changes and language</h2>

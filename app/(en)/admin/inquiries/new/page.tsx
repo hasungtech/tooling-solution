@@ -13,7 +13,7 @@ import { AdminNav, btn, btnPrimary, card, input, page, small } from '../../ui';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
-export const metadata: Metadata = { title: '새 PI 만들기 | O-Ring Solution', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: '새 PI 만들기 | Tooling Solution', robots: { index: false, follow: false } };
 
 const ROWS = 8;
 

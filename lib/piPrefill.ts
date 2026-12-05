@@ -11,16 +11,17 @@ export interface PrefillRow { desc: string; qty: number | null; todo: string[] }
 
 const mm = (n: number) => String(Math.round(n * 100) / 100);
 
-/** 오링이 아닌 부품 이름 (백업링·와셔·패킹·X링 등) — 오링 줄로 담거나 PI에 «O-ring»으로 적으면 안 된다 */
-export const NOT_ORING = /back-?\s?up|anti-?extrusion|washer|gasket|packing|wiper|quad|x-?ring|백업|와셔|가스켓|패킹|挡圈|垫圈|垫片|密封垫|バックアップ|ワッシャー|ガスケット|Stützring|bague anti|anillo de respaldo|защитн/i;
+/** 카탈로그 공구가 아닌 품목 (홀더·콜릿·인서트·탭) — 공구 줄로 담지 않고 담당자가 영문 품명·사양을 확인한다 */
+export const NOT_ORING = /holder|collet|chuck|insert|\btap\b|홀더|콜릿|척|인서트|탭|刀柄|夹头|ホルダ|コレット|チャック/i;
 
 export function lineDesc(l: Pick<TicketLine, 'label' | 'idmm' | 'wmm' | 'mat' | 'key' | 'status'>): string {
   // 백업링 등은 «O-ring»을 붙이지 않는다 — 영문 품명·사양은 담당자가 확인 (2026-11-29 리허설: «O-ring AS568-214 Stützring»)
-  if (NOT_ORING.test(l.label)) return [`Accessory (not O-ring): ${l.label}`, l.mat ?? 'material TBC', 'spec TBC'].join(', ');
-  const parts = [`O-ring ${l.label}`];
-  parts.push(l.mat ?? 'material TBC');
-  if (l.idmm && l.wmm) parts.push(`ID ${mm(l.idmm)} x CS ${mm(l.wmm)} mm`);
-  if (!l.key || l.status === 'check') parts.push('non-standard size');
+  if (NOT_ORING.test(l.label)) return [`Accessory: ${l.label}`, 'spec TBC'].join(', ');
+  const kind = /^TSD/.test(l.label) ? 'Solid carbide drill' : /^TSE/.test(l.label) ? 'Solid carbide end mill' : /^TSR/.test(l.label) ? 'Solid carbide reamer' : 'Carbide tool';
+  const parts = [`${kind} ${l.label}`];
+  parts.push(l.mat ? `for ISO ${l.mat}` : 'workpiece TBC');
+  if (l.idmm) parts.push(`D ${mm(l.idmm)}${l.wmm ? ` x L1 ${mm(l.wmm)}` : ''} mm`);
+  if (!l.key || l.status === 'check') parts.push('custom tool'); 
   return parts.join(', ');
 }
 
@@ -29,9 +30,9 @@ export function prefillRows(lines: TicketLine[] | undefined): PrefillRow[] {
     .filter(l => l.on && l.status !== 'question')
     .map(l => {
       const todo: string[] = [];
-      if (!l.mat) todo.push('재질 미정 → 고객에게 확인');
+      if (!l.mat) todo.push('피삭재 미정 → 고객에게 확인');
       if (!l.qty) todo.push('수량 미정 → 고객에게 확인');
-      if (NOT_ORING.test(l.label)) todo.push('오링 아닌 부품 → 영문 품명·사양 확인');
+      if (NOT_ORING.test(l.label)) todo.push('카탈로그 외 품목 → 영문 품명·사양 확인');
       else if (!l.key || l.status === 'check') todo.push('비표준 치수 → 엔지니어 확인');
       return { desc: lineDesc(l), qty: l.qty ?? null, todo };
     });

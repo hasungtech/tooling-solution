@@ -34,13 +34,6 @@ test('인도 조건 — 비우면 EXW Busan, 적으면 PI·서류에 그대로',
   assert.equal(incotermOf({ incoterm: 'cif Ho Chi Minh port' }).short, 'CIF');
 });
 
-test('운임 줄은 무게·수량 합계에서 빠진다', async () => {
-  const { quoteWeight, isCharge } = await import('../lib/piWeight');
-  assert.ok(isCharge('Freight DHL to Hamburg') && isCharge('운송비 (DHL)') && !isCharge('O-ring AS568-214, FKM'));
-  const w = quoteWeight([{ desc: 'O-ring AS568-214, FKM, ID 24.99 x CS 3.53 mm', qty: 500 }, { desc: 'Freight DHL', qty: 1 }]);
-  assert.equal(w.unknown, 0);
-});
-
 test('입금 계좌 — 원화 PI는 원화 계좌, 외화 PI는 외화 계좌', async () => {
   const { bankLines } = await import('../lib/pi');
   const keep = { ...process.env };

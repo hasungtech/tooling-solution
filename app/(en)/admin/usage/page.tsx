@@ -13,7 +13,7 @@ import { AI_DAILY_CAP, readRecent, readTickets, readUsage, todayCapCount, type D
 import { countryKo } from '@/lib/geo';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'AI 사용량 | O-Ring Solution', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'AI 사용량 | Tooling Solution', robots: { index: false, follow: false } };
 
 const COOKIE = 'ors_dash';
 /** 월 예상 금액이 이 값을 넘으면 빨간 경고 (Vercel DASHBOARD_ALERT_USD로 조정, 기본 $30) */
@@ -62,7 +62,7 @@ const td: React.CSSProperties = { textAlign: 'right', padding: '7px 10px', borde
 function Gate({ msg, next }: { msg?: string; next?: string }) {
   return (
     <main style={page}>
-      <h1 style={{ fontSize: 24 }}>오링솔루션 백오피스</h1>
+      <h1 style={{ fontSize: 24 }}>Tooling Solution 백오피스</h1>
       {msg && <p style={{ color: '#b42318' }}>{msg}</p>}
       <form action={login} style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
         {next && <input type="hidden" name="next" value={next} />}

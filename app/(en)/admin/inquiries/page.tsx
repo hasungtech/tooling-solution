@@ -12,7 +12,7 @@ import { AdminNav, btn, btnPrimary, card, kst, page, small, td, th } from '../ui
 export const maxDuration = 300;
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: '문의 관리 | O-Ring Solution', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: '문의 관리 | Tooling Solution', robots: { index: false, follow: false } };
 
 const STATUS_COLOR: Record<InquiryStatus, string> = { new: '#c64a1f', drafting: '#9a6700', replied: '#1a56db', won: '#22663d', hold: '#5b6372' };
 

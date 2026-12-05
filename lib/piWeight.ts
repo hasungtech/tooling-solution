@@ -1,12 +1,11 @@
-// PI 자동 무게 (서버 전용) — 견적 품목 설명에서 규격·재질을 읽어 순중량을 계산한다. (2026-11-29 대표 결정: 고객용 무게 계산기 대신 PI에 자동 기재)
+// PI 자동 무게 (서버 전용) — 견적 품목 설명에서 품번을 읽어 초경 공구 순중량을 계산한다.
 //
-// · 규격: 형번(AS568-214 · P22 · 25x2.65 …)은 카탈로그 치수, 형번이 없으면 «내경 × 두께» 치수 그대로
-// · 재질: 설명에 적힌 재질(NBR·FKM·…·FFKM). 재질을 못 읽으면 무게를 비운다 — 비중을 짐작하지 않는다
-// · 계산: lib/calc oringWeight (토러스 부피 × 재질 대표 비중). 포장 포함 총중량(Gross)은 포장 후 확정 — 계산하지 않는다
+// · 품번(TSD-G-5D-08.5 …)이면 카탈로그의 직경·전장, 품번이 없으면 무게를 비운다 — 담당자가 넣는다
+// · 계산: lib/calc toolWeight (원기둥 근사 × 초경 비중 14.5). 포장 포함 총중량(Gross)은 포장 후 확정
 
-import { NOT_ORING } from './piPrefill';
-import { oringWeight } from './calc';
-import { detDims, detMat, findSpec } from './triage';
+import { toolWeight } from './calc';
+import { byKey } from './catalog/search';
+import { findSpec } from './triage';
 
 export interface ItemWeight {
   /** 1개 순중량 (g) */
@@ -17,14 +16,11 @@ export interface ItemWeight {
 
 /** 품목 하나의 순중량 — 규격이나 재질을 못 읽으면 null */
 export function itemWeight(desc: string, qty: number): ItemWeight | null {
-  // 백업링·와셔 등은 오링 무게로 계산하지 않는다 — 담당자가 순중량을 넣는다 (2026-11-29 리허설)
-  if (NOT_ORING.test(desc)) return null;
-  const mat = detMat(desc);
-  if (!mat || !(qty > 0)) return null;
+  if (!(qty > 0)) return null;
   const s = findSpec(desc);
-  const d = s ? { id: s.id, w: s.w } : detDims(desc);
-  if (!d) return null;
-  const w = oringWeight(d.id, d.w, mat, 1);
+  const rec = s?.key ? byKey(s.key) : undefined;
+  if (!rec) return null;
+  const w = toolWeight(rec.d_mm, rec.l_mm, 1);
   return { each_g: w.each_g, total_kg: (w.each_g * Math.floor(qty)) / 1000 };
 }
 

@@ -1,9 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
-import { preload } from 'react-dom';
-import { heroFont } from '@/lib/heroFont';
 import { pathFor } from '@/app/site';
 import { detectLang } from '@/lib/detectLang';
 import { useLang } from './LangContext';
@@ -12,6 +10,7 @@ import MotionToggle from './MotionToggle';
 import StepBar from './StepBar';
 import ResponseCard from './ResponseCard';
 import TrustLine from './TrustLine';
+import BrandLogo from './BrandLogo';
 import { plain, T, type Lang } from '@/lib/i18n';
 import { callAsk, type ChatTurn, type UIFile } from '@/lib/askApi';
 import { prefetchPow } from '@/lib/powClient';
@@ -665,18 +664,18 @@ export default function AskSection() {
           : {
               // 블록 flex + fit-content + margin auto 로 가운데 정렬 — left/transform 꼼수는 RTL(아랍어)에서
               // 시작점이 오른쪽이라 화면 밖으로 밀려난다.
-              margin: '12px auto 0',
-              textAlign: 'center',
+              margin: '12px 0 0',
+              textAlign: 'start',
               fontSize: 12.5,
               color: 'color-mix(in srgb, var(--color-text) 78%, transparent)',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
+              justifyContent: 'flex-start',
               gap: 7,
               flexWrap: 'wrap',
               background: 'color-mix(in srgb, var(--color-bg) 82%, transparent)',
               backdropFilter: 'blur(3px)',
-              padding: '6px 14px',
+              padding: '6px 0',
               width: 'fit-content',
               maxWidth: '100%',
             }
@@ -699,86 +698,51 @@ export default function AskSection() {
   // ───────────────────────── 렌더 ─────────────────────────
 
   if (!chatMode) {
-    const hero = heroFont(lang);
-    // 제목 서체를 첫 그림 전에 받는다 — 작은 파일(3~8KB)이라 기다려도 늦지 않다
-    preload(hero.file, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' });
-    // 랜딩 — 핸드오프 히어로 A 그대로
+    // 랜딩 — 디자인 캔버스(Tooling Solution 홈페이지) 히어로: 왼쪽 문구·입력창·예시, 오른쪽 공구 렌더
+    const ink = '#0E0E10';
     return (
       <>
-        <section
-          id="ask"
-          style={{
-            position: 'relative',
-            scrollMarginTop: headerH,
-            minHeight: '92svh',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: 'clamp(40px, 8vh, 64px) clamp(16px, 5vw, 20px) 48px',
-            overflow: 'hidden',
-            background: gridBg,
-          }}
-        >
-          <div style={{ position: 'relative', zIndex: 2, width: 'min(980px,100%)' }}>
-            {/* 헤드라인 — 2026-11-29 B안: «필요한 오링을 / [로고]에서 찾아보세요», 로고와 어울리는 가는 서체 (lib/heroFont) */}
-            <h1
-              style={{
-                margin: '0 auto 14px',
-                textAlign: 'center',
-                fontFamily: hero.family,
-                fontWeight: hero.weight,
-                fontSize: 'clamp(22px, 3.8vw, 52px)',
-                lineHeight: 1.32,
-                letterSpacing: '-.01em',
-                wordBreak: 'keep-all',
-                textWrap: 'balance',
-                maxWidth: 'min(100%, 24em)',
-                color: 'var(--color-text)',
-              }}
-            >
-              {t.h1a}
-              <span style={{ display: 'block' }}>
-                {t.h1b.split('{logo}').map((part, i) => {
-                  // 로고 바로 뒤 낱말(«에서», «で», «.»)은 로고와 한 덩어리 — 휴대폰에서 «에서»만 다음 줄로 떨어지지 않게
-                  const m = i > 0 ? part.match(/^[\u3000-\u30ff\u4e00-\u9fff\uff00-\uffef]/) ?? part.match(/^\S*/) : null;
-                  const glued = m ? m[0] : '';
-                  const rest = i > 0 ? part.slice(glued.length) : part;
-                  return (
+        <section id="ask" style={{ position: 'relative', scrollMarginTop: headerH, background: '#fff' }}>
+          <div style={{ maxWidth: 1240, margin: '0 auto', padding: 'clamp(48px, 9vh, 96px) 24px 80px', display: 'flex', flexWrap: 'wrap', gap: 48, alignItems: 'center' }}>
+            <div style={{ flex: '999 1 560px', minWidth: 0 }}>
+              <p style={{ margin: '0 0 18px', fontFamily: 'var(--font-mono)', fontSize: 14, letterSpacing: '.04em', color: '#39393B' }}>{t.heroEyebrow}</p>
+              <h1 style={{ margin: 0, fontFamily: "'Noto Sans KR', var(--font-body)", fontSize: 'clamp(34px, 4vw, 48px)', lineHeight: 1.35, fontWeight: 700, color: ink, letterSpacing: '-.02em', wordBreak: 'keep-all' }}>
+                {t.h1a}
+                <br />
+                {t.h1b.split('{logo}').map((part, i) => (
                   <span key={i}>
-                    {i > 0 && (<span style={{ whiteSpace: 'nowrap' }}>
-                      <span
-                        className="hero-logo"
-                        style={{
-                          fontFamily: 'var(--font-logo), cursive',
-                          fontWeight: 400,
-                          // 로고 크기는 시안 그대로 — 둘레 글씨만 줄였다
-                          fontSize: 'clamp(44px, 7.6vw, 106px)',
-                          lineHeight: 1,
-                          letterSpacing: '.005em',
-                          whiteSpace: 'nowrap',
-                          direction: 'ltr',
-                          unicodeBidi: 'isolate',
-                          verticalAlign: '-.12em',
-                          marginInline: '.08em .18em',
-                        }}
-                      >
-                        <span style={{ color: 'var(--color-accent)' }}>O</span>-Ring Solution
-                      </span>
-                      {glued}</span>
-                    )}
-                    {rest}
+                    {i > 0 && <span style={{ marginRight: 10 }}><BrandLogo size="0.82em" /></span>}
+                    {part}
                   </span>
-                  );
-                })}
-              </span>
-            </h1>
-            <p style={{ margin: '0 auto 26px', textAlign: 'center', fontSize: 'clamp(14px, 1.45vw, 17px)', fontWeight: 500, lineHeight: 1.55, color: 'color-mix(in srgb, var(--color-text) 78%, transparent)', maxWidth: '40em' }}>
-              {t.h1sub}
-            </p>
-            {inputBox(false)}
-            <TrustLine />
-            {securityLine(false)}
+                ))}
+              </h1>
+              <p style={{ margin: '14px 0 0', fontSize: 16, color: '#39393B' }}>{t.h1sub}</p>
+              <div style={{ marginTop: 28, maxWidth: 640 }}>{inputBox(false)}</div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 16, fontSize: 13 }}>
+                <span style={{ color: '#5E5E62', marginRight: 4 }}>{t.heroChipsLabel}</span>
+                {t.heroChips.map(c => (
+                  <button key={c} type="button" onClick={() => onChip(c)}
+                    style={{ border: '1px solid #D4D4D8', borderRadius: 999, padding: '7px 14px', fontFamily: 'var(--font-mono)', fontSize: 13, color: ink, background: '#fff', cursor: 'pointer' }}>
+                    {c}
+                  </button>
+                ))}
+              </div>
+              <p style={{ margin: '28px 0 0', fontSize: 15, lineHeight: 1.8, color: '#39393B', maxWidth: 620, wordBreak: 'keep-all' }}>{t.heroLead}</p>
+              <div style={{ marginTop: 26, paddingTop: 20, borderTop: '1px solid #E6E6E8', display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 18, rowGap: 10, fontSize: 13.5, lineHeight: 1.7 }}>
+                {t.heroRows.map(([k, v]) => (
+                  <Fragment key={k}><span style={{ color: '#5E5E62' }}>{k}</span><span>{v}</span></Fragment>
+                ))}
+              </div>
+              <div style={{ marginTop: 18 }}>
+                <TrustLine />
+                {securityLine(false)}
+              </div>
+            </div>
+            <div style={{ flex: '1 1 360px', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/home/drill-highfeed.png" alt={t.heroImgAlt} width={1052} height={357} style={{ width: '100%', maxWidth: 560, height: 'auto', display: 'block', transform: 'rotate(-8deg)' }} />
+              <span style={{ fontFamily: 'var(--font-logo), cursive', fontSize: 14, color: '#5E5E62', display: 'inline-block', transform: 'rotate(-3deg)' }}>{t.heroImgCap}</span>
+            </div>
           </div>
         </section>
       </>

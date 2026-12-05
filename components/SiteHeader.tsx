@@ -2,6 +2,7 @@
 
 // 사이트 공통 머리 — 홈·규격·가이드·법적 고지 모든 페이지가 같은 로고·메뉴·언어 선택을 쓴다.
 // 항목 이름과 주소는 서버에서 받아 온다(언어별). 언어를 바꾸면 «같은 페이지»의 그 언어판으로 이동한다.
+import BrandLogo from './BrandLogo';
 import { useRouter } from 'next/navigation';
 import { LANG_META } from '@/app/site';
 import { FACTS } from '@/lib/facts';
@@ -38,17 +39,13 @@ export default function SiteHeader({ lang, brandHref, items, langHrefs, ariaLang
     >
       {minimal && (
         <a href={brandHref} className="nav-brand nav-brand-mini" aria-label={FACTS.brand} style={{ color: 'inherit', textDecoration: 'none' }}>
-          <span style={{ fontFamily: 'var(--font-logo), cursive', fontWeight: 400, fontSize: 26, lineHeight: 1, letterSpacing: '.01em', whiteSpace: 'nowrap', direction: 'ltr' }}>
-            <span style={{ color: 'var(--color-accent)' }}>O</span>-Ring Solution
-          </span>
+          <BrandLogo size={19} />
         </a>
       )}
       {!minimal && (
         <>
       <a href={brandHref} className="nav-brand" aria-label={FACTS.brand} style={{ display: 'inline-flex', alignItems: 'baseline', color: 'inherit', textDecoration: 'none' }}>
-        <span style={{ fontFamily: 'var(--font-logo), cursive', fontWeight: 400, fontSize: 29, lineHeight: 1, letterSpacing: '.01em', whiteSpace: 'nowrap', direction: 'ltr' }}>
-          <span style={{ color: 'var(--color-accent)' }}>O</span>-Ring Solution
-        </span>
+        <BrandLogo size={21} />
       </a>
       {items.map(it => (
         <a key={it.href} href={it.href} aria-current={it.current ? 'page' : undefined} style={it.current ? { fontWeight: 600 } : undefined}>

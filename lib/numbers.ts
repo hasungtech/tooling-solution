@@ -2,7 +2,7 @@
 
 /** 수량 단위 — 18개 언어의 '개/pcs/Stk./шт./件…' */
 export const QTY_UNITS =
-  '(?:개|個|个|件|EA|PCS?|pieces?|Stk\\.?|Stück|pzas?|piezas?|pçs?|peças?|pi[èe]ces?|pz|pezzi|шт\\.?|adet|buah|pcs|cái|chiếc|ชิ้น|قطعة|قطع|नग|szt\\.?)';
+  '(?:개|자루|本|支|把|個|个|件|EA|PCS?|pieces?|Stk\\.?|Stück|pzas?|piezas?|pçs?|peças?|pi[èe]ces?|pz|pezzi|шт\\.?|adet|buah|pcs|cái|chiếc|ชิ้น|قطعة|قطع|नग|szt\\.?)';
 
 /** 수량 토큰 — "500 pcs", "1000개" */
 export const QTY_RE = new RegExp(`(\\d{1,6})\\s*${QTY_UNITS}(?![a-z])`, 'i');

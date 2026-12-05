@@ -1,6 +1,6 @@
 // 견적 접수 실서비스 점검 — 실제 /api/ticket으로 테스트 접수 1건을 넣어 시트·메일 전달까지 확인한다.
 //
-//   npm run smoke:ticket -- https://www.oringsolution.ai
+//   npm run smoke:ticket -- https://tooling-solution.vercel.app
 //
 // 시트 「접수」에 회사명 "[자동 점검]" 줄이 생기고 NOTIFY_TO로 메일이 가면 정상. 그 줄은 지워도 된다.
 // GitHub Actions(.github/workflows/eval.yml, smoke 체크)에서 수동 실행한다 — 사이트를 바꾼 뒤 접수 경로 확인용.

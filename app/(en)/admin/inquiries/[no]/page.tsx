@@ -24,7 +24,7 @@ import { AdminNav, btn, btnPrimary, card, input, kst, page, small, td, th } from
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 180;
-export const metadata: Metadata = { title: '문의 상세 | O-Ring Solution', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: '문의 상세 | Tooling Solution', robots: { index: false, follow: false } };
 
 const ROWS = 8;
 const MAX_ROWS = 60;

@@ -12,10 +12,10 @@ export default function TrustLine() {
   return (
     <p
       style={{
-        margin: '14px auto 0',
+        margin: '14px 0 0',
         display: 'flex',
         flexWrap: 'wrap',
-        justifyContent: 'center',
+        justifyContent: 'flex-start',
         alignItems: 'center',
         gap: '6px 0',
         width: 'fit-content',
@@ -27,7 +27,7 @@ export default function TrustLine() {
         color: 'color-mix(in srgb, var(--color-text) 78%, transparent)',
         background: 'color-mix(in srgb, var(--color-bg) 82%, transparent)',
         backdropFilter: 'blur(3px)',
-        padding: '6px 14px',
+        padding: '6px 0',
         wordBreak: 'keep-all',
       }}
     >

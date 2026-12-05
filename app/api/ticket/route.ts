@@ -6,6 +6,7 @@
 //   고객은 "다시 시도" 안내를 받는다. (로컬 개발 환경만 파일 저장으로 대신하고 delivered:false 표시)
 // 스팸 방어: IP 분당·일일 한도 · 작업증명 · 숨은 함정 칸(봇만 채움) · 너무 빠른 제출 · 동의 2종 필수.
 
+import { SITE_URL } from '@/app/site';
 import { countryKo, countryOf } from '@/lib/geo';
 import { recordTicket } from '@/lib/usage';
 import { saveInquiry, updateInquiry } from '@/lib/inquiries';
@@ -306,7 +307,7 @@ export async function POST(req: Request) {
       if (mailConfigured()) {
         await sendTicketMail({
           subject: `Re: ${subject}`,
-          text: reviewText(review) + `\n관리자 페이지에서 같은 내용을 볼 수 있어요: https://www.oringsolution.ai/admin/inquiries/${entry.no}\n`,
+          text: reviewText(review) + `\n관리자 페이지에서 같은 내용을 볼 수 있어요: ${SITE_URL}/admin/inquiries/${entry.no}\n`,
           replyTo: entry.form.email,
           ...(typeof msgId === 'string' && msgId !== 'sent' ? { inReplyTo: msgId } : {}),
         });
@@ -367,7 +368,7 @@ export async function POST(req: Request) {
       lines.push({ name: a.name, size: buf.length, attached: true });
     }
     const replyLang = ['th', 'ar', 'hi'].includes(entry.lang) ? ' → 영어로 회신' : '';
-    const subject = `[오링솔루션] ${ticketTag(tLines)}새 문의 ${entry.no} · ${entry.lang_name}${replyLang}${lines.length ? ` · 첨부 ${lines.length}` : ''}`;
+    const subject = `[Tooling Solution] ${ticketTag(tLines)}새 문의 ${entry.no} · ${entry.lang_name}${replyLang}${lines.length ? ` · 첨부 ${lines.length}` : ''}`;
     const sent = await sendTicketMail({
       subject,
       text: buildMessage(entry, { lines, skipped: inline.skipped }, checks),

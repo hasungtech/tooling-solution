@@ -1,7 +1,7 @@
 // SEO·GEO 점검 — 배포된 사이트를 실제로 읽어 검색엔진·AI 검색이 보는 상태를 확인한다.
 //
-//   npm run seo -- https://www.oringsolution.ai              # 점검 보고서 (마크다운)
-//   npm run seo -- https://www.oringsolution.ai --indexnow   # 점검 + IndexNow로 사이트맵 URL 통보 (Bing·Yandex·Naver 등)
+//   npm run seo -- https://tooling-solution.vercel.app              # 점검 보고서 (마크다운)
+//   npm run seo -- https://tooling-solution.vercel.app --indexnow   # 점검 + IndexNow로 사이트맵 URL 통보 (Bing·Yandex·Naver 등)
 //
 // GitHub Actions(.github/workflows/eval.yml의 seo 작업)가 매주 실행하고, SEO/GEO 에이전트(.claude/skills/seo-geo)가 결과를 읽는다.
 // 심각(❌) 항목이 있으면 종료 코드 1.
@@ -22,7 +22,7 @@ const add = (level: Level, area: string, msg: string) => findings.push({ level, 
 
 async function get(url: string): Promise<{ status: number; text: string; type: string }> {
   try {
-    const r = await fetch(url.replace('https://www.oringsolution.ai', process.env.SEO_REWRITE || 'https://www.oringsolution.ai'), { redirect: 'follow', headers: { 'user-agent': 'OringSolution-SEO-Audit/1.0' } });
+    const r = await fetch(url.replace('https://tooling-solution.vercel.app', process.env.SEO_REWRITE || 'https://tooling-solution.vercel.app'), { redirect: 'follow', headers: { 'user-agent': 'OringSolution-SEO-Audit/1.0' } });
     return { status: r.status, text: await r.text(), type: r.headers.get('content-type') || '' };
   } catch (e) {
     return { status: 0, text: String(e), type: '' };

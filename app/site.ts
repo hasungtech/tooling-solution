@@ -1,7 +1,8 @@
 import { DEFAULT_LANG, LANGS, T, type Lang } from '@/lib/i18n';
 
 /** 대표 주소 — layout(metadata)·robots·sitemap·리다이렉트가 공유하는 단일 출처 */
-export const SITE_URL = 'https://www.oringsolution.ai';
+// 도메인 확정 전 — Vercel 환경 변수 SITE_URL로 바꾼다 (끝에 / 없이)
+export const SITE_URL = process.env.SITE_URL || 'https://tooling-solution.vercel.app';
 
 /**
  * 검색엔진 소유 확인(HTML 태그 방식) — 서치콘솔이 주는 content 값을 Vercel 환경 변수에 넣고 재배포하면
@@ -16,7 +17,7 @@ export const SITE_VERIFICATION = {
 
 /**
  * 언어별 경로 — «URL이 언어의 단일 출처»다.
- * 수출 전용 사이트이므로 영어가 루트(/)이고, 나머지 17개 언어는 /<code> 하위 주소를 갖는다.
+ * 영어가 루트(/)이고, 나머지 공개 언어는 /<code> 하위 주소를 갖는다.
  * 하위 주소를 두는 이유: 검색엔진은 화면 안에서만 바뀌는 언어를 인식하지 못한다.
  */
 export const SUB_LANGS = LANGS.filter((l): l is Exclude<Lang, typeof DEFAULT_LANG> => l !== DEFAULT_LANG);

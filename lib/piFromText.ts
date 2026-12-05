@@ -18,12 +18,12 @@ export interface PiFromText {
   warnings: string[];
 }
 
-const SYSTEM = `You fill in a Proforma Invoice form for O-Ring Solution (Grit Corporation, Busan, Korea — the SELLER) from free text written by staff or copied from a customer's email/chat. The text may be Korean, English, Chinese or any language.
+const SYSTEM = `You fill in a Proforma Invoice form for Tooling Solution (Grit Corporation, Busan, Korea — the SELLER) from free text written by staff or copied from a customer's email/chat. The text may be Korean, English, Chinese or any language.
 
 Extract:
-- buyer: the CUSTOMER (never the seller O-Ring Solution / Grit Corporation): company, contact name, email, phone, postal address (one line, English/Latin letters if given that way), country as ISO 3166-1 alpha-2 code (e.g. "TW", "US"). Empty string when not in the text.
+- buyer: the CUSTOMER (never the seller Tooling Solution / Grit Corporation): company, contact name, email, phone, postal address (one line, English/Latin letters if given that way), country as ISO 3166-1 alpha-2 code (e.g. "TW", "US"). Empty string when not in the text.
 - lang: ISO 639-1 code of the customer's language (the language the customer writes in; if only staff Korean notes, guess from the country; default "en").
-- items: one per product line. desc = short ENGLISH product description for the invoice (e.g. "O-ring AS568-259, FKM 75A, ID 158.34 x CS 3.53 mm"; keep sizes, material, hardness, colour exactly as written; translate Korean/Chinese words to English). qty = number of pieces/sets exactly as written. price = unit price in KOREAN WON (원, KRW) exactly as written, or null if no unit price is given. If only a line total is given, put null and mention it in warnings. Freight/shipping/courier charges with an amount become their own item (qty 1).
+- items: one per product line. desc = short ENGLISH product description for the invoice (e.g. "Solid carbide drill TSD-G-5DC-08.5, D 8.5 x L1 43 x L 103 mm, through-coolant"; keep sizes, type and coating exactly as written; translate Korean/Chinese words to English). qty = number of pieces/sets exactly as written. price = unit price in KOREAN WON (원, KRW) exactly as written, or null if no unit price is given. If only a line total is given, put null and mention it in warnings. Freight/shipping/courier charges with an amount become their own item (qty 1).
 - leadTime: lead time in English as written (e.g. "2-3 weeks after payment"), else "".
 - incoterm: delivery term if written, in English with the place (e.g. "DAP Hamburg, Germany", "CIF Ho Chi Minh port", "FOB Busan, Korea"), else "". Do not guess.
 - validDays: quotation validity in days if stated, else null.

@@ -5,7 +5,6 @@ import { byKey, search } from './catalog/search';
 import { ALL_MATERIALS, type Material, type SpecRecord } from './catalog/types';
 import { MAX_LINES, MAX_QTY, type LineData, type LineOp, type LineStatus, type SheetBrief } from './inquiry';
 import type { Resp, Spec } from './specs';
-import { displayName } from './specPage';
 
 const STATUSES: LineStatus[] = ['quote', 'question', 'check'];
 
@@ -44,7 +43,7 @@ export function resolveRec(cands: (string | undefined)[]): SpecRecord | undefine
 
 /** 카탈로그 레코드 → 문의서 줄 */
 export function recLine(rec: SpecRecord, mat: Material | null, qty: number | null, status: LineStatus): LineData {
-  return { key: rec.key, label: displayName(rec), std: rec.std, idmm: rec.id_mm, wmm: rec.w_mm, mat, qty, status };
+  return { key: rec.key, label: rec.key, std: rec.std, idmm: rec.id_mm, wmm: rec.w_mm, mat, qty, status };
 }
 
 /** 비표준 치수 줄 — 엔지니어 확인 */

@@ -1,13 +1,13 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Design tokens — Industry design system base + 오링솔루션 brand overrides.
+   Design tokens — Industry design system base + Tooling Solution brand overrides (흰 바탕 · 잉크 · 금색 #C98A0B).
    Single source of truth for color/typography/spacing (design ↔ code sync).
    ═══════════════════════════════════════════════════════════════════════ */
 
 :root {
-  --color-bg: #f2f2f3;
-  --color-surface: #e9e9ea;
-  --color-text: #1d1f20;
-  --color-divider: color-mix(in srgb, #1d1f20 16%, transparent);
+  --color-bg: #ffffff;
+  --color-surface: #f7f7f8;
+  --color-text: #0e0e10;
+  --color-divider: #e6e6e8;
 
   --color-neutral-100: #f5f5f8;
   --color-neutral-200: #e7e7ea;
@@ -20,36 +20,36 @@
   --color-neutral-900: #2b2b2d;
 
   /* Brand accent — 오링솔루션 오렌지 #EA5C2A ramp */
-  --color-accent: #ea5c2a;
-  --color-accent-2: #ea5c2a;
-  --color-accent-100: #fdefe8;
-  --color-accent-200: #fad8c6;
-  --color-accent-300: #f5b795;
-  --color-accent-400: #f0895b;
-  --color-accent-500: #ea5c2a;
-  --color-accent-600: #c64a1f;
-  --color-accent-700: #9c3a18;
-  --color-accent-800: #6e2a12;
-  --color-accent-900: #451b0c;
-  --color-accent-2-100: #fdefe8;
-  --color-accent-2-200: #fad8c6;
-  --color-accent-2-300: #f5b795;
-  --color-accent-2-400: #f0895b;
-  --color-accent-2-500: #ea5c2a;
-  --color-accent-2-600: #c64a1f;
-  --color-accent-2-700: #9c3a18;
-  --color-accent-2-800: #6e2a12;
-  --color-accent-2-900: #451b0c;
+  --color-accent: #c98a0b;
+  --color-accent-2: #c98a0b;
+  --color-accent-100: #fbf3e2;
+  --color-accent-200: #f4e0b5;
+  --color-accent-300: #e9c47a;
+  --color-accent-400: #d9a53c;
+  --color-accent-500: #c98a0b;
+  --color-accent-600: #a87309;
+  --color-accent-700: #8a5a00;
+  --color-accent-800: #664300;
+  --color-accent-900: #432c00;
+  --color-accent-2-100: #fbf3e2;
+  --color-accent-2-200: #f4e0b5;
+  --color-accent-2-300: #e9c47a;
+  --color-accent-2-400: #d9a53c;
+  --color-accent-2-500: #c98a0b;
+  --color-accent-2-600: #a87309;
+  --color-accent-2-700: #8a5a00;
+  --color-accent-2-800: #664300;
+  --color-accent-2-900: #432c00;
 
   /* Industry steel-blue — 지도 한색 보조 */
   --color-steel: #5980a6;
 
   /* 글꼴 — 라틴은 Barlow(자체 서빙), 키릴·그리스·데바나가리는 Noto Sans(자체 서빙), 그 밖의 문자는 --cjk (아래 언어별) */
   --cjk: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Hiragino Sans", "PingFang SC", "Microsoft YaHei";
-  --font-heading: var(--font-barlow-cond), "Barlow Condensed", var(--font-noto), var(--cjk), system-ui, sans-serif;
-  --font-heading-weight: 600;
-  --font-body: var(--font-barlow), "Barlow", var(--font-noto), var(--cjk), system-ui, sans-serif;
-  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+  --font-heading: "Noto Sans KR", var(--font-noto), var(--cjk), system-ui, sans-serif;
+  --font-heading-weight: 700;
+  --font-body: "Noto Sans KR", var(--font-noto), var(--cjk), system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
 
   --space-1: 3.4px;
   --space-2: 6.8px;
@@ -315,3 +315,13 @@ html[lang|="ja"] body *, html[lang|="zh"] body * { word-break: normal !important
 html[lang="ko"] body { word-break: keep-all; overflow-wrap: break-word; }
 /* 가운데 맞춘 짧은 글(제목 아래 설명·안내 줄·바닥글)은 줄 길이를 고르게 — 마지막 줄에 한두 낱말만 남지 않게 */
 h1, h2, h3, .wrap-balance, [style*="text-align: center"], [style*="text-align:center"], footer p { text-wrap: balance; }
+
+/* Tooling Solution 글꼴 — public/fonts/ts (SIL OFL 1.1). 로고는 Rock Salt, 숫자·품번은 JetBrains Mono */
+@font-face { font-family: 'Rock Salt'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/ts/rock-salt.woff2) format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/ts/jetbrains-mono-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/ts/jetbrains-mono-latin-600-normal.woff2) format('woff2'); }
+:root { --font-logo: 'Rock Salt'; }
+/* 홈 본문(디자인 캔버스 이식) — 링크 색 */
+.ts-home a { color: #0e0e10; text-decoration: none; }
+.ts-home a:hover { color: #8a5a00; }
+.ts-home img { max-width: 100%; }

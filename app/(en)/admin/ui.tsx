@@ -14,7 +14,7 @@ export function AdminNav({ at }: { at: 'inquiries' | 'usage' | 'funnel' }) {
   const a = (on: boolean): React.CSSProperties => ({ padding: '6px 12px', borderRadius: 6, textDecoration: 'none', color: on ? '#fff' : '#1a1f2b', background: on ? '#1a1f2b' : 'transparent', fontSize: 14 });
   return (
     <nav style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 18, flexWrap: 'wrap' }}>
-      <b style={{ marginRight: 10 }}>오링솔루션 백오피스</b>
+      <b style={{ marginRight: 10 }}>Tooling Solution 백오피스</b>
       <Link href="/admin/inquiries" style={a(at === 'inquiries')}>문의 관리</Link>
       <Link href="/admin/funnel" style={a(at === 'funnel')}>방문 → 문의</Link>
       <Link href="/admin/usage" style={a(at === 'usage')}>AI 사용량</Link>

@@ -1,5 +1,5 @@
 {
-  "name": "o-ring-solution",
+  "name": "tooling-solution",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -8,11 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "eval": "tsx scripts/eval.ts",
-    "import:catalog": "tsx scripts/import-catalog.ts",
     "test": "node --import tsx --test tests/*.test.ts",
     "seo": "tsx scripts/seo-audit.ts",
     "smoke:ticket": "tsx scripts/smoke-ticket.ts",
-    "gsc": "tsx scripts/gsc-report.ts",
     "e2e:admin": "node scripts/e2e-admin.mjs"
   },
   "dependencies": {

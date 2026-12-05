@@ -1,6 +1,8 @@
-// Proforma Invoice PDF (서버 전용) — 판매자: Grit Corporation (O-Ring Solution). 통화 USD, 100% 선불 T/T, 유효 30일 (대표 결정 2026-11-27).
+// Proforma Invoice PDF (서버 전용) — 판매자: Grit Corporation (Tooling Solution). 통화 USD, 100% 선불 T/T, 유효 30일 (대표 결정 2026-11-27).
 // 입금 계좌는 Vercel 환경 변수 PI_BANK_* 로 넣는다 (코드에 적지 않는다). 없으면 «별도 안내» 문구.
 // 계좌 둘 (2026-12-03 우리은행 개설): 외화 PI(USD·EUR·JPY·CNY) → PI_BANK_ACCOUNT(외화보통예금), 원화 PI → PI_BANK_ACCOUNT_KRW(기업자유예금).
+import { SITE_URL } from '@/app/site';
+import { FACTS } from './facts';
 import { LOGO_PNG_B64, LOGO_W, LOGO_H } from './brandLogo';
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import { incotermOf, type Currency, type Inquiry, type Quote } from './inquiries';
@@ -8,10 +10,10 @@ import { kg, quoteWeight } from './piWeight';
 
 export const SELLER = {
   name: 'Grit Corporation',
-  brand: 'O-Ring Solution',
+  brand: 'Tooling Solution',
   address: 'Building B, 28, Jori 2-gil, Geumjeong-gu, Busan, Republic of Korea',
-  email: 'team.oringsolution@gmail.com',
-  web: 'www.oringsolution.ai',
+  email: FACTS.email,
+  web: SITE_URL.replace(/^https?:\/\//, ''),
 };
 
 export function bankLines(currency: Currency = 'USD'): string[] {

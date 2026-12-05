@@ -2,11 +2,6 @@ import Link from 'next/link';
 import { LANG_META, pathFor } from '@/app/site';
 import { FACTS, hasContact } from '@/lib/facts';
 import { LANGS, T, type Lang } from '@/lib/i18n';
-import { SIZES_LABEL, sizesHref } from '@/lib/specLabels';
-import { hubT } from '@/lib/hub';
-import { ORDER_T } from '@/lib/orderI18n';
-import { hubPath } from '@/lib/hubPaths';
-import { CHART_STDS, chartPath, stdShortOf } from '@/lib/specPage';
 import InquiryBar from './InquiryBar';
 
 /** 사이트 지도 링크 이름 (각 언어) */
@@ -22,7 +17,6 @@ const BIZ_EN = ['Grit Corporation Co., Ltd.', 'CEO Sihyung Song', 'Business reg.
 
 export default function Footer({ lang, altHref, showLangs = true }: { lang: Lang; altHref?: (l: Lang) => string; showLangs?: boolean }) {
   const t = T[lang];
-  const h = hubT(lang);
 
   return (
     <section id="contact" style={{ padding: '0 0 40px' }}>
@@ -68,19 +62,10 @@ export default function Footer({ lang, altHref, showLangs = true }: { lang: Lang
           </div>
           <div style={{ maxWidth: 420 }}>
             <p style={{ margin: 0, fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '.05em', direction: 'ltr', unicodeBidi: 'isolate' }}>
-              AS568 · ISO 3601 · JIS B 2401 · KS B 2805 · DIN 3771 · BS 1806 · SMS 1586 · NF T 47-501
+              ISO 513 · DIN 6537 · DIN 6527 · ISO 286 H7
             </p>
             <p style={{ margin: '8px 0 0', fontSize: 12.5 }}>{t.secure}</p>
             <p style={{ margin: '8px 0 0', fontSize: 12.5, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
-              <a href={sizesHref(lang)} style={{ color: 'var(--color-accent-700)', textDecoration: 'none' }}>{SIZES_LABEL[lang]}</a>
-              {/* 규격별 치수표 — 모든 페이지에서 링크 (2026-12-02) */}
-              {CHART_STDS.map(std => <a key={std} href={chartPath(std, lang)} style={{ color: 'var(--color-accent-700)', textDecoration: 'none' }}>{stdShortOf(std, lang)}</a>)}
-              {/* 핵심 가이드·도구 — 모든 페이지(규격 페이지 1만9천 쪽 포함)에서 링크해 검색엔진이 먼저 찾게 한다 (2026-11-29 색인 개선) */}
-              <a href={hubPath(lang, 'guides')} style={{ color: 'var(--color-accent-700)', textDecoration: 'none' }}>{h.guides}</a>
-              <a href={hubPath(lang, 'compat')} style={{ color: 'var(--color-accent-700)', textDecoration: 'none' }}>{h.compat.nav}</a>
-              <a href={hubPath(lang, 'gcalc')} style={{ color: 'var(--color-accent-700)', textDecoration: 'none' }}>{h.gcalc.nav}</a>
-              <a href={hubPath(lang, 'finder')} style={{ color: 'var(--color-accent-700)', textDecoration: 'none' }}>{h.nav.finder}</a>
-              <a href={hubPath(lang, 'order')} style={{ color: 'var(--color-accent-700)', textDecoration: 'none' }}>{ORDER_T[lang].nav}</a>
               <a href="/site-map" style={{ color: 'var(--color-accent-700)', textDecoration: 'none' }}>{SITE_MAP[lang]}</a>
               <a href="/privacy" style={{ color: 'var(--color-accent-700)', textDecoration: 'none' }}>{t.footPrivacy}</a>
               <a href="/terms" style={{ color: 'var(--color-accent-700)', textDecoration: 'none' }}>{t.footTerms}</a>
@@ -98,7 +83,7 @@ export default function Footer({ lang, altHref, showLangs = true }: { lang: Lang
             </p>
           </div>
 
-          {/* 언어 링크 목록 — 검색엔진이 18개 언어판을 전부 발견하도록 실제 링크로 둔다 (헤더의 select는 크롤되지 않는다) */}
+          {/* 언어 링크 목록 — 검색엔진이 공개 언어판을 전부 발견하도록 실제 링크로 둔다 (헤더의 select는 크롤되지 않는다) */}
           {showLangs && <nav aria-label={t.langsLabel} style={{ flexBasis: '100%', borderTop: '1px dashed var(--color-divider)', paddingTop: 12 }}>
             <p style={{ margin: 0, display: 'flex', flexWrap: 'wrap', gap: '4px 14px', fontSize: 12.5 }}>
               <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, letterSpacing: '.08em', color: 'var(--color-accent-700)', alignSelf: 'center' }}>

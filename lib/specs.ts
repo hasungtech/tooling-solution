@@ -12,48 +12,42 @@ export type SpecFamily = Family;
 export type { Material };
 
 export interface Spec {
-  /** family — P·G·V(JIS) · S(S 계열) · AS(AS568) · M(미터) */
+  /** 공구 종류 — D 드릴 · E 엔드밀 · R 리머 */
   l: SpecFamily;
-  /** 형번 */
+  /** 품번 (예: TSD-G-5D-08.5) */
   no: string;
-  /** 내경 ID (mm) */
+  /** 공구 직경 D (mm) */
   id: number;
-  /** 두께 W (mm) */
+  /** 유효장 L1 (mm) */
   w: number;
-  /** 표준 (카탈로그 std) — 없으면 family로 추정 */
+  /** 시리즈 (카탈로그 std, 예: TSD-G) */
   std?: string;
-  /** 카탈로그 key — 문의서 줄을 같은 규격끼리 합칠 때 쓴다 */
+  /** 카탈로그 key — 문의서 줄을 같은 품번끼리 합칠 때 쓴다 */
   key?: string;
 }
 
-/** 재질 8종 — 전부 자체 생산 */
+/** 피삭재 ISO 그룹 6종 — P 강 · M 스테인리스 · K 주철 · N 비철 · S 내열합금 · H 고경도강 */
 export const MATERIALS: Material[] = ALL_MATERIALS;
 
 export function specName(s: Spec): string {
-  return s.l === 'AS' ? 'AS568-' + s.no : s.no;
+  return s.no;
 }
 
-const STD_LABEL: Record<string, string> = {
-  'JIS B2401': 'JIS B 2401',
-  'KS B 2805': 'KS B 2805',
-  AS568: 'AS568',
-  'ISO 3601': 'ISO 3601-1',
-  'S series': 'S series',
-  Metric: 'Metric',
-};
-const FAMILY_STD: Record<SpecFamily, string> = { P: 'JIS B2401', G: 'JIS B2401', V: 'JIS B2401', S: 'S series', AS: 'AS568', M: 'ISO 3601' };
+const FAMILY_STD: Record<SpecFamily, string> = { D: 'Drill', E: 'End mill', R: 'Reamer' };
 
+/** 시리즈 표기 — 치수 기준 규격(DIN)을 함께 붙인다 */
 export function specStd(s: Spec): string {
   const std = s.std ?? FAMILY_STD[s.l];
-  return STD_LABEL[std] ?? std;
+  const din = s.l === 'D' ? 'DIN 6537' : s.l === 'E' ? 'DIN 6527' : 'H7';
+  return `${std} (${din})`;
 }
 
 /**
- * 품목 표기 규칙 — 「형번 · 재질 · 표준」 순서 하나로 고정.
- * 카드·티켓·알림에 찍히는 이름이 전부 이 함수에서 나온다 (검색엔진·AI가 같은 문자열을 읽는다).
+ * 품목 표기 규칙 — 「품번 · 피삭재 그룹 · 시리즈」 순서 하나로 고정.
+ * 카드·티켓·알림에 찍히는 이름이 전부 이 함수에서 나온다.
  */
-export function productName(s: Spec, mat?: Material | null, noMat = '재질 미지정'): string {
-  return `${specName(s)} · ${mat || noMat} · ${specStd(s)}`;
+export function productName(s: Spec, mat?: Material | null, noMat = '피삭재 미지정'): string {
+  return `${specName(s)} · ${mat ? `ISO ${mat}` : noMat} · ${specStd(s)}`;
 }
 
 export type FileKind = 'pdf' | 'dxf' | 'dwg' | 'xlsx' | 'img';
@@ -72,7 +66,7 @@ export function kindOf(nm: string): FileKind | null {
 
 export interface QuoteItem {
   s: Spec;
-  /** 비어 있으면 미정 — 담당자가 고객에게 묻는다 (NBR로 채우지 않는다) */
+  /** 피삭재 그룹 — 비어 있으면 미정, 담당자가 고객에게 묻는다 */
   mat: Material | null;
   qty: number | null;
 }

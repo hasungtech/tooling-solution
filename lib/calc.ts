@@ -1,124 +1,136 @@
-// 기술 계산 — AI 도구(calc_weight · design_groove)와 로컬 폴백이 공유한다.
+// 기술 계산 — AI 도구(calc_cutting)와 로컬 폴백이 공유한다.
 //
 // AI는 숫자를 암산하지 않고 반드시 이 함수의 결과만 인용한다 (접지).
-// 홈 설계 규칙은 ISO 3601-2 · JIS B 2406 · AS568(Parker 설계 핸드북) 계열이 공유하는
-// 일반 설계 지침이다 — 표준마다 표의 숫자는 조금씩 다르지만 압축률·충전율 원리는 같으므로
-// 어떤 표준의 단면이든 같은 규칙으로 권장값을 낸다. 최종 설계 확정은 도면을 받은 담당자가 한다.
+// 절삭 조건은 초경·코팅 공구의 «시작 권장값»(일반 지침)이다. 설비 강성·고정 상태·돌출 길이·절삭유에 따라
+// 달라지므로 시가공 후 조정한다는 전제를 항상 붙인다. 최종 조건은 담당자가 시험 절삭 후 제안한다.
 
-import type { Material } from './catalog/types';
+import type { Family, Material } from './catalog/types';
 
-// ───────────────────────── 중량 ─────────────────────────
+// ───────────────────────── 절삭 조건 ─────────────────────────
 
-/** 재질별 대표 비중 (g/cm³) — 컴파운드에 따라 ±0.1 범위에서 달라진다 */
-export const DENSITY: Record<Material, number> = {
-  NBR: 1.25, FKM: 1.85, VMQ: 1.2, EPDM: 1.15, HNBR: 1.25, FVMQ: 1.4, PTFE: 2.17, FFKM: 2.0,
+/**
+ * 시작 권장값 — Vc(m/min) [최소, 권장, 최대], 이송 계수 k:
+ *   드릴·리머: f(mm/rev) = k × D
+ *   엔드밀:    fz(mm/날) = k × D
+ */
+export const CUT_TABLE: Record<Family, Record<Material, { vc: [number, number, number]; k: number }>> = {
+  D: {
+    P: { vc: [60, 80, 100], k: 0.025 },
+    M: { vc: [40, 50, 65], k: 0.015 },
+    K: { vc: [70, 90, 110], k: 0.03 },
+    N: { vc: [150, 200, 300], k: 0.03 },
+    S: { vc: [20, 30, 40], k: 0.01 },
+    H: { vc: [30, 40, 50], k: 0.01 },
+  },
+  E: {
+    P: { vc: [100, 120, 160], k: 0.005 },
+    M: { vc: [60, 80, 100], k: 0.004 },
+    K: { vc: [100, 130, 170], k: 0.005 },
+    N: { vc: [300, 400, 600], k: 0.008 },
+    S: { vc: [30, 40, 60], k: 0.003 },
+    H: { vc: [50, 70, 100], k: 0.003 },
+  },
+  R: {
+    P: { vc: [20, 30, 40], k: 0.02 },
+    M: { vc: [10, 15, 20], k: 0.02 },
+    K: { vc: [30, 40, 50], k: 0.03 },
+    N: { vc: [40, 60, 90], k: 0.03 },
+    S: { vc: [6, 10, 14], k: 0.015 },
+    H: { vc: [6, 10, 14], k: 0.01 },
+  },
 };
 
-export interface WeightResult {
-  id_mm: number;
-  w_mm: number;
-  material: Material;
-  density_g_cm3: number;
-  volume_cm3: number;
-  /** 1개 중량 (g) */
-  each_g: number;
-  qty: number;
-  /** 수량 합계 (g) */
-  total_g: number;
-}
-
-/** 토러스 부피 V = 2π² · R · r²  (R = 중심선 반지름 = (ID + W)/2, r = W/2) */
-export function oringWeight(id_mm: number, w_mm: number, material: Material = 'NBR', qty = 1): WeightResult {
-  const R = (id_mm + w_mm) / 2;
-  const r = w_mm / 2;
-  const volume_mm3 = 2 * Math.PI * Math.PI * R * r * r;
-  const volume_cm3 = volume_mm3 / 1000;
-  const density = DENSITY[material] ?? DENSITY.NBR;
-  const each = volume_cm3 * density;
-  const n = Math.max(1, Math.floor(qty));
-  return {
-    id_mm, w_mm, material,
-    density_g_cm3: density,
-    volume_cm3: round(volume_cm3, 3),
-    each_g: round(each, 2),
-    qty: n,
-    total_g: round(each * n, 1),
-  };
-}
-
-// ───────────────────────── 홈(그루브) 설계 ─────────────────────────
-
-export type GrooveApp = 'static_radial' | 'face' | 'dynamic';
-
-export const GROOVE_RULES: Record<GrooveApp, { label: string; squeeze: [number, number, number]; fill: number }> = {
-  // 압축률 [최소, 권장, 최대] (%), 충전율 권장 (%)
-  static_radial: { label: '고정용(반경 방향 · 피스톤/실린더 홈)', squeeze: [15, 20, 25], fill: 75 },
-  face: { label: '고정용(축 방향 · 플랜지/면 실)', squeeze: [20, 25, 30], fill: 75 },
-  dynamic: { label: '운동용(왕복)', squeeze: [10, 14, 17], fill: 72 },
+export const GROUP_LABEL: Record<Material, string> = {
+  P: '강 (탄소강·합금강)', M: '스테인리스', K: '주철', N: '비철 (알루미늄·동)', S: '내열합금·티타늄', H: '고경도강',
 };
 
-export interface GrooveResult {
-  w_mm: number;
-  application: GrooveApp;
-  application_label: string;
-  /** 권장 압축률 (%) 와 허용 범위 */
-  squeeze_pct: number;
-  squeeze_range_pct: [number, number];
-  /** 홈 깊이 (mm) — 권장 압축률 기준, 범위는 허용 압축률 기준 */
-  depth_mm: number;
-  depth_range_mm: [number, number];
-  /** 홈 폭 (mm) — 충전율 기준 */
-  width_mm: number;
-  fill_pct: number;
-  /** 피스톤 홈 바닥 지름 (mm) — id_mm이 주어진 반경 방향 고정용/운동용만 (내경 늘림 2% 기준) */
-  groove_dia_mm?: number;
-  stretch_pct?: number;
+export interface CutResult {
+  tool: Family;
+  group: Material;
+  d_mm: number;
+  flutes: number;
+  /** 깊이 배수 (드릴) — 10D 이상은 감속 적용 */
+  xd: number;
+  vc_m_min: number;
+  vc_range: [number, number];
+  /** 회전수 (rpm) */
+  rpm: number;
+  /** 드릴·리머: 회전당 이송 (mm/rev) / 엔드밀: 날당 이송 (mm/날) */
+  feed_per_rev_mm?: number;
+  feed_per_tooth_mm?: number;
+  /** 테이블 이송 (mm/min) */
+  feed_mm_min: number;
   basis: string;
   notes: string[];
 }
 
-export function grooveDesign(w_mm: number, application: GrooveApp = 'static_radial', id_mm?: number): GrooveResult {
-  const rule = GROOVE_RULES[application] ?? GROOVE_RULES.static_radial;
-  const [sMin, sRec, sMax] = rule.squeeze;
-  const area = Math.PI * (w_mm / 2) ** 2;
-  const depth = w_mm * (1 - sRec / 100);
-  const depthMin = w_mm * (1 - sMax / 100); // 압축률 최대 → 깊이 최소
-  const depthMax = w_mm * (1 - sMin / 100);
-  const width = area / (depth * (rule.fill / 100));
-
-  const out: GrooveResult = {
-    w_mm,
-    application,
-    application_label: rule.label,
-    squeeze_pct: sRec,
-    squeeze_range_pct: [sMin, sMax],
-    depth_mm: round(depth, 2),
-    depth_range_mm: [round(depthMin, 2), round(depthMax, 2)],
-    width_mm: round(width, 1),
-    fill_pct: rule.fill,
-    basis: 'ISO 3601-2 · JIS B 2406 · AS568 계열 공통 설계 규칙 (압축률·충전율 기준, 일반 지침)',
-    notes: [
-      '충전율 60~85% 범위 유지 — 열팽창·매체 팽윤 여유. 팽윤이 큰 매체는 홈 폭을 넓힌다.',
-      '홈 모서리 R 0.1~0.3, 홈 면 조도 Ra 1.6 이하(운동용 0.8 이하).',
-      '고압(≥7 MPa)·큰 틈새는 백업링 추가 또는 고경도(90A) 컴파운드 검토.',
-      '최종 설계 확정은 도면을 첨부해 담당자 검토를 받는다.',
-    ],
-  };
-
-  if (id_mm != null && application !== 'face') {
-    const stretch = 2; // 내경 늘림 권장 1~5%, 대표값 2%
-    out.stretch_pct = stretch;
-    out.groove_dia_mm = round(id_mm * (1 + stretch / 100), 2);
-    out.notes.unshift(`피스톤 홈 바닥 지름은 오링 내경보다 약 ${stretch}% 크게(내경 늘림 1~5%). 5%를 넘으면 단면이 줄어 압축률이 부족해진다.`);
+export function cuttingConditions(tool: Family, group: Material, d_mm: number, flutes = tool === 'E' ? 4 : 2, xd = 3): CutResult {
+  const row = CUT_TABLE[tool]?.[group] ?? CUT_TABLE.D.P;
+  const deep = tool === 'D' && xd >= 10;
+  const vc = row.vc[1] * (deep ? 0.85 : 1);
+  const rpm = (1000 * vc) / (Math.PI * d_mm);
+  const notes: string[] = [];
+  let feed_mm_min: number;
+  const out: Partial<CutResult> = {};
+  if (tool === 'E') {
+    const fz = row.k * d_mm;
+    out.feed_per_tooth_mm = round(fz, 3);
+    feed_mm_min = fz * flutes * rpm;
+    notes.push('측면 가공: 절입 깊이 ap ≤ 1.5×D, 폭 ae ≤ 0.3×D / 홈 가공: ap ≤ 0.5×D.');
+  } else {
+    const f = row.k * d_mm * (deep ? 0.8 : 1);
+    out.feed_per_rev_mm = round(f, 3);
+    feed_mm_min = f * rpm;
+    if (tool === 'D') notes.push('구멍 진입 시 센터(스팟) 드릴 선가공 권장. 관통 직전 이송 50% 감속.');
+    if (deep) notes.push('10D 이상 심공: 파일럿 구멍(2D) 선가공 후 저속 진입, 내부 급유(MQL·고압) 필수 — 속도·이송 15~20% 감속 적용됨.');
+    if (tool === 'R') notes.push('리머 가공 여유(직경 기준) 0.1~0.3mm. 너무 적으면 미끄러지고 너무 많으면 치수 불량.');
   }
-  return out;
+  notes.push('시작 권장값(일반 지침) — 설비 강성·돌출 길이·절삭유에 따라 시가공 후 ±20% 조정. 최종 조건은 담당자가 시험 절삭 후 제안.');
+  return {
+    tool, group, d_mm, flutes, xd,
+    vc_m_min: round(vc, 0),
+    vc_range: [row.vc[0], row.vc[2]],
+    rpm: Math.round(rpm / 10) * 10,
+    ...out,
+    feed_mm_min: Math.round(feed_mm_min),
+    basis: '초경·코팅 공구 일반 시작 조건 (ISO 513 피삭재 그룹 기준)',
+    notes,
+  } as CutResult;
 }
 
-/** 홈 설계 용도 식별 — 고객 문장에서 운동/면/고정을 구분한다 */
-export function detectGrooveApp(text: string): GrooveApp {
-  if (/운동|왕복|피스톤\s*운동|dynamic|reciprocat|往復|往复|運動|动密封|動密封|dynamisch|dinámic|dynamique|dinâmic|подвижн|динамич|متحرك|ترددي|डायनेमिक|dinamis|động|เคลื่อนที่|dinamik|dinamic|dynamiczn/i.test(text)) return 'dynamic';
-  if (/면\s*실|플랜지|축\s*방향|face|axial|flange|フランジ|法兰|法蘭|端面|Flansch|brida|bride|flens|торцев|фланц|محوري|فلنجة|फ्लैंज|flensa|mặt bích|mặt đầu|หน้าแปลน|flanş|alın|flangia|assial|kołnierz|czołow/i.test(text)) return 'face';
-  return 'static_radial';
+/** 공구 종류 식별 — 고객 문장에서 드릴/엔드밀/리머 */
+export function detectTool(text: string): Family | null {
+  if (/엔드밀|앤드밀|end\s?mill|エンドミル|立铣刀|立銑刀|铣刀|Schaftfräser|fresa|fraise|фрез/i.test(text)) return 'E';
+  if (/리머|reamer|リーマ|铰刀|鉸刀|Reibahle|escariador|alésoir|развертк/i.test(text)) return 'R';
+  if (/드릴|drill|ドリル|钻头|鑽頭|Bohrer|broca|foret|сверл/i.test(text)) return 'D';
+  return null;
+}
+
+/** 깊이 배수 식별 — '5D', '깊이 50' + 직경 */
+export function detectXd(text: string): number | null {
+  const m = text.toUpperCase().match(/(?<![\d.])(3|5|8|10|12|15|20)\s?[X×]?\s?D\b/);
+  return m ? parseInt(m[1], 10) : null;
+}
+
+// ───────────────────────── 중량 (PI·포장용) ─────────────────────────
+
+/** 초경(텅스텐 카바이드) 대표 비중 g/cm³ */
+export const CARBIDE_DENSITY = 14.5;
+
+export interface WeightResult {
+  d_mm: number;
+  l_mm: number;
+  each_g: number;
+  qty: number;
+  total_g: number;
+}
+
+/** 원통 근사 중량 — 홈이 파인 만큼 85%로 보정 (참고치) */
+export function toolWeight(d_mm: number, l_mm: number, qty = 1): WeightResult {
+  const v_cm3 = (Math.PI * (d_mm / 2) ** 2 * l_mm) / 1000;
+  const each = v_cm3 * CARBIDE_DENSITY * 0.85;
+  const n = Math.max(1, Math.floor(qty));
+  return { d_mm, l_mm, each_g: round(each, 1), qty: n, total_g: round(each * n, 1) };
 }
 
 function round(n: number, d: number): number {

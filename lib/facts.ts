@@ -1,4 +1,4 @@
-// 회사 사실표 — 화면·푸터·AI 프롬프트가 전부 여기서 읽는다. (단일 출처)
+// 회사 사실표 (Tooling Solution, 2026-12-05 Tooling Solution에서 분기) — 화면·푸터·AI 프롬프트가 전부 여기서 읽는다. (단일 출처)
 //
 // 규칙: 회사 숫자·약속·연락처는 이 파일에만 쓴다. 다른 파일에 하드코딩하지 않는다.
 // 비어 있는 값('')은 대표 확정 전 — 화면에는 자리(플레이스홀더)만 표시된다.
@@ -40,17 +40,17 @@ interface Facts {
 
 export const FACTS: Facts = {
   /** 서비스명 */
-  brand: 'O-Ring Solution',
-  /** 운영 회사 — 푸터 한 문장 "오링솔루션은 {parent}의 온라인 채널입니다" */
+  brand: 'Tooling Solution',
+  /** 운영 회사 — 푸터 한 문장 "Tooling Solution은 {parent}의 초경 절삭공구 채널입니다" */
   parent: 'Grit Corporation',
   /** 최소 주문 수량 */
   moq: 1,
-  /** 자체 생산 재질 수 (NBR · FKM · VMQ · EPDM · HNBR · FVMQ · PTFE · FFKM) */
-  materialCount: 8,
+  /** 피삭재 ISO 그룹 수 (P · M · K · N · S · H) */
+  materialCount: 6,
   /** 대표 전화 — 미정이면 '' (화면에는 자리만) */
   phone: '',
   /** 대표 이메일 — 미정이면 '' */
-  email: 'team.oringsolution@gmail.com',
+  email: '', // 대표 확정 전 — 정해지면 여기에만 넣는다
   /** 영업시간 (KST) */
   bizStart: 9,
   bizEnd: 18,

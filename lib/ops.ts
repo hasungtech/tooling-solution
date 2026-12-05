@@ -4,6 +4,7 @@
 // ② 팔로업: 답이 없는 견적에 3일·7일 팔로업, 유효기간 임박·만료 안내 초안을 만든다 (자동 발송 안 함)
 // ③ 하루 넘게 손대지 않은 새 문의를 모아
 // ④ 담당자(NOTIFY_TO)에게 «오늘 할 일» 메일 한 통 — 할 일이 없으면 보내지 않는다
+import { SITE_URL } from '@/app/site';
 import { dueFollow, expiryOf, isStaleNew } from './followup';
 import { classifyReply, draftFollowup } from './followupAI';
 import { fetchRecent, hasReply, inboxConfigured, matchInquiry, toReply } from './inbox';
@@ -11,7 +12,7 @@ import { FOLLOW_KO, listInquiries, updateInquiry, type Inquiry } from './inquiri
 import { sendTicketMail } from './mailer';
 import { upstash } from './ratelimit';
 
-const ADMIN = 'https://www.oringsolution.ai/admin/inquiries/';
+const ADMIN = `${SITE_URL}/admin/inquiries/`;
 
 export interface OpsResult {
   at: string; inbox: string; replies: number; drafts: number; stale: number; expiring: number; mailed: boolean; errors: string[];
@@ -89,7 +90,7 @@ export async function runOps(opts: { force?: boolean; mail?: boolean } = {}): Pr
   if (parts.length && opts.mail !== false) {
     const tag = [fresh.length && `답장 ${fresh.length}`, drafts.length && `팔로업 ${drafts.length}`, stale.length && `미처리 ${stale.length}`].filter(Boolean).join(' · ');
     res.mailed = !!(await sendTicketMail({
-      subject: `[오링솔루션] 오늘 할 일${tag ? ` — ${tag}` : ''}`,
+      subject: `[Tooling Solution] 오늘 할 일${tag ? ` — ${tag}` : ''}`,
       text: `오늘 자동 점검 결과입니다.\n\n${parts.join('\n\n')}\n\n메일은 자동으로 나가지 않습니다 — 관리자 화면에서 확인 후 보내세요.\n${ADMIN.replace(/\/$/, '')}\n`,
     }));
   }

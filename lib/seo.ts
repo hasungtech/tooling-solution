@@ -25,7 +25,7 @@ export function jsonLd(lang: Lang) {
     logo: `${SITE_URL}/icon.svg`,
     parentOrganization: { '@type': 'Organization', name: FACTS.parent },
     areaServed: 'Worldwide',
-    knowsAbout: ['O-rings', 'AS568', 'JIS B 2401', 'ISO 3601', 'elastomer seals', 'groove design', ...MATERIAL_CODES],
+    knowsAbout: ['solid carbide drills', 'end mills', 'reamers', 'ISO 513', 'DIN 6537', 'DIN 6527', 'cutting data', 'tool wear diagnosis'],
     ...(FACTS.email ? { email: FACTS.email } : {}),
     ...(FACTS.phone ? { telephone: FACTS.phone } : {}),
     address: { '@type': 'PostalAddress', addressCountry: 'KR' },
@@ -47,13 +47,13 @@ export function jsonLd(lang: Lang) {
     inLanguage: m.htmlLang,
     provider: { '@id': `${SITE_URL}/#org` },
     areaServed: 'Worldwide',
-    serviceType: 'Industrial O-ring manufacturing and AI-assisted quoting',
+    serviceType: 'Solid carbide cutting tools and AI-assisted quoting',
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
-      name: `Standard O-ring sizes (${CATALOG_COUNT})`,
+      name: `Standard carbide tools (${CATALOG_COUNT})`,
       itemListElement: Object.entries(COUNT_BY_STD).map(([std, n]) => ({
         '@type': 'OfferCatalog',
-        name: `${std} — ${n} sizes, ${MATERIAL_CODES.join(' / ')}`,
+        name: `${std} — ${n} part numbers`,
       })),
     },
   };

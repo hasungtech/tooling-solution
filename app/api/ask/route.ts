@@ -1,6 +1,6 @@
 // AI 견적 엔지니어 API — Claude API + 도구 접지(grounding).
 //
-// 흐름: 한도·작업증명 확인 → 문의 수신 → Claude가 search_catalog(규격 DB) · calc_weight · design_groove 도구 호출
+// 흐름: 한도·작업증명 확인 → 문의 수신 → Claude가 search_catalog(공구 카탈로그) · calc_cutting 도구 호출
 //       → render_answer로 카드 확정 → 서버가 카드 내용을 카탈로그와 대조(형번 실존) + 정책 2차 검사(가격·납기 숫자)
 //       → 대화 이력용 요약(turn)에 서명해 클라이언트 Resp와 함께 반환.
 // 가격·납기·재고는 서버도 계산하지 않는다 — 카드의 「견적 요청」으로 담당자가 회신한다.
@@ -13,7 +13,10 @@ import { appendFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { SYSTEM_PROMPT } from '@/lib/ai/prompt';
 import { xlsxToText } from '@/lib/ai/xlsx';
-import { grooveDesign, oringWeight, type GrooveApp } from '@/lib/calc';
+import { cuttingConditions } from '@/lib/calc';
+import type { Family } from '@/lib/catalog/types';
+
+const FAM_OF: Record<string, Family> = { drill: 'D', endmill: 'E', reamer: 'R' };
 import { crossReference, search } from '@/lib/catalog/search';
 import { ALL_MATERIALS, type Material, type SpecRecord } from '@/lib/catalog/types';
 import { DEFAULT_LANG, isLang, LANG_NAMES_KO, plain, T, type Dict, type Lang } from '@/lib/i18n';
@@ -122,54 +125,43 @@ const TOOLS = [
   {
     name: 'search_catalog',
     description:
-      '규격 카탈로그를 조회한다 — AS568(001~475·9xx), JIS B 2401(=KS B 2805) P·G·V, ISO 3601-1(=DIN 3771·GB/T 3452.1) 미터, ' +
-      'S 계열, 미터 상용 치수. 형번(part_no: P22, P11.2, G25, V150, S18, AS568-214, BS214, 2-214, MS28775-214, NAS1612-4, 25x2.65 등) 또는 ' +
-      '치수(id_mm 내경, w_mm 두께)로 검색하며, 사용 매체(media: 원문 그대로)를 넘기면 ' +
-      '재질 적합성 가이드를 함께 반환한다. 고객이 형번·치수를 제시했으면 답하기 전에 반드시 호출할 것.',
+      '초경 공구 카탈로그를 조회한다 — 드릴(TSD-G·HF·AL·DH·C·PR), 엔드밀(TSE-G·S·H·NT·AL), 리머(TSR-ST·HX). ' +
+      '품번(part_no: TSD-G-5D-08.5, TSD-G 5DC 8.5, TSE-H B2 6 등) 또는 직경(id_mm)으로 검색하고, 공구 종류(tool)·깊이 배수(xd)·' +
+      '내부 급유(coolant)·형상(shape)·필요 가공 깊이(w_mm)로 거른다. 피삭재(media: 원문 그대로)를 넘기면 피삭재 가이드를 함께 반환한다. ' +
+      '고객이 품번·구멍 직경을 제시했으면 답하기 전에 반드시 호출할 것.',
     input_schema: {
       type: 'object' as const,
       additionalProperties: false,
       properties: {
-        part_no: { type: 'string', description: '형번 문자열' },
-        id_mm: { type: 'number', description: '내경 (mm)' },
-        w_mm: { type: 'number', description: '두께 (mm)' },
-        media: { type: 'string', description: '사용 매체/환경 원문' },
+        part_no: { type: 'string', description: '품번 문자열' },
+        id_mm: { type: 'number', description: '공구 직경 D (mm)' },
+        w_mm: { type: 'number', description: '필요 가공 깊이 (mm) — 이보다 유효장이 짧은 공구는 제외' },
+        tool: { type: 'string', enum: ['drill', 'endmill', 'reamer'] },
+        standard: { type: 'string', description: '시리즈 코드 (예: TSD-G, TSE-H)' },
+        xd: { type: 'integer', enum: [3, 5, 10, 15, 20], description: '드릴 깊이 배수' },
+        coolant: { type: 'boolean', description: '내부 급유(오일홀) 드릴만' },
+        shape: { type: 'string', enum: ['point', 'square', 'ball', 'corner', 'straight', 'helical'] },
+        media: { type: 'string', description: '피삭재 원문 (예: SUS304, SKD11 HRC60)' },
       },
       required: [],
     },
   },
   {
-    name: 'calc_weight',
+    name: 'calc_cutting',
     description:
-      '오링 1개 중량(g)과 수량 합계를 계산한다 (토러스 부피 × 재질 대표 비중). 중량·무게 질문에는 ' +
-      '암산하지 말고 반드시 이 도구 결과를 인용한다. 치수는 search_catalog 결과나 고객 입력에서 가져온다.',
+      '절삭 조건 시작값을 계산한다 — 절삭속도 Vc(m/min), 회전수(rpm), 이송(드릴·리머 mm/rev, 엔드밀 mm/날), 테이블 이송(mm/min). ' +
+      '코팅 초경 일반 지침 기준. 회전수·이송 질문에는 암산하지 말고 반드시 이 도구 결과를 인용한다.',
     input_schema: {
       type: 'object' as const,
       additionalProperties: false,
       properties: {
-        id_mm: { type: 'number', description: '내경 (mm)' },
-        w_mm: { type: 'number', description: '두께·단면 (mm)' },
-        material: { type: 'string', enum: ALL_MATERIALS },
-        qty: { type: 'integer', minimum: 1 },
+        tool: { type: 'string', enum: ['drill', 'endmill', 'reamer'] },
+        group: { type: 'string', enum: ALL_MATERIALS, description: '피삭재 ISO 그룹' },
+        d_mm: { type: 'number', description: '공구 직경 (mm)' },
+        flutes: { type: 'integer', minimum: 1, maximum: 8 },
+        xd: { type: 'integer', description: '드릴 깊이 배수 (10 이상이면 감속)' },
       },
-      required: ['id_mm', 'w_mm'],
-    },
-  },
-  {
-    name: 'design_groove',
-    description:
-      '오링 홈(그루브) 설계 권장값을 계산한다 — 홈 깊이·폭·압축률·충전율·피스톤 홈 바닥 지름. ' +
-      'ISO 3601-2 · JIS B 2406 · AS568 계열 공통 규칙이라 어느 표준의 단면이든 쓸 수 있다. ' +
-      'application: static_radial(고정 반경, 기본) | face(면 실) | dynamic(운동 왕복). 홈 설계 질문은 반드시 이 결과만 인용한다.',
-    input_schema: {
-      type: 'object' as const,
-      additionalProperties: false,
-      properties: {
-        w_mm: { type: 'number', description: '두께·단면 (mm)' },
-        application: { type: 'string', enum: ['static_radial', 'face', 'dynamic'] },
-        id_mm: { type: 'number', description: '내경 (mm) — 있으면 피스톤 홈 바닥 지름도 계산' },
-      },
-      required: ['w_mm'],
+      required: ['tool', 'group', 'd_mm'],
     },
   },
   {
@@ -189,7 +181,7 @@ const TOOLS = [
           additionalProperties: false,
           properties: {
             key: { type: 'string' },
-            mat: { type: 'string', enum: ALL_MATERIALS },
+            mat: { type: 'string', enum: ALL_MATERIALS, description: '피삭재 ISO 그룹' },
             qty: { type: 'integer', minimum: 1 },
             confidence: { type: 'number' },
             src: { type: 'string', description: '식별 근거 (예: 도면 PDF 「x.pdf」, 측정값)' },
@@ -203,7 +195,7 @@ const TOOLS = [
             additionalProperties: false,
             properties: {
               key: { type: 'string' },
-              mat: { type: 'string', enum: ALL_MATERIALS, description: '고객이 말한 재질만 — 없으면 생략' },
+              mat: { type: 'string', enum: ALL_MATERIALS, description: '고객이 말한 피삭재의 ISO 그룹만 — 없으면 생략' },
               qty: { type: 'integer', minimum: 1, description: '고객이 말한 수량만 — 없으면 생략' },
             },
             required: ['key'],
@@ -219,10 +211,10 @@ const TOOLS = [
             properties: {
               action: { type: 'string', enum: ['add', 'update', 'remove'] },
               ref: { type: 'integer', minimum: 1, description: 'update·remove 대상 — [현재 문의서]의 줄 번호' },
-              key: { type: 'string', description: 'add — search_catalog가 돌려준 key (표준 규격)' },
-              id_mm: { type: 'number', description: 'add — 카탈로그에 없는 비표준 치수의 내경' },
-              w_mm: { type: 'number', description: 'add — 비표준 치수의 두께' },
-              mat: { type: 'string', enum: ALL_MATERIALS, description: '고객이 말한 재질만' },
+              key: { type: 'string', description: 'add — search_catalog가 돌려준 key (표준 품번)' },
+              id_mm: { type: 'number', description: 'add — 카탈로그에 없는 치수의 공구 직경' },
+              w_mm: { type: 'number', description: 'add — 필요 가공 깊이 또는 유효장' },
+              mat: { type: 'string', enum: ALL_MATERIALS, description: '고객이 말한 피삭재의 ISO 그룹만' },
               qty: { type: 'integer', minimum: 1, description: '고객이 말한 수량만' },
               intent: { type: 'string', enum: ['quote', 'question'], description: 'quote = 견적·구매 의사 / question = 물어만 봄' },
             },
@@ -251,20 +243,12 @@ const num = (v: unknown): number | undefined => (typeof v === 'number' && Number
 
 function runTool(name: string, input: Record<string, unknown>): string {
   if (name === 'search_catalog') return toolResultFor(input);
-  if (name === 'calc_weight') {
-    const id = num(input.id_mm);
-    const w = num(input.w_mm);
-    if (id == null || w == null) return JSON.stringify({ error: 'id_mm and w_mm required' });
-    const mat = (ALL_MATERIALS as readonly string[]).includes(String(input.material)) ? (input.material as Material) : 'NBR';
-    return JSON.stringify(oringWeight(id, w, mat, num(input.qty) ?? 1));
-  }
-  if (name === 'design_groove') {
-    const w = num(input.w_mm);
-    if (w == null) return JSON.stringify({ error: 'w_mm required' });
-    const app = (['static_radial', 'face', 'dynamic'] as const).includes(input.application as GrooveApp)
-      ? (input.application as GrooveApp)
-      : 'static_radial';
-    return JSON.stringify(grooveDesign(w, app, num(input.id_mm)));
+  if (name === 'calc_cutting') {
+    const d = num(input.d_mm);
+    const fam = FAM_OF[String(input.tool)];
+    const g = (ALL_MATERIALS as readonly string[]).includes(String(input.group)) ? (input.group as Material) : null;
+    if (d == null || !fam || !g) return JSON.stringify({ error: 'tool, group and d_mm required' });
+    return JSON.stringify(cuttingConditions(fam, g, d, num(input.flutes) ?? (fam === 'E' ? 4 : 2), num(input.xd) ?? 3));
   }
   return JSON.stringify({ error: `unknown tool ${name}` });
 }
@@ -275,10 +259,15 @@ function toolResultFor(input: Record<string, unknown>): string {
     id_mm: typeof input.id_mm === 'number' ? input.id_mm : undefined,
     w_mm: typeof input.w_mm === 'number' ? input.w_mm : undefined,
     media: typeof input.media === 'string' ? input.media : undefined,
+    tool: typeof input.tool === 'string' ? input.tool : undefined,
+    standard: typeof input.standard === 'string' ? input.standard : undefined,
+    xd: num(input.xd),
+    coolant: typeof input.coolant === 'boolean' ? input.coolant : undefined,
+    shape: typeof input.shape === 'string' ? input.shape : undefined,
   });
   const brief = (r: SpecRecord) => ({
-    key: r.key, std: r.std, id_mm: r.id_mm, w_mm: r.w_mm,
-    verified: r.verified, source: r.source,
+    key: r.key, series: r.std, tool: r.family, d_mm: r.id_mm, flute_len_mm: r.w_mm, overall_len_mm: r.l_mm, shank_mm: r.d_mm,
+    flutes: r.flutes, xd: r.xd, shape: r.shape, coolant: r.coolant, verified: r.verified, source: r.source,
     cross_ref: crossReference(r).map(x => x.key),
   });
   return JSON.stringify({
@@ -619,7 +608,7 @@ export async function POST(req: Request) {
         return respond({ resp, pendingPhoto: false }, response.model, 'text-only');
       }
 
-      // 도구 실행(search_catalog · calc_weight · design_groove) → 결과를 붙여 루프 계속
+      // 도구 실행(search_catalog · calc_cutting) → 결과를 붙여 루프 계속
       messages.push({ role: 'assistant', content: response.content });
       messages.push({
         role: 'user',

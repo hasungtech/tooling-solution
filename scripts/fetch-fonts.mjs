@@ -25,7 +25,7 @@ const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (
 const FONTS = [
   { family: 'Barlow', slug: 'barlow', query: 'Barlow:wght@400;500;600;700', subsets: ['latin', 'latin-ext', 'vietnamese'], cssVar: '--font-barlow' },
   { family: 'Barlow Condensed', slug: 'barlowcondensed', query: 'Barlow+Condensed:wght@400;500;600;700', subsets: ['latin', 'latin-ext', 'vietnamese'], cssVar: '--font-barlow-cond' },
-  // 로고(O-Ring Solution)는 라틴 문자뿐
+  // 로고(Tooling Solution)는 라틴 문자뿐
   { family: 'Ms Madi', slug: 'msmadi', query: 'Ms+Madi', subsets: ['latin'], cssVar: '--font-logo' },
   // 러시아어(키릴) · 힌디어(데바나가리) · 그리스 문자 기호
   { family: 'Noto Sans', slug: 'notosans', query: 'Noto+Sans:wght@400;500;600;700', subsets: ['cyrillic-ext', 'cyrillic', 'greek', 'devanagari'], cssVar: '--font-noto' },

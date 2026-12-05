@@ -28,8 +28,11 @@ import { ko } from './locales/ko';
 export type { Dict, AdviceEntry } from './locales/types';
 
 /** URL 코드 = 사전 키. 순서는 언어 메뉴 순서(시장 비중순, 영어 먼저). */
-export const LANGS = ['en', 'zh', 'zh-tw', 'ja', 'de', 'es', 'fr', 'pt', 'ru', 'ar', 'hi', 'id', 'vi', 'th', 'tr', 'it', 'pl', 'ko'] as const;
-export type Lang = (typeof LANGS)[number];
+/** 사전이 있는 전체 언어 (타입용) */
+export const ALL_LANGS = ['en', 'zh', 'zh-tw', 'ja', 'de', 'es', 'fr', 'pt', 'ru', 'ar', 'hi', 'id', 'vi', 'th', 'tr', 'it', 'pl', 'ko'] as const;
+export type Lang = (typeof ALL_LANGS)[number];
+/** 공개 중인 언어 — Tooling Solution 1단계: 영어·중국어·일본어·한국어. 나머지 14개는 공구 번역 완료 후 여기에 추가. */
+export const LANGS: readonly Lang[] = ['en', 'zh', 'ja', 'ko'];
 export const DEFAULT_LANG: Lang = 'en';
 
 export const isLang = (v: unknown): v is Lang => typeof v === 'string' && (LANGS as readonly string[]).includes(v);

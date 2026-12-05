@@ -39,7 +39,7 @@ export interface InquiryReview {
   files: string[];
 }
 
-const SYSTEM = `You review an O-ring quotation inquiry for the staff of O-Ring Solution (Grit Corporation, Busan, Korea) BEFORE they write a quotation.
+const SYSTEM = `You review a carbide cutting-tool quotation inquiry for the staff of Tooling Solution (Grit Corporation, Busan, Korea) BEFORE they write a quotation.
 You receive: the customer's chat with the website AI, the quote list (문의서) the customer submitted, the customer's original text, and attachment file names.
 
 YOUR JOB IS A COMPLETE INVENTORY, NOT A SUMMARY. The staff has said: "if the AI shortens things and silently drops details, it wastes our time."

@@ -49,20 +49,9 @@ const nextConfig = {
       { source: '/fonts/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
     ];
   },
-  // 대표 주소는 www.oringsolution.ai 하나 — .com으로 들어오면 같은 경로로 영구 이동(308).
-  // 검색엔진이 두 도메인을 중복 사이트로 보지 않게 한다. (Vercel 도메인 설정에서도 같은 처리를 권장)
+  // 도메인 확정 후: 보조 도메인 → 대표 도메인 영구 이동 규칙을 여기에 넣는다.
   async redirects() {
-    // S 계열 옛 주소(2026-11-04~07: /o-ring/nok-s18) → /o-ring/s18 — 이미 알려진 주소가 끊기지 않게 영구 이동
-    const sSeries = [
-      { source: '/o-ring/nok-:no', destination: '/o-ring/:no', permanent: true },
-      { source: '/:lang/o-ring/nok-:no', destination: '/:lang/o-ring/:no', permanent: true },
-    ];
-    return [...sSeries, ...['oringsolution.com', 'www.oringsolution.com'].map(host => ({
-      source: '/:path*',
-      has: [{ type: 'host', value: host }],
-      destination: 'https://www.oringsolution.ai/:path*',
-      permanent: true,
-    }))];
+    return [];
   },
 };
 
