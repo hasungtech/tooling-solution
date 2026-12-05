@@ -7,8 +7,8 @@ import { incotermOf, type Inquiry, type Quote, type ShipInfo } from './inquiries
 import { money, needsRate, piQuote, quoteTotal, SELLER, winAnsi } from './pi';
 import { isCharge, kg, quoteWeight } from './piWeight';
 
-export const ciNoOf = (no: string) => no.replace(/^OR-/, 'CI-');
-export const plNoOf = (no: string) => no.replace(/^OR-/, 'PL-');
+export const ciNoOf = (no: string) => no.replace(/^(?:TS|OR)-/, 'CI-');
+export const plNoOf = (no: string) => no.replace(/^(?:TS|OR)-/, 'PL-');
 
 /** 재질로 HS 코드 제안 — PTFE만이면 플라스틱, 나머지는 가황 고무 실 */
 export function hsGuess(q: Quote | undefined): string {
@@ -53,7 +53,7 @@ export async function buildShipPdf(kind: Kind, inq: Inquiry, q0: Quote, ship: Sh
   y -= 10; page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 1.5, color: ink });
 
   y -= 22;
-  const piNo = inq.no.replace(/^OR-/, 'PI-');
+  const piNo = inq.no.replace(/^(?:TS|OR)-/, 'PI-');
   const left: [string, string][] = [
     [kind === 'ci' ? 'Invoice No.' : 'Packing List No.', docNo], ['Date', issued.toISOString().slice(0, 10)], ['PI No.', piNo],
     ['Shipment date', ship.shipDate || 'TBA'], ['Incoterms', incotermOf(q).full], ['Country of origin', 'Republic of Korea'], ['HS code', ship.hs || hsGuess(q)],

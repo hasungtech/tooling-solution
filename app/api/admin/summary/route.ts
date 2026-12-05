@@ -25,7 +25,7 @@ export async function GET(req: Request) {
   // ?review=<접수번호> — 그 문의의 AI 검토·확인할 것·문의서만 (연락처 없음)
   const rno = new URL(req.url).searchParams.get('review');
   if (rno) {
-    const inq = /^OR-\d{8}-[A-Z0-9]{4}$/.test(rno) ? await getInquiry(rno) : null;
+    const inq = /^(?:TS|OR)-\d{8}-[A-Z0-9]{4}$/.test(rno) ? await getInquiry(rno) : null;
     if (!inq) return Response.json({ error: 'not_found' }, { status: 404, headers: { 'cache-control': 'no-store' } });
     return Response.json({ no: inq.no, test: !!inq.test, checks: inq.checks ?? [], lines: inq.lines ?? [], review: inq.review ?? null, reviewError: inq.reviewError ?? null }, { headers: { 'cache-control': 'no-store' } });
   }

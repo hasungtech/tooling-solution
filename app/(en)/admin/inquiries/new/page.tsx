@@ -17,14 +17,14 @@ export const metadata: Metadata = { title: '새 PI 만들기 | Tooling Solution'
 
 const ROWS = 8;
 
-/** OR-YYYYMMDD-M + 3자 → PI 번호는 PI-YYYYMMDD-M…  (M = 직접 작성, 사이트 문의 번호와 겹치지 않음) */
+/** TS-YYYYMMDD-M + 3자 → PI 번호는 PI-YYYYMMDD-M…  (M = 직접 작성, 사이트 문의 번호와 겹치지 않음) */
 function manualNo(now: Date): string {
   const kst = new Date(now.getTime() + 9 * 3600_000);
   const pad = (n: number) => String(n).padStart(2, '0');
   const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let tail = 'M';
   for (let i = 0; i < 3; i++) tail += ALPHA[randomInt(ALPHA.length)];
-  return `OR-${kst.getUTCFullYear()}${pad(kst.getUTCMonth() + 1)}${pad(kst.getUTCDate())}-${tail}`;
+  return `TS-${kst.getUTCFullYear()}${pad(kst.getUTCMonth() + 1)}${pad(kst.getUTCDate())}-${tail}`;
 }
 
 async function create(f: FormData) {

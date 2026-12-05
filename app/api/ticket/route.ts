@@ -106,7 +106,7 @@ interface TicketEntry {
   consent: { use: true; transfer: true; version: string; ts: string };
 }
 
-/** 접수번호 — 한국 날짜 + 무작위 4자리 (서버리스에서도 겹치지 않는다. 예: OR-20261028-7K3P) */
+/** 접수번호 — 한국 날짜 + 무작위 4자리 (서버리스에서도 겹치지 않는다. 예: TS-20261028-7K3P) */
 function ticketNo(now: Date): string {
   const kst = new Date(now.getTime() + 9 * 3600_000);
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -114,7 +114,7 @@ function ticketNo(now: Date): string {
   const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let tail = '';
   for (let i = 0; i < 4; i++) tail += ALPHA[randomInt(ALPHA.length)];
-  return `OR-${day}-${tail}`;
+  return `TS-${day}-${tail}`;
 }
 
 /** 고객 언어를 담당자가 읽을 이름으로 — "독일어 (de)". 담당자는 이 언어로 회신한다 (태국어·아랍어·힌디어는 영어) */

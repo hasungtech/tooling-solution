@@ -109,7 +109,7 @@ export async function setLastRate(c: Currency, rate: number): Promise<void> {
 }
 
 export async function getInquiry(no: string): Promise<Inquiry | null> {
-  if (!hasSharedStore() || !/^OR-\d{8}-[A-Z0-9]{4}$/.test(no)) return null;
+  if (!hasSharedStore() || !/^(?:TS|OR)-\d{8}-[A-Z0-9]{4}$/.test(no)) return null;
   const r = await upstash([['GET', key(no)]]);
   try { return r?.[0] ? (JSON.parse(String(r[0])) as Inquiry) : null; } catch { return null; }
 }
@@ -138,5 +138,5 @@ export async function listInquiries(limit = 100): Promise<Inquiry[]> {
   return out;
 }
 
-/** PI 번호 — 접수번호에서 (OR-20261127-AB12 → PI-20261127-AB12) */
-export const piNoOf = (no: string) => no.replace(/^OR-/, 'PI-');
+/** PI 번호 — 접수번호에서 (TS-20261127-AB12 → PI-20261127-AB12) */
+export const piNoOf = (no: string) => no.replace(/^(?:TS|OR)-/, 'PI-');

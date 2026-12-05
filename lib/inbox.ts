@@ -9,7 +9,7 @@ import type { CustomerReply, Inquiry } from './inquiries';
 export interface InMail { id: string; at: string; from: string; subject: string; text: string; inReplyTo?: string; refs: string[] }
 
 const norm = (s: string) => s.trim().toLowerCase();
-const noRe = /\b(?:PI|OR)-(\d{8}-[A-Z0-9]{4})\b/;
+const noRe = /\b(?:PI|OR|TS)-(\d{8}-[A-Z0-9]{4})\b/;
 
 /** 메일 하나 → 문의 번호 (못 찾으면 null) */
 export function matchInquiry(m: InMail, inqs: Inquiry[]): string | null {
@@ -19,7 +19,7 @@ export function matchInquiry(m: InMail, inqs: Inquiry[]): string | null {
     if (hit) return hit.no;
   }
   const n = (m.subject.match(noRe) ?? m.text.slice(0, 3000).match(noRe))?.[1];
-  if (n && inqs.some(q => q.no === `OR-${n}`)) return `OR-${n}`;
+  if (n) { const hit = inqs.find(q => q.no === `TS-${n}` || q.no === `OR-${n}`); if (hit) return hit.no; }
   const from = norm(m.from);
   const byFrom = inqs.filter(q => q.sent?.length && norm(q.form.email) === from)
     .sort((a, b) => Date.parse(b.sent!.at(-1)!.at) - Date.parse(a.sent!.at(-1)!.at));
