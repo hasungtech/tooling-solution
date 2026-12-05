@@ -30,7 +30,7 @@ export default function PrivacyNotice() {
       <h2 className={s.h2}>1. Data we collect</h2>
       <p className={s.p}>When you submit a quote request or ask for an engineer&rsquo;s review, we collect:</p>
       <ul className={s.ul}>
-        <li className={s.li}><b>Required</b>: name, work email address, phone number</li>
+        <li className={s.li}><b>Required</b>: name, work email address (phone number is optional)</li>
         <li className={s.li}><b>Optional</b>: company name, preferred reply channel</li>
         <li className={s.li}><b>Generated during the inquiry</b>: the text of your inquiry and any information contained in files you attach (drawings, spreadsheets, photos)</li>
       </ul>
@@ -87,7 +87,7 @@ export default function PrivacyNotice() {
         </table>
       </div>
       <p className={s.p}>
-        You may object to these transfers; in that case you can contact us instead by email or phone using the details below.
+        You may object to these transfers; in that case you can contact us instead by email using the details below.
       </p>
 
       <h2 className={s.h2}>6. Your rights</h2>

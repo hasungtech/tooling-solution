@@ -86,7 +86,7 @@ export const ja: Dict = {
   mapFail: '地図データを読み込めませんでした（オフライン）。',
   footCo: 'Tooling Solution',
   footParent: `Tooling Solution は ${FACTS.parent}（韓国）の超硬切削工具チャネルです。`,
-  footContactTbd: '電話 · メール: 公開前に確定', footHours: `平日 ${FACTS.bizStart}:00–${FACTS.bizEnd}:00 KST`,
+  footContactTbd: 'メール · ウェブでお問い合わせ', footHours: `平日 ${FACTS.bizStart}:00–${FACTS.bizEnd}:00 KST`,
   heroEyebrow: 'CARBIDE TOOL DATA & QUOTE', heroChipsLabel: 'こんなふうに聞いてください',
   heroChips: ['SCM440 φ10 3D ドリル', 'SUS304 エンドミル', 'H7 リーマ φ12', '深穴 15D', '高硬度ボールエンドミル'],
   heroLead: 'ドリル8用途・エンドミル5被削材群・リーマ2種。標準にない寸法は図面どおりに製作します。図面か、今お使いの工具品番だけで、適した工具と見積をお送りします。',

@@ -1,6 +1,6 @@
 // 종합 카탈로그 PDF 자동 생성 — `npm run build` 때마다 사이트 품번 데이터에서 새로 만든다.
 // 품번이 늘면 다음 배포에 쪽수·품번 수·표지 날짜가 자동으로 바뀐다 (2026-12-05 대표 결재).
-// 결재 항목: 전 품번 수록 · 경쟁사 이름 없음 · 가격 없음 · 절삭조건 시작값 수록 · 연락처는 메일·웹(전화번호는 FACTS에 들어오면 자동 표기).
+// 결재 항목: 전 품번 수록 · 경쟁사 이름 없음 · 가격 없음 · 절삭조건 시작값 수록 · 연락처는 메일·웹(전화번호 없음 — 2026-12-06 대표 결정).
 // 출력: public/catalog/Tooling-Solution-Catalog.pdf, public/catalog/pdf/<시리즈>.pdf
 
 import fs from 'node:fs';
@@ -68,7 +68,7 @@ function chrome(p: PDFPage, f: Fonts, pageNo: number, head: string, fam?: string
   txt(p, f, 'TOOLING SOLUTION', M, H - 28, 8, true);
   txtR(p, f, head, W - M, H - 28, 8, false, MUTE);
   hline(p, M, W - M, 34, 0.6, LINE);
-  const contact = ['www.toolingsolution.ai', FACTS.email, FACTS.phone].filter(Boolean).join('  ·  ');
+  const contact = ['www.toolingsolution.ai', FACTS.email].filter(Boolean).join('  ·  ');
   txt(p, f, contact, M, 22, 7.5, false, MUTE);
   txtR(p, f, String(pageNo), W - M, 22, 8, true);
   if (fam) {
@@ -271,7 +271,7 @@ function cover(doc: PDFDocument, f: Fonts, logo: PDFImage, hero: PDFImage | unde
   const dAll = CATALOG.map(r => r.id_mm);
   txt(p, f, `드릴 · 엔드밀 · 리머 · 탭 — 세계 표준 사이즈 범위 통합 · Ø${fmtD(Math.min(...dAll))}–${fmtD(Math.max(...dAll))} mm · 0.01 mm 단위 · 인치`, M, 130, 9.5);
   txt(p, f, `Edition ${edition}`, M, 60, 9, true);
-  txtR(p, f, ['www.toolingsolution.ai', FACTS.email, FACTS.phone].filter(Boolean).join('  ·  '), W - M, 60, 9);
+  txtR(p, f, ['www.toolingsolution.ai', FACTS.email].filter(Boolean).join('  ·  '), W - M, 60, 9);
 }
 
 function partNoPage(doc: PDFDocument, f: Fonts, no: number) {
@@ -449,7 +449,7 @@ async function main() {
   // 뒤표지
   const back = doc.addPage([W, H]);
   const lw = 220; back.drawImage(logo, { x: (W - lw) / 2, y: H / 2 + 30, width: lw, height: (lw * LOGO_H) / LOGO_W });
-  ['www.toolingsolution.ai', FACTS.email, FACTS.phone].filter(Boolean).forEach((s, i) => txt(back, f, s, (W - tw(f, s, 12, i === 0)) / 2, H / 2 - 10 - i * 20, 12, i === 0));
+  ['www.toolingsolution.ai', FACTS.email].filter(Boolean).forEach((s, i) => txt(back, f, s, (W - tw(f, s, 12, i === 0)) / 2, H / 2 - 10 - i * 20, 12, i === 0));
   const q = '도면·현재 공구 품번·소재 중 하나만 보내 주시면 견적을 드립니다. 가격은 수량·사양에 맞춰 회신합니다.';
   txt(back, f, q, (W - tw(f, q, 9)) / 2, H / 2 - 80, 9, false, MUTE);
   txt(back, f, `Edition ${edition} · ${CATALOG.length.toLocaleString()} part numbers`, M, 50, 8, false, MUTE);

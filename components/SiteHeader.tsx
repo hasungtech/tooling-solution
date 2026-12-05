@@ -52,11 +52,6 @@ export default function SiteHeader({ lang, brandHref, items, langHrefs, ariaLang
           {it.label}
         </a>
       ))}
-      {FACTS.phone && (
-        <a href={`tel:${FACTS.phone.replace(/[^\d+]/g, '')}`} style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '.02em', whiteSpace: 'nowrap', direction: 'ltr' }}>
-          {FACTS.phone}
-        </a>
-      )}
         </>
       )}
       {/* 언어 선택이 없는 페이지(영어 전용)도 메뉴가 홈처럼 가운데 오도록 오른쪽 자리를 비워 둔다 */}

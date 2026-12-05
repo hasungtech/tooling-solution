@@ -86,7 +86,7 @@ export const zh: Dict = {
   mapFail: '无法加载地图数据（离线）。',
   footCo: 'Tooling Solution',
   footParent: `Tooling Solution 是韩国 ${FACTS.parent} 的硬质合金切削刀具渠道。`,
-  footContactTbd: '电话 · 邮箱：上线前确定', footHours: `工作日 ${FACTS.bizStart}:00–${FACTS.bizEnd}:00 KST`,
+  footContactTbd: '邮箱 · 网页咨询', footHours: `工作日 ${FACTS.bizStart}:00–${FACTS.bizEnd}:00 KST`,
   heroEyebrow: 'CARBIDE TOOL DATA & QUOTE', heroChipsLabel: '可以这样问',
   heroChips: ['SCM440 φ10 3D 钻头', 'SUS304 立铣刀', 'H7 铰刀 φ12', '深孔 15D', '高硬度球头立铣刀'],
   heroLead: '钻头 8 种用途 · 立铣刀 5 个材料组 · 铰刀 2 种。标准中没有的尺寸按图制作。只要发来图纸或现用刀具型号，我们就会回复合适的刀具和报价。',

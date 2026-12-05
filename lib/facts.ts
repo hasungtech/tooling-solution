@@ -28,7 +28,6 @@ interface Facts {
   parent: string;
   moq: number;
   materialCount: number;
-  phone: string;
   email: string;
   bizStart: number;
   bizEnd: number;
@@ -47,8 +46,7 @@ export const FACTS: Facts = {
   moq: 1,
   /** 피삭재 ISO 그룹 수 (P · M · K · N · S · H) */
   materialCount: 6,
-  /** 대표 전화 — 미정이면 '' (화면에는 자리만) */
-  phone: '',
+  // 대표 전화는 운영하지 않는다 (2026-12-06 대표 결정: 연락은 메일·웹만)
   /** 대표 이메일 — 미정이면 '' */
   email: 'info@toolingsolution.ai', // 2026-12-05 대표 확정
   /** 영업시간 (KST) */
@@ -59,4 +57,4 @@ export const FACTS: Facts = {
 };
 
 /** 연락처가 확정됐는지 — 화면이 실값과 플레이스홀더를 구분하는 데 쓴다 */
-export const hasContact = (): boolean => FACTS.phone.length > 0 || FACTS.email.length > 0;
+export const hasContact = (): boolean => FACTS.email.length > 0;

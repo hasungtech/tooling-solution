@@ -40,12 +40,6 @@ export default function Footer({ lang, altHref, showLangs = true }: { lang: Lang
             <p style={{ margin: '4px 0 0' }}>{t.footParent}</p>
             {hasContact() ? (
               <p style={{ margin: '8px 0 0', fontSize: 16 }}>
-                {FACTS.phone && (
-                  <a href={`tel:${FACTS.phone.replace(/[^\d+]/g, '')}`} style={{ fontWeight: 700, textDecoration: 'none', color: 'var(--color-text)', direction: 'ltr', unicodeBidi: 'isolate' }}>
-                    TEL {FACTS.phone}
-                  </a>
-                )}
-                {FACTS.phone && ' · '}
                 {t.footHours}
                 {FACTS.email && (
                   <>

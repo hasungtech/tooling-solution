@@ -94,7 +94,7 @@ export const ko: Dict = {
   mapFail: '지도 데이터를 불러오지 못했습니다 (오프라인).',
   footCo: 'Tooling Solution',
   footParent: `Tooling Solution은 ${FACTS.parent}의 초경 절삭공구 채널입니다.`,
-  footContactTbd: '전화 · 이메일: 런칭 전 확정', footHours: `평일 ${FACTS.bizStart}:00–${FACTS.bizEnd}:00`,
+  footContactTbd: '이메일 · 웹 문의', footHours: `평일 ${FACTS.bizStart}:00–${FACTS.bizEnd}:00`,
   heroEyebrow: 'CARBIDE TOOL DATA & QUOTE', heroChipsLabel: '이렇게 물어보십시오',
   heroChips: ['SCM440 ⌀10 3D 드릴', 'SUS304 엔드밀', 'H7 리머 ⌀12', '깊은구멍 15D', '고경도 볼엔드밀'],
   heroLead: '드릴 8개 용도 · 엔드밀 5개 피삭재군 · 리머 2종. 표준 규격에 없으면 도면대로 만들어 드립니다. 도면이나 현재 쓰시는 공구 품번만 주시면 맞는 공구와 견적을 함께 보내드립니다.',

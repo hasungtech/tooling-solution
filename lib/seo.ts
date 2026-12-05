@@ -27,7 +27,6 @@ export function jsonLd(lang: Lang) {
     areaServed: 'Worldwide',
     knowsAbout: ['solid carbide drills', 'end mills', 'reamers', 'ISO 513', 'DIN 6537', 'DIN 6527', 'cutting data', 'tool wear diagnosis'],
     ...(FACTS.email ? { email: FACTS.email } : {}),
-    ...(FACTS.phone ? { telephone: FACTS.phone } : {}),
     address: { '@type': 'PostalAddress', addressCountry: 'KR' },
   };
   const site = {

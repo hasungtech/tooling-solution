@@ -94,7 +94,7 @@ export const en: Dict = {
   mapFail: 'Map data could not be loaded (offline).',
   footCo: 'Tooling Solution',
   footParent: `Tooling Solution is the carbide cutting-tool channel of ${FACTS.parent}, Republic of Korea.`,
-  footContactTbd: 'Phone · e-mail: to be confirmed', footHours: `Mon–Fri ${FACTS.bizStart}:00–${FACTS.bizEnd}:00 KST`,
+  footContactTbd: 'E-mail · web inquiry', footHours: `Mon–Fri ${FACTS.bizStart}:00–${FACTS.bizEnd}:00 KST`,
   heroEyebrow: 'CARBIDE TOOL DATA & QUOTE', heroChipsLabel: 'Try asking',
   heroChips: ['4140 Ø10 3xD drill', 'SUS304 end mill', 'H7 reamer Ø12', 'Deep hole 15xD', 'Hard-milling ball end mill'],
   heroLead: 'Drills for 8 applications · end mills for 5 workpiece groups · 2 reamer types. Not in the standard range? We make it to your drawing. Send a drawing or the tool number you use today and we reply with the right tool and a quote.',
