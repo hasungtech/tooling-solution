@@ -2,6 +2,7 @@
 // 서버에서 HTML로 그린다 — 검색엔진·AI 검색이 본문으로 읽는다. 미공개 언어는 영어.
 import { SECTIONS } from '@/lib/home/sections';
 import type { Lang } from '@/lib/i18n';
+import ProductViewer from './ProductViewer';
 
 export default function HomeSections({ lang }: { lang: Lang }) {
   const html = SECTIONS[(lang in SECTIONS ? lang : 'en') as keyof typeof SECTIONS];
@@ -16,6 +17,7 @@ export default function HomeSections({ lang }: { lang: Lang }) {
         </defs>
       </svg>
       <div dangerouslySetInnerHTML={{ __html: html }} />
+      <ProductViewer lang={lang} />
     </div>
   );
 }

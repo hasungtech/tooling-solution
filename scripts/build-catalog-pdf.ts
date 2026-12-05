@@ -1,0 +1,407 @@
+// 종합 카탈로그 PDF 자동 생성 — `npm run build` 때마다 사이트 품번 데이터에서 새로 만든다.
+// 품번이 늘면 다음 배포에 쪽수·품번 수·표지 날짜가 자동으로 바뀐다 (2026-12-05 대표 결재).
+// 결재 항목: 전 품번 수록 · 경쟁사 이름 없음 · 가격 없음 · 절삭조건 시작값 수록 · 연락처는 메일·웹(전화번호는 FACTS에 들어오면 자동 표기).
+// 출력: public/catalog/Tooling-Solution-Catalog.pdf, public/catalog/pdf/<시리즈>.pdf
+
+import fs from 'node:fs';
+import path from 'node:path';
+import fontkit from '@pdf-lib/fontkit';
+import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib';
+import { CATALOG } from '../lib/catalog/data';
+import { SERIES, SERIES_EN } from '../lib/catalog/series';
+import { CUT_TABLE } from '../lib/calc';
+import { FACTS } from '../lib/facts';
+import { LOGO_H, LOGO_PNG_B64, LOGO_W } from '../lib/brandLogo';
+import type { SpecRecord } from '../lib/catalog/types';
+
+const ROOT = path.resolve(__dirname, '..');
+const OUT_DIR = path.join(ROOT, 'public/catalog');
+const W = 595.28, H = 841.89, M = 40;
+const INK = rgb(0.055, 0.055, 0.063), MUTE = rgb(0.42, 0.42, 0.44), LINE = rgb(0.9, 0.9, 0.91);
+const GOLD = rgb(0.788, 0.541, 0.043), GOLD_D = rgb(0.54, 0.353, 0), HL = rgb(0.91, 0.765, 0.416), SOFT = rgb(0.984, 0.953, 0.886), BG = rgb(0.969, 0.969, 0.973);
+const MAT: Record<string, [number, number, number]> = { P: [0.184, 0.435, 0.839], M: [0.949, 0.761, 0], K: [0.851, 0.227, 0.184], N: [0.18, 0.616, 0.357], S: [0.878, 0.478, 0.071], H: [0.478, 0.478, 0.502] };
+const MAT_KO: Record<string, string> = { P: '일반강', M: '스테인리스', K: '주철', N: '비철금속', S: '내열합금·티타늄', H: '고경도강' };
+const MAT_EN: Record<string, string> = { P: 'Steel', M: 'Stainless', K: 'Cast iron', N: 'Non-ferrous', S: 'Superalloy / Ti', H: 'Hardened steel' };
+const MAT_EX: Record<string, string> = { P: 'S45C · SCM440 · SS400', M: 'SUS304 · SUS316', K: 'FC250 · FCD450', N: 'A6061 · A7075 · C3604', S: 'Inconel 718 · Ti-6Al-4V', H: 'SKD11 · HRC45–70' };
+const FAM: Record<string, [string, string]> = { D: ['드릴', 'DRILLS'], E: ['엔드밀', 'END MILLS'], R: ['리머·보링', 'REAMERS'], T: ['탭', 'TAPS'] };
+const SHAPE: Record<string, string> = { point: '드릴', square: '스퀘어', ball: '볼', corner: '코너R', straight: '스트레이트', helical: '헬리컬', borer: '보링바', keyseat: '키시트', 'tap-point': '포인트 탭' };
+
+type Fonts = { r: PDFFont; b: PDFFont; cs: Set<number> };
+const fmtD = (d: number) => (Math.abs(d * 10 - Math.round(d * 10)) > 1e-6 ? d.toFixed(2) : d.toFixed(1));
+const variantOf = (r: SpecRecord) => r.no.slice(r.std.length + 1).replace(/-[^-]+$/, '');
+const edition = (() => { const d = new Date(Date.now() + 9 * 3600_000); return `${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, '0')}`; })();
+
+async function newDoc(title: string): Promise<{ doc: PDFDocument; f: Fonts; logo: PDFImage }> {
+  const doc = await PDFDocument.create();
+  doc.registerFontkit(fontkit);
+  doc.setTitle(title); doc.setAuthor('Tooling Solution'); doc.setSubject('Carbide cutting tools catalog'); doc.setCreator('toolingsolution.ai');
+  // Noto Sans KR(OFL)을 KS X 1001 한글 2,350자 + 라틴·기호로 줄인 글꼴. pdf-lib의 글꼴 쪼개기(subset)는 이 글꼴에서 글자가 빠지므로 통째로 넣는다(약 440KB).
+  const r = await doc.embedFont(fs.readFileSync(path.join(ROOT, 'scripts/fonts/TS-KR-Regular.ttf')), { subset: false });
+  const b = await doc.embedFont(fs.readFileSync(path.join(ROOT, 'scripts/fonts/TS-KR-Bold.ttf')), { subset: false });
+  const logo = await doc.embedPng(Buffer.from(LOGO_PNG_B64, 'base64'));
+  return { doc, f: { r, b, cs: new Set(r.getCharacterSet()) }, logo };
+}
+
+// 글꼴에 없는 글자는 비슷한 글자로 바꾼다 (PDF가 깨지지 않게)
+const MISSING = new Set<string>();
+const clean = (f: Fonts, s: string) => [...s.replace(/⌀/g, 'Ø').replace(/″/g, '"')].map(c => { if (f.cs.has(c.codePointAt(0)!)) return c; MISSING.add(c); return '?'; }).join('');
+function txt(p: PDFPage, f: Fonts, s: string, x: number, y: number, size = 9, bold = false, color = INK) {
+  p.drawText(clean(f, s), { x, y, size, font: bold ? f.b : f.r, color });
+}
+const tw = (f: Fonts, s: string, size: number, bold = false) => (bold ? f.b : f.r).widthOfTextAtSize(clean(f, s), size);
+function txtR(p: PDFPage, f: Fonts, s: string, xr: number, y: number, size = 9, bold = false, color = INK) { txt(p, f, s, xr - tw(f, s, size, bold), y, size, bold, color); }
+function wrap(f: Fonts, s: string, width: number, size: number, bold = false): string[] {
+  const out: string[] = []; let line = '';
+  for (const ch of s.split(/(\s+)/)) {
+    const t = line + ch;
+    if (tw(f, t, size, bold) > width && line.trim()) { out.push(line.trim()); line = ch.trimStart(); } else line = t;
+  }
+  if (line.trim()) out.push(line.trim());
+  return out;
+}
+const rect = (p: PDFPage, x: number, y: number, w: number, h: number, color = BG) => p.drawRectangle({ x, y, width: w, height: h, color });
+const hline = (p: PDFPage, x1: number, x2: number, y: number, t = 0.6, color = LINE) => p.drawLine({ start: { x: x1, y }, end: { x: x2, y }, thickness: t, color });
+
+/** 쪽 공통 — 머리줄 · 바닥글 · 오른쪽 계열 색인(thumb index) */
+function chrome(p: PDFPage, f: Fonts, pageNo: number, head: string, fam?: string) {
+  hline(p, M, W - M, H - 34, 1.4, INK);
+  txt(p, f, 'TOOLING SOLUTION', M, H - 28, 8, true);
+  txtR(p, f, head, W - M, H - 28, 8, false, MUTE);
+  hline(p, M, W - M, 34, 0.6, LINE);
+  const contact = ['www.toolingsolution.ai', FACTS.email, FACTS.phone].filter(Boolean).join('  ·  ');
+  txt(p, f, contact, M, 22, 7.5, false, MUTE);
+  txtR(p, f, String(pageNo), W - M, 22, 8, true);
+  if (fam) {
+    const order = ['D', 'E', 'R', 'T'];
+    order.forEach((k, i) => {
+      const y = H - 120 - i * 58;
+      const on = k === fam;
+      rect(p, W - 14, y, 14, 52, on ? GOLD : BG);
+      txt(p, f, k, W - 10.5, y + 21, 9, true, on ? rgb(1, 1, 1) : MUTE);
+    });
+  }
+}
+
+function matDots(p: PDFPage, f: Fonts, groups: string[], x: number, y: number, r = 9) {
+  Object.keys(MAT).forEach((m, i) => {
+    const on = groups.includes(m);
+    const cx = x + i * (r * 2 + 5) + r;
+    p.drawCircle({ x: cx, y, size: r, color: on ? rgb(...MAT[m]) : rgb(1, 1, 1), borderColor: on ? undefined : LINE, borderWidth: on ? 0 : 1 });
+    const c = on ? (m === 'M' ? INK : rgb(1, 1, 1)) : rgb(0.77, 0.77, 0.78);
+    txt(p, f, m, cx - tw(f, m, r, true) / 2, y - r * 0.36, r, true, c);
+  });
+}
+
+// ── 시리즈 쪽 ─────────────────────────────────────────────
+interface Img { std: string; img?: PDFImage }
+const COLS2 = [ // 2단 표 (한 단 폭 ≈ 252)
+  { k: 'no', h: '품번', w: 96 }, { k: 'd', h: 'Ø D', w: 30, r: true }, { k: 'w', h: 'L1', w: 28, r: true }, { k: 'l', h: 'L', w: 28, r: true }, { k: 'sh', h: 'd', w: 22, r: true }, { k: 'z', h: 'Z', w: 16, r: true }, { k: 'c', h: 'IC', w: 18, r: true },
+] as const;
+const COLS1 = [
+  { k: 'no', h: '품번 Part No.', w: 120 }, { k: 'd', h: 'Ø D', w: 38, r: true }, { k: 'w', h: 'L1', w: 34, r: true }, { k: 'l', h: 'L', w: 34, r: true }, { k: 'sh', h: 'd', w: 30, r: true }, { k: 'z', h: 'Z', w: 22, r: true }, { k: 'c', h: 'IC', w: 22, r: true }, { k: 'note', h: '비고 Note', w: 195 },
+] as const;
+const cell = (r: SpecRecord, k: string) => k === 'no' ? r.no : k === 'd' ? fmtD(r.id_mm) : k === 'w' ? String(r.w_mm) : k === 'l' ? String(r.l_mm) : k === 'sh' ? String(r.d_mm) : k === 'z' ? String(r.flutes || '') : k === 'c' ? (r.coolant ? '●' : '') : (r.note ?? '');
+
+function groupLabel(rows: SpecRecord[], v: string) {
+  const r = rows[0];
+  const bits = [SHAPE[r.shape], r.flutes ? `${r.flutes}날` : '', r.xd ? `${r.xd}×D` : '', r.coolant ? '오일홀' : '', /I$|^IN$/.test(v) ? '인치' : ''].filter(Boolean);
+  return `${v}${bits.length ? '  ·  ' + bits.join(' · ') : ''}   (${rows.length})`;
+}
+
+function drawSeries(doc: PDFDocument, f: Fonts, std: string, img: PDFImage | undefined, startNo: () => number): number {
+  const meta = SERIES[std];
+  const rows = CATALOG.filter(r => r.std === std);
+  const fam = std[2];
+  const groups = meta.groups.split('·').map(s => s.trim());
+  const one = rows.filter(r => r.note).length / rows.length > 0.6; // 비고가 대부분인 시리즈(탭·키시트 등)만 1단
+  const cols = one ? COLS1 : COLS2;
+  const colW = cols.reduce((a, c) => a + c.w, 0);
+  const lanes = one ? 1 : 2;
+  const laneGap = one ? 0 : W - 2 * M - 14 - 2 * colW;
+  const RH = 10.6, FS = 7.2;
+  let pages = 0;
+  let page!: PDFPage, y = 0, lane = 0, top = 0;
+  const head = `${std}  ${meta.name}`;
+  const newPage = (first: boolean) => {
+    page = doc.addPage([W, H]); pages++;
+    chrome(page, f, startNo() + pages - 1, `${FAM[fam][0]} · ${head}${first ? '' : '  (계속)'}`, fam);
+    if (first) {
+      // 시리즈 머리 블록
+      const code = std;
+      const cw = tw(f, code, 30, true);
+      rect(page, M - 2, H - 92, cw + 4, 12, HL);
+      txt(page, f, code, M, H - 88, 30, true);
+      txt(page, f, meta.name, M, H - 112, 15, true);
+      txt(page, f, (SERIES_EN[std] ?? '').split(',')[0], M, H - 127, 8.5, false, MUTE);
+      let yy = H - 146;
+      for (const l of wrap(f, meta.use, 270, 9).slice(0, 3)) { txt(page, f, l, M, yy, 9); yy -= 13; }
+      if (img) {
+        const s = Math.min(230 / img.width, 96 / img.height);
+        page.drawImage(img, { x: W - M - 14 - img.width * s, y: H - 150, width: img.width * s, height: img.height * s });
+      }
+      const dmin = Math.min(...rows.map(r => r.id_mm)), dmax = Math.max(...rows.map(r => r.id_mm));
+      const facts: [string, string][] = [['지름 범위', `Ø${fmtD(dmin)} – ${fmtD(dmax)} mm`], ['타입', String(new Set(rows.map(variantOf)).size)], ['품번 수', rows.length.toLocaleString()]];
+      yy = H - 196;
+      facts.forEach(([k, v], i) => { txt(page, f, k, M + i * 120, yy + 12, 7.5, false, MUTE); txt(page, f, v, M + i * 120, yy, 10.5, true); });
+      txt(page, f, '적용 소재 ISO 513', W - M - 14 - 160, yy + 12, 7.5, false, MUTE);
+      matDots(page, f, groups, W - M - 14 - 160, yy + 3, 8.5);
+      hline(page, M, W - M - 14, yy - 14, 1.2, INK);
+      top = yy - 26;
+    } else top = H - 52;
+    y = top; lane = 0;
+    drawHead();
+  };
+  const x0 = () => M + lane * (colW + laneGap);
+  const drawHead = () => {
+    let x = x0();
+    for (const c of cols) { 'r' in c && c.r ? txtR(page, f, c.h, x + c.w - 3, y, 7, true) : txt(page, f, c.h, x + 2, y, 7, true); x += c.w; }
+    hline(page, x0(), x0() + colW, y - 3.5, 0.9, INK);
+    y -= RH + 1;
+  };
+  const room = (n: number) => y - n * RH > 44;
+  const nextSlot = () => {
+    if (lane + 1 < lanes) { lane++; y = top; drawHead(); } else newPage(false);
+  };
+
+  newPage(true);
+  const byV = new Map<string, SpecRecord[]>();
+  for (const r of rows) { const v = variantOf(r); (byV.get(v) ?? byV.set(v, []).get(v)!).push(r); }
+  const flat = rows.length / byV.size < 2; // 타입마다 1품번(탭·나사 공구 등)이면 묶음 머리줄 없이 이어서
+  for (const [v, rs] of byV) {
+    rs.sort((a, b) => a.id_mm - b.id_mm);
+    if (!flat) {
+      if (!room(3)) nextSlot();
+      rect(page, x0(), y - 2.8, colW, RH, SOFT);
+      txt(page, f, groupLabel(rs, v), x0() + 3, y, 7.2, true, GOLD_D);
+      y -= RH;
+    }
+    for (const r of rs) {
+      if (!room(1)) { nextSlot(); if (!flat) { txt(page, f, `${v} (계속)`, x0() + 3, y, 7, true, GOLD_D); y -= RH; } }
+      let x = x0();
+      for (const c of cols) {
+        let s = cell(r, c.k);
+        if (c.k === 'note') while (s && tw(f, s, FS) > c.w - 4) s = s.slice(0, -2) + '…';
+        'r' in c && c.r ? txtR(page, f, s, x + c.w - 3, y, FS, c.k === 'd') : txt(page, f, s, x + 2, y, FS, c.k === 'no');
+        x += c.w;
+      }
+      hline(page, x0(), x0() + colW, y - 3, 0.3, LINE);
+      y -= RH;
+    }
+  }
+  return pages;
+}
+
+// ── 앞쪽 ─────────────────────────────────────────────
+function cover(doc: PDFDocument, f: Fonts, logo: PDFImage, hero: PDFImage | undefined, title2: string) {
+  const p = doc.addPage([W, H]);
+  rect(p, 0, 0, W, H, rgb(1, 1, 1));
+  const lw = 300;
+  p.drawImage(logo, { x: M, y: H - 120, width: lw, height: (lw * LOGO_H) / LOGO_W });
+  hline(p, M, W - M, H - 140, 2, INK);
+  txt(p, f, 'PRODUCT CATALOG', M, H - 200, 34, true);
+  txt(p, f, title2, M, H - 232, 20, true);
+  if (hero) { const s = (W - 2 * M) / hero.width; p.drawImage(hero, { x: M, y: H / 2 - 150, width: hero.width * s, height: hero.height * s }); }
+  const series = Object.keys(SERIES).length;
+  const stats: [string, string][] = [[String(series), '시리즈 Series'], [CATALOG.length.toLocaleString(), '품번 Part numbers'], ['4', '공구군 Tool families'], ['6', '소재군 ISO 513']];
+  stats.forEach(([n, l], i) => { const x = M + i * ((W - 2 * M) / 4); hline(p, x, x + 110, 220, 1.4, GOLD); txt(p, f, n, x, 190, 24, true); txt(p, f, l, x, 174, 8.5, false, MUTE); });
+  const dAll = CATALOG.map(r => r.id_mm);
+  txt(p, f, `드릴 · 엔드밀 · 리머 · 탭 — 세계 표준 사이즈 범위 통합 · Ø${fmtD(Math.min(...dAll))}–${fmtD(Math.max(...dAll))} mm · 0.01 mm 단위 · 인치`, M, 130, 9.5);
+  txt(p, f, `Edition ${edition}`, M, 60, 9, true);
+  txtR(p, f, ['www.toolingsolution.ai', FACTS.email, FACTS.phone].filter(Boolean).join('  ·  '), W - M, 60, 9);
+}
+
+function partNoPage(doc: PDFDocument, f: Fonts, no: number) {
+  const p = doc.addPage([W, H]);
+  chrome(p, f, no, '품번 읽는 법 · 규격 커버리지');
+  txt(p, f, '품번 읽는 법', M, H - 80, 20, true); txt(p, f, 'How to read a part number', M, H - 96, 9, false, MUTE);
+  const ex = [['TSD-G', '시리즈', 'Series'], ['5DC', '타입', 'Type'], ['08.0', '지름 (mm)', 'Diameter']];
+  let x = M; const y = H - 150;
+  ex.forEach(([s, a, b], i) => {
+    const w = tw(f, s, 26, true);
+    rect(p, x - 3, y - 8, w + 6, 10, HL); txt(p, f, s, x, y, 26, true);
+    txt(p, f, a, x, y - 26, 9, true); txt(p, f, b, x, y - 38, 8, false, MUTE);
+    x += w + 8; if (i < 2) { txt(p, f, '-', x, y, 26, true); x += 22; }
+  });
+  const codes: [string, string][] = [
+    ['3D · 5D · 8D …', '가공 깊이 배수 (지름의 몇 배)'], ['…C', '오일홀(내부 급유)'], ['…I · IN', '인치 사이즈'], ['L', '롱 타입'], ['N03 · N10', '넥(목) 길이 배수'],
+    ['SQ2 · SQ4', '스퀘어 엔드밀, 날 수'], ['B2', '볼 엔드밀, 날 수'], ['CR4R050', '코너R 엔드밀 4날, R0.50'], ['T05 · PB05', '테이퍼 각도 0.5° · 볼 테이퍼'],
+    ['H7 · P', '리머 H7 공차 · 1/100 mm 정밀 사이즈'], ['M8 · M8P1', '미터 나사 · 가는 나사(피치)'], ['UC · UF', '유니파이 보통·가는 나사'], ['90 · 120', '스팟·모따기 각도'], ['KS10', '키시트 날폭 1.0 mm'],
+  ];
+  let yy = H - 220;
+  txt(p, f, '타입 기호', M, yy, 11, true); yy -= 16;
+  codes.forEach(([c, d], i) => { const cx = M + (i % 2) * 260, cy = yy - Math.floor(i / 2) * 16; txt(p, f, c, cx, cy, 8.5, true); txt(p, f, d, cx + 92, cy, 8.5); });
+  yy -= Math.ceil(codes.length / 2) * 16 + 24;
+  txt(p, f, '표 머리말', M, yy, 11, true); yy -= 16;
+  [['Ø D', '공구 지름'], ['L1', '유효장(드릴 홈 길이 · 엔드밀 날장 · 리머 날 길이)'], ['L', '전장'], ['d', '생크 지름 (h6)'], ['Z', '날 수'], ['IC ●', '오일홀(내부 급유)']].forEach(([a, b], i) => { txt(p, f, a, M + (i % 2) * 260, yy - Math.floor(i / 2) * 15, 8.5, true); txt(p, f, b, M + (i % 2) * 260 + 40, yy - Math.floor(i / 2) * 15, 8.5); });
+  yy -= 3 * 15 + 30;
+
+  // 규격 커버리지
+  txt(p, f, '규격 커버리지', M, yy, 20, true); txt(p, f, 'Standard coverage — 세계 주요 규격 사이즈 범위를 통합해 수록', M, yy - 16, 9, false, MUTE);
+  yy -= 44;
+  const head = ['공구군', '시리즈', '품번', '지름 범위 (mm)', '0.01 mm 정밀', '인치'];
+  const cx = [M, M + 90, M + 150, M + 215, M + 330, M + 420];
+  head.forEach((h, i) => txt(p, f, h, cx[i], yy, 8.5, true)); hline(p, M, W - M - 14, yy - 4, 1, INK); yy -= 16;
+  for (const k of ['D', 'E', 'R', 'T']) {
+    const rs = CATALOG.filter(r => r.family === k);
+    const ser = new Set(rs.map(r => r.std)).size;
+    const fine = rs.filter(r => Math.abs(r.id_mm * 10 - Math.round(r.id_mm * 10)) > 1e-6).length;
+    const inch = rs.filter(r => /I-|IN-/.test(r.no) || /"/.test(r.note ?? '') || /U[CF]/.test(r.no)).length;
+    const vals = [FAM[k][0], String(ser), rs.length.toLocaleString(), `${fmtD(Math.min(...rs.map(r => r.id_mm)))} – ${fmtD(Math.max(...rs.map(r => r.id_mm)))}`, fine.toLocaleString(), inch.toLocaleString()];
+    vals.forEach((v, i) => txt(p, f, v, cx[i], yy, 9, i === 0)); hline(p, M, W - M - 14, yy - 4); yy -= 15;
+  }
+  txt(p, f, '합계', cx[0], yy, 9, true); txt(p, f, String(Object.keys(SERIES).length), cx[1], yy, 9, true); txt(p, f, CATALOG.length.toLocaleString(), cx[2], yy, 9, true);
+  yy -= 28;
+  const src = new Map<string, number>(); for (const r of CATALOG) src.set(r.source, (src.get(r.source) ?? 0) + 1);
+  txt(p, f, '치수 근거별 품번 수', M, yy, 11, true); yy -= 15;
+  [...src.entries()].sort((a, b) => b[1] - a[1]).forEach(([s, n]) => { txt(p, f, s, M, yy, 8.5); txtR(p, f, n.toLocaleString(), M + 330, yy, 8.5, true); yy -= 13; });
+  txt(p, f, '※ 치수는 규격 기준 참고치입니다. 주문 전 담당자가 도면과 대조해 확정합니다.', M, 50, 8, false, MUTE);
+}
+
+function materialPage(doc: PDFDocument, f: Fonts, no: number) {
+  const p = doc.addPage([W, H]);
+  chrome(p, f, no, '소재 가이드 · 절삭조건');
+  txt(p, f, '소재 가이드', M, H - 80, 20, true); txt(p, f, 'Work material groups — ISO 513', M, H - 96, 9, false, MUTE);
+  let y = H - 130;
+  for (const m of Object.keys(MAT)) {
+    rect(p, M, y - 14, 6, 26, rgb(...MAT[m]));
+    txt(p, f, m, M + 14, y - 6, 18, true, rgb(...MAT[m]));
+    txt(p, f, `${MAT_KO[m]}  ${MAT_EN[m]}`, M + 44, y, 10.5, true); txt(p, f, MAT_EX[m], M + 44, y - 13, 8.5, false, MUTE);
+    hline(p, M, W - M - 14, y - 20); y -= 38;
+  }
+  y -= 14;
+  txt(p, f, '절삭조건 시작값', M, y, 20, true); txt(p, f, 'Recommended starting cutting speed Vc (m/min) — 낮음 / 표준 / 높음', M, y - 16, 9, false, MUTE);
+  y -= 44;
+  const fams: [string, string, string][] = [['D', '드릴', '이송 f = 계수 × D (mm/rev)'], ['E', '엔드밀', '날당 이송 fz = 계수 × D (mm/tooth)'], ['R', '리머', '이송 f = 계수 × D (mm/rev)'], ['T', '탭', '이송 = 나사 피치 (1회전 1피치)']];
+  const mats = Object.keys(MAT);
+  const cw = (W - 2 * M - 14 - 80) / 6;
+  txt(p, f, '공구', M, y, 8.5, true);
+  mats.forEach((m, i) => { rect(p, M + 80 + i * cw, y - 4, cw - 4, 14, rgb(...MAT[m])); txt(p, f, `${m} ${MAT_KO[m]}`, M + 84 + i * cw, y, 7.5, true, m === 'M' ? INK : rgb(1, 1, 1)); });
+  y -= 20;
+  for (const [k, name, feed] of fams) {
+    txt(p, f, name, M, y, 10, true);
+    mats.forEach((m, i) => {
+      const row = CUT_TABLE[k as 'D'][m as 'P'];
+      if (!row) return;
+      txt(p, f, `${row.vc[0]} / ${row.vc[1]} / ${row.vc[2]}`, M + 84 + i * cw, y, 8.5, true);
+      if (k !== 'T') txt(p, f, `× ${row.k}`, M + 84 + i * cw, y - 12, 7.5, false, MUTE);
+    });
+    txt(p, f, feed, M, y - 24, 7.5, false, MUTE);
+    hline(p, M, W - M - 14, y - 30); y -= 44;
+  }
+  y -= 6;
+  const notes = [
+    '회전수 n = 1000 × Vc ÷ (3.14 × D)  ·  이송 속도 F = n × f (드릴·리머) 또는 n × fz × Z (엔드밀)',
+    '10D 이상 심공 드릴: 파일럿 구멍(2D) 선가공, 속도·이송 15–20% 낮춤, 내부 급유 필수',
+    '리머 가공 여유(지름 기준) 0.1–0.3 mm · 엔드밀 측면 ap ≤ 1.5D, ae ≤ 0.3D / 홈 ap ≤ 0.5D',
+    '시작값입니다 — 설비 강성 · 돌출 길이 · 절삭유에 맞춰 시가공 후 ±20% 조정하십시오.',
+  ];
+  for (const n of notes) { txt(p, f, '·  ' + n, M, y, 8.5); y -= 14; }
+  txt(p, f, '사이트(www.toolingsolution.ai)에서 지름·소재를 넣으면 회전수·이송을 바로 계산해 드립니다.', M, y - 10, 8.5, true, GOLD_D);
+}
+
+function familyDivider(p: PDFPage, f: Fonts, no: number, fam: string, toc: Map<string, number>) {
+  chrome(p, f, no, FAM[fam][0], fam);
+  txt(p, f, FAM[fam][1], M, H - 110, 40, true);
+  txt(p, f, FAM[fam][0], M, H - 140, 20, true, GOLD_D);
+  const list = Object.keys(SERIES).filter(s => s[2] === fam);
+  const n = CATALOG.filter(r => r.family === fam).length;
+  txt(p, f, `${list.length}개 시리즈 · ${n.toLocaleString()} 품번`, M, H - 164, 10, false, MUTE);
+  let y = H - 210;
+  const step = Math.min(30, (H - 210 - 60) / list.length);
+  const small = step < 26;
+  hline(p, M, W - M - 14, y + 14, 1.2, INK);
+  for (const s of list) {
+    txt(p, f, s, M, y, small ? 9 : 10, true); txt(p, f, SERIES[s].name, M + 70, y, small ? 9 : 10, true);
+    const use = wrap(f, SERIES[s].use, 250, 7.5)[0] ?? '';
+    txt(p, f, use, M + 70, y - (small ? 9.5 : 12), small ? 7 : 8, false, MUTE);
+    matDots(p, f, SERIES[s].groups.split('·').map(x => x.trim()), M + 335, y - 2, small ? 5 : 6);
+    txtR(p, f, `p.${toc.get(s) ?? ''}`, W - M - 18, y, 9, true);
+    hline(p, M, W - M - 14, y - step + 12); y -= step;
+  }
+}
+
+async function images(doc: PDFDocument, only?: string): Promise<Map<string, PDFImage>> {
+  const map = new Map<string, PDFImage>();
+  let sharp: ((b: Buffer) => { resize: (w: number) => { jpeg: (o: object) => { toBuffer: () => Promise<Buffer> } }; flatten: (o: object) => unknown }) | null = null;
+  try { sharp = (await import('sharp')).default as never; } catch { sharp = null; }
+  for (const std of only ? [only] : Object.keys(SERIES)) {
+    const file = path.join(ROOT, 'public/catalog', `${std.toLowerCase()}.png`);
+    if (!fs.existsSync(file)) continue;
+    const buf = fs.readFileSync(file);
+    try {
+      if (sharp) {
+        const s = (sharp as unknown as (b: Buffer) => { flatten: (o: object) => { resize: (w: number) => { jpeg: (o: object) => { toBuffer: () => Promise<Buffer> } } } })(buf);
+        map.set(std, await doc.embedJpg(await s.flatten({ background: '#ffffff' }).resize(900).jpeg({ quality: 82 }).toBuffer()));
+      } else map.set(std, await doc.embedPng(buf));
+    } catch { /* 그림 없이 진행 */ }
+  }
+  return map;
+}
+
+async function main() {
+  fs.mkdirSync(path.join(OUT_DIR, 'pdf'), { recursive: true });
+  const t0 = Date.now();
+  // 전체판
+  const { doc, f, logo } = await newDoc('Tooling Solution Product Catalog');
+  const imgs = await images(doc);
+  cover(doc, f, logo, imgs.get('TSD-G'), '초경 절삭공구 종합 카탈로그');
+  const tocPage = doc.addPage([W, H]);
+  let no = 3;
+  partNoPage(doc, f, no++);
+  materialPage(doc, f, no++);
+  const toc = new Map<string, number>();
+  const famStart = new Map<string, number>();
+  const dividers: { fam: string; page: PDFPage; no: number }[] = [];
+  for (const fam of ['D', 'E', 'R', 'T']) {
+    famStart.set(fam, no);
+    dividers.push({ fam, page: doc.addPage([W, H]), no }); no++; // 자리 — 시리즈 쪽 번호가 정해진 뒤 그린다
+    for (const std of Object.keys(SERIES).filter(s => s[2] === fam)) {
+      toc.set(std, no);
+      const start = no;
+      no += drawSeries(doc, f, std, imgs.get(std), () => start);
+    }
+  }
+  // 구분 쪽 (자리에 다시 그리기)
+  for (const d of dividers) familyDivider(d.page, f, d.no, d.fam, toc);
+  // 목차
+  chrome(tocPage, f, 2, '목차 Contents');
+  txt(tocPage, f, '목차', M, H - 80, 20, true); txt(tocPage, f, 'Contents', M, H - 96, 9, false, MUTE);
+  const items: [string, string, number, boolean][] = [['품번 읽는 법 · 규격 커버리지', '', 3, true], ['소재 가이드 · 절삭조건', '', 4, true]];
+  for (const fam of ['D', 'E', 'R', 'T']) {
+    items.push([`${FAM[fam][0]}  ${FAM[fam][1]}`, '', famStart.get(fam)!, true]);
+    for (const s2 of Object.keys(SERIES).filter(x => x[2] === fam)) items.push([s2, SERIES[s2].name, toc.get(s2)!, false]);
+  }
+  const colW2 = (W - 2 * M - 14 - 24) / 2;
+  const perCol = Math.ceil(items.length / 2);
+  items.forEach(([a, b, n, bold], i) => {
+    const col = i < perCol ? 0 : 1;
+    const x = M + col * (colW2 + 24);
+    const yy = H - 128 - (i % perCol) * 17.5;
+    txt(tocPage, f, a, x, yy, bold ? 9.5 : 8.5, bold);
+    if (b) txt(tocPage, f, b, x + 58, yy, 8.5);
+    txtR(tocPage, f, String(n), x + colW2, yy, 8.5, true);
+    hline(tocPage, x, x + colW2, yy - 5, 0.3);
+  });
+  // 뒤표지
+  const back = doc.addPage([W, H]);
+  const lw = 220; back.drawImage(logo, { x: (W - lw) / 2, y: H / 2 + 30, width: lw, height: (lw * LOGO_H) / LOGO_W });
+  ['www.toolingsolution.ai', FACTS.email, FACTS.phone].filter(Boolean).forEach((s, i) => txt(back, f, s, (W - tw(f, s, 12, i === 0)) / 2, H / 2 - 10 - i * 20, 12, i === 0));
+  const q = '도면·현재 공구 품번·소재 중 하나만 보내 주시면 견적을 드립니다. 가격은 수량·사양에 맞춰 회신합니다.';
+  txt(back, f, q, (W - tw(f, q, 9)) / 2, H / 2 - 80, 9, false, MUTE);
+  txt(back, f, `Edition ${edition} · ${CATALOG.length.toLocaleString()} part numbers`, M, 50, 8, false, MUTE);
+  const bytes = await doc.save({ useObjectStreams: true });
+  fs.writeFileSync(path.join(OUT_DIR, 'Tooling-Solution-Catalog.pdf'), bytes);
+  console.log(`[catalog-pdf] 전체판 ${doc.getPageCount()}쪽 · ${CATALOG.length} 품번 · ${(bytes.length / 1048576).toFixed(1)}MB · ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+
+  // 시리즈별
+  for (const std of Object.keys(SERIES)) {
+    const s = await newDoc(`${std} ${SERIES[std].name} — Tooling Solution`);
+    const im = await images(s.doc, std).then(m => m.get(std)).catch(() => undefined);
+    drawSeries(s.doc, s.f, std, im, () => 1);
+    fs.writeFileSync(path.join(OUT_DIR, 'pdf', `${std}.pdf`), await s.doc.save({ useObjectStreams: true }));
+  }
+  console.log(`[catalog-pdf] 시리즈별 ${Object.keys(SERIES).length}개 · ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+  if (MISSING.size) console.warn(`[catalog-pdf] 글꼴에 없는 글자 ${MISSING.size}개를 ?로 표시: ${[...MISSING].join(' ')} — scripts/fonts 글꼴에 추가 필요`);
+}
+
+main().catch(e => { console.error('[catalog-pdf] 실패', e); process.exit(1); });
