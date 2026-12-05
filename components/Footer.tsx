@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { LANG_META, pathFor } from '@/app/site';
 import { FACTS, hasContact } from '@/lib/facts';
+import { GUIDE } from '@/lib/guide';
 import { LANGS, T, type Lang } from '@/lib/i18n';
 import InquiryBar from './InquiryBar';
 
@@ -60,6 +61,7 @@ export default function Footer({ lang, altHref, showLangs = true }: { lang: Lang
             </p>
             <p style={{ margin: '8px 0 0', fontSize: 12.5 }}>{t.secure}</p>
             <p style={{ margin: '8px 0 0', fontSize: 12.5, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+              {(lang === 'ko' || lang === 'en' || lang === 'ja' || lang === 'zh') && <a href={lang === 'en' ? '/guide' : `/${lang}/guide`} style={{ color: 'var(--color-accent-700)', textDecoration: 'none', fontWeight: 700 }}>{GUIDE[lang].title}</a>}
               <a href="/site-map" style={{ color: 'var(--color-accent-700)', textDecoration: 'none' }}>{SITE_MAP[lang]}</a>
               <a href="/privacy" style={{ color: 'var(--color-accent-700)', textDecoration: 'none' }}>{t.footPrivacy}</a>
               <a href="/terms" style={{ color: 'var(--color-accent-700)', textDecoration: 'none' }}>{t.footTerms}</a>

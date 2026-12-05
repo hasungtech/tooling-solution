@@ -34,6 +34,7 @@ const SHAPE: Record<string, Record<L4, string>> = {
   saw: { ko: '슬리팅쏘', en: 'slitting saw', ja: 'メタルソー', zh: '锯片铣刀' },
   doubleangle: { ko: '더블앵글', en: 'double angle', ja: 'ダブルアングル', zh: '双角' },
   broach: { ko: '브로치', en: 'broach', ja: 'ブローチ', zh: '拉刀' },
+  portmill: { ko: '포트 밀', en: 'port mill', ja: 'ポートミル', zh: '油口铣刀' },
   keyseat: { ko: '키시트', en: 'keyseat', ja: 'キーシート', zh: '键槽' },
   lollipop: { ko: '롤리팝', en: 'lollipop', ja: 'ロリポップ', zh: '棒棒糖' },
   dovetail: { ko: '더브테일', en: 'dovetail', ja: 'アリ溝', zh: '燕尾' },
@@ -207,6 +208,7 @@ export default function ProductViewer({ lang }: { lang: Lang }) {
         {meta && <span className={s.muted}>{meta.count.toLocaleString()} {t.parts}{total ? ` / ${total.toLocaleString()}` : ''}</span>}
         <span className={s.right}>
           <a className={s.ghost} href="/catalog/Tooling-Solution-Catalog.pdf" target="_blank" rel="noopener">{t.all}</a>
+          <a className={s.ghost} href={`${L === 'en' ? '' : `/${L}`}/guide#glossary`} target="_blank" rel="noopener">{{ ko: '용어 풀이', en: 'Glossary', ja: '用語解説', zh: '术语解释' }[L]}</a>
           <button ref={closeRef} className={s.close} onClick={close}>✕ {t.close}</button>
         </span>
       </div>

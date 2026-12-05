@@ -27,7 +27,7 @@ export default function SiteMapPage() {
             </p>
           </section>
         ))}
-        <p className={s.p}><Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></p>
+        <p className={s.p}><Link href="/guide">How to order · Glossary</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></p>
       </main>
       <Foot lang="en" />
     </>

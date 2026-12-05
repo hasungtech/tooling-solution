@@ -11,6 +11,7 @@ import { CATALOG } from '../lib/catalog/data';
 import { DIM_OVERRIDE, SERIES, SERIES_EN } from '../lib/catalog/series';
 import { CUT_TABLE } from '../lib/calc';
 import { FACTS } from '../lib/facts';
+import { GUIDE } from '../lib/guide';
 import { LOGO_H, LOGO_PNG_B64, LOGO_W } from '../lib/brandLogo';
 import type { SpecRecord } from '../lib/catalog/types';
 
@@ -24,7 +25,7 @@ const MAT_KO: Record<string, string> = { P: '일반강', M: '스테인리스', K
 const MAT_EN: Record<string, string> = { P: 'Steel', M: 'Stainless', K: 'Cast iron', N: 'Non-ferrous', S: 'Superalloy / Ti', H: 'Hardened steel' };
 const MAT_EX: Record<string, string> = { P: 'S45C · SCM440 · SS400', M: 'SUS304 · SUS316', K: 'FC250 · FCD450', N: 'A6061 · A7075 · C3604', S: 'Inconel 718 · Ti-6Al-4V', H: 'SKD11 · HRC45–70' };
 const FAM: Record<string, [string, string]> = { D: ['드릴', 'DRILLS'], E: ['엔드밀', 'END MILLS'], R: ['리머·보링', 'REAMERS'], T: ['탭', 'TAPS'] };
-const SHAPE: Record<string, string> = { point: '드릴', square: '스퀘어', ball: '볼', corner: '코너R', straight: '스트레이트', helical: '헬리컬', borer: '보링바', keyseat: '키시트', 'tap-point': '포인트 탭', burr: '로터리 버', saw: '슬리팅쏘', doubleangle: '더블앵글', broach: '브로치' };
+const SHAPE: Record<string, string> = { point: '드릴', square: '스퀘어', ball: '볼', corner: '코너R', straight: '스트레이트', helical: '헬리컬', borer: '보링바', keyseat: '키시트', 'tap-point': '포인트 탭', burr: '로터리 버', saw: '슬리팅쏘', doubleangle: '더블앵글', broach: '브로치', portmill: '포트 밀', step: '스텝' };
 
 type Fonts = { r: PDFFont; b: PDFFont; cs: Set<number> };
 const fmtD = (d: number) => (Math.abs(d * 10 - Math.round(d * 10)) > 1e-6 ? d.toFixed(2) : d.toFixed(1));
@@ -386,6 +387,33 @@ function familyDivider(p: PDFPage, f: Fonts, no: number, fam: string, toc: Map<s
   }
 }
 
+/** 주문 안내 · 용어 풀이 — 사이트 /guide 와 같은 내용 (lib/guide.ts). 표가 쪽 경계에서 잘리지 않게 줄 단위로 넘긴다. */
+function guidePages(doc: PDFDocument, f: Fonts) {
+  const g = GUIDE.ko;
+  let p!: PDFPage, y = 0;
+  const open = (cont: boolean) => { p = doc.addPage([W, H]); chrome(p, f, doc.getPageCount(), `${g.title}${cont ? '  (계속)' : ''}`); y = H - 84; };
+  const need = (h: number) => { if (y - h < 62) open(true); };
+  const h2 = (t: string) => { need(60); y -= 10; txt(p, f, t, M, y, 13, true); hline(p, M, W - M - 14, y - 6, 1, INK); y -= 22; };
+  const rows = (items: [string, string][], kw: number) => {
+    for (const [a, b] of items) {
+      const la = wrap(f, a, kw - 8, 8.5, true), lb = wrap(f, b, W - 2 * M - 14 - kw, 8.5);
+      const h = Math.max(la.length, lb.length) * 12 + 5;
+      need(h);
+      la.forEach((l, i) => txt(p, f, l, M, y - i * 12, 8.5, true));
+      lb.forEach((l, i) => txt(p, f, l, M + kw, y - i * 12, 8.5));
+      y -= h; hline(p, M, W - M - 14, y + 7, 0.3);
+    }
+  };
+  open(false);
+  txt(p, f, g.title, M, y, 20, true); y -= 20;
+  for (const l of wrap(f, g.lead, W - 2 * M - 14, 9)) { txt(p, f, l, M, y, 9, false, MUTE); y -= 13; }
+  h2(g.hSteps); rows(g.steps, 96);
+  h2(g.hTerms); rows(g.terms, 96);
+  h2(g.hTell); for (const t of g.tell) { need(14); txt(p, f, `·  ${t}`, M, y, 8.5); y -= 13; }
+  h2(g.hGloss); rows(g.gloss, 150);
+  need(20); y -= 4; txt(p, f, `${g.ask}  www.toolingsolution.ai`, M, y, 8.5, false, MUTE);
+}
+
 async function images(doc: PDFDocument, only?: string): Promise<Map<string, PDFImage>> {
   const map = new Map<string, PDFImage>();
   let sharp: ((b: Buffer) => { resize: (w: number) => { jpeg: (o: object) => { toBuffer: () => Promise<Buffer> } }; flatten: (o: object) => unknown }) | null = null;
@@ -448,6 +476,7 @@ async function main() {
     txtR(tocPage, f, String(n), x + colW2, yy, 8.5, true);
     hline(tocPage, x, x + colW2, yy - 5, 0.3);
   });
+  guidePages(doc, f);
   // 뒤표지
   const back = doc.addPage([W, H]);
   const lw = 220; back.drawImage(logo, { x: (W - lw) / 2, y: H / 2 + 30, width: lw, height: (lw * LOGO_H) / LOGO_W });

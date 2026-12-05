@@ -12,7 +12,8 @@ export function sitemapEntries(name: string, site: string, hreflang: Record<stri
   if (name !== 'core') return null;
   const homes = LANGS.map((l, i) => ({ loc: home(l), lastmod: CORE_UPDATED, changefreq: 'weekly' as const, priority: i === 0 ? 1 : 0.8, alt: hreflang }));
   const legal = ['/privacy', '/terms', '/site-map'].map(p => ({ loc: `${site}${p}`, lastmod: CORE_UPDATED, changefreq: 'yearly' as const, priority: 0.2 }));
-  return [...homes, ...legal];
+  const guides = LANGS.map(l => ({ loc: `${site}${l === 'en' ? '' : `/${l}`}/guide`, lastmod: CORE_UPDATED, changefreq: 'monthly' as const, priority: 0.6 }));
+  return [...homes, ...guides, ...legal];
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');

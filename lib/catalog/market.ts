@@ -17,6 +17,8 @@ export const MAKERS = [
   'TaeguTec', 'Paul Horn', 'Micro 100',
   // 2026-12-06 6차: 세계 유통사·나사 전문사
   'Grainger', 'Zoro', 'Fastenal', 'Travers Tool', 'Monotaro', '1688·Alibaba', 'iMarketKorea', 'YAMAWA', 'Vargus/Vardex', 'Sowa Tool', 'M.A. Ford', 'Datron', 'Hufschmied', 'Onsrud', 'EIKO', 'PFERD',
+  // 2026-12-06 7차: 덴탈 장비·전문사
+  'Roland DG', 'VHF', 'imes-icore', 'Amann Girrbach', 'Scientific Cutting Tools', 'Hermann Bilz', 'Posithread', 'Allied Machine', 'Dormer Pramet',
 ] as const;
 export type Maker = (typeof MAKERS)[number];
 
@@ -199,5 +201,16 @@ export const MARKET: MarketRow[] = [
   { family: '리머', app: '로터리 브로치 (육각·별)', ours: 'TSR-RB', added: true, makers: {} },
   { family: '탭', app: '미니어처 M1~M1.4 · #0~#3', ours: 'TST-SP · TST-ST · TST-FM', added: true, makers: { YAMAWA: 'M1–M6 포밍탭 · 초경탭', OSG: 'Miniature taps' } },
   { family: '탭', app: 'MJ(항공) 나사 탭', ours: 'TST-SP · TST-CU …MJ', added: true, makers: { YAMAWA: 'ZELX (UNJ 3B)', 'Emuge-Franken': 'MJ/UNJ taps' } },
+  // ── 2026-12-06 7차 보강 ──
+  { family: '엔드밀', app: '덴탈 CAD/CAM 밀링 버', ours: 'TSE-DT', added: true,
+    makers: { 'Roland DG': 'DWX 버 (생크 4)', VHF: 'E4·R5 공구 (생크 3)', 'imes-icore': 'CORiTEC 공구 (생크 3·6)', 'Amann Girrbach': 'Ceramill Roto (생크 3·6)', Hufschmied: 'Dental tools' } },
+  { family: '엔드밀', app: 'SAE J1926 포트 밀', ours: 'TSE-PM', added: true, makers: { 'Scientific Cutting Tools': 'Solid carbide Port Mills' } },
+  { family: '엔드밀', app: '헥사로브 커터·하공 드릴', ours: 'TSE-HL', added: true, makers: { 'Mikron Tool': 'CrazyMill · CrazyDrill Hexalobe', 'Harvey/Helical': 'Hexalobe Cutters' } },
+  { family: '엔드밀', app: 'BSW·BSF·BA·Pg·Tr·ACME·UNEF·NPS 나사 밀', ours: 'TSE-TM …BSW·PG·TR·AC·UE·NPS', added: true,
+    makers: { Posithread: 'Thread mills (Pg·BSW·BSF·BA·Acme·Tr)', 'Allied Machine': 'ThreadMills USA (NPS·NPSF·BSPP·BSW)' } },
+  { family: '엔드밀', app: '러너(탕도) 커터', ours: 'TSE-TP …RN', added: true, makers: { OSG: 'MG-TRC', EIKO: 'CRM' } },
+  { family: '드릴', app: '센터 드릴 R형·B형', ours: 'TSD-CT …CTR·CTB', added: true, makers: { 'Dormer Pramet': 'R200 (DIN 333 A)' } },
+  { family: '리머', app: '백 스폿페이싱 · 정면 홈 · 풀 R 홈', ours: 'TSR-BK …SPF · TSR-GV …FG·FR', added: true,
+    makers: { 'Hermann Bilz': 'RBSM back spotfacing', 'Sandvik Coromant': 'CoroTurn XS', 'Paul Horn': 'Supermini face grooving', ISCAR: 'PICCO' } },
   { family: '탭', app: 'NPTF(드라이실) · EG 유니파이', ours: 'TST-PT …NPTF · TST-EG …EGUC/EGUF', added: true, makers: { Kennametal: 'Pipe Tap (NPT·NPTF)', 'MSC (Accupro)': 'STI taps UNC/UNF' } },
 ];

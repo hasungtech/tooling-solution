@@ -594,6 +594,57 @@ for (const [m, p] of [[3, 0.5], [4, 0.7], [5, 0.8], [6, 1.0], [8, 1.25], [10, 1.
   push(rec('E', 'TSE-TM', `EGM${m}`, cd, Math.round(m * 2 + 4), cd <= 6 ? 57 : 72, Math.max(4, Math.ceil(cd)), 3, 0, 'thread', cd >= 6, SRC_IND), `EG M${m}×${p} (헬리코일 자리) 나사 밀 · 가공 깊이 2×D`);
 }
 
+// ════════════════════════ 7차 보강 (2026-12-06) — Roland·VHF·imes-icore·Amann Girrbach(덴탈) · Mikron · OSG · Scientific Cutting Tools · Hermann Bilz · Korloy · Sandvik · Iscar · Emuge · Dormer 대조 ════════════════════════
+// TSE-DT 덴탈 CAD/CAM 밀링 버 — 재료 Z(지르코니아·다이아몬드 코팅)·P(PMMA·왁스)·T(티타늄·CoCr) × 생크 3(VHF·imes 소형·Amann Girrbach)·4(Roland DWX)·6(대형 금속 장비)
+for (const [mat, nm, fl] of [['Z', '지르코니아용 · 다이아몬드 코팅 볼', 2], ['P', 'PMMA·왁스·PEEK용 · 1날 볼', 1], ['T', '티타늄·CoCr용 · 3날 볼', 3]] as [string, string, number][]) for (const sh of [3, 4, 6]) {
+  if (mat === 'T' && sh === 4) continue;
+  for (const d of [0.3, 0.5, 0.6, 1, 1.5, 2, 2.5, 3]) {
+    if (d > sh) continue;
+    push(rec('E', 'TSE-DT', `${mat}${sh}`, d, r2(Math.max(1, d * (d <= 1 ? 6 : 5))), sh === 3 ? 40 : 50, sh, fl, 0, 'ball', false, SRC_WORLD), `${nm} · 생크 ${sh} · ${sh === 3 ? 'VHF·imes-icore 소형·Amann Girrbach 계열' : sh === 4 ? 'Roland DWX 계열' : 'imes-icore 350i·650i 등 대형 장비'} · 전장·스톱링은 장비 기종에 맞춤`);
+  }
+}
+// TSE-PM SAE J1926(ORB·O링 보스) 포트 밀 — 원호 보간으로 포트 자리 형상 가공. 코드 J2 = 튜브 -2·-3, J4 = -4~-6, J8 = -8·-10, J12 = -12~-32. key의 직경 = 커터 외경
+for (const [c, dd, sh, rng] of [['J2', 6.35, 6.35, '-2 (5/16-24) · -3 (3/8-24)'], ['J4', 9.53, 9.53, '-4 (7/16-20) · -5 (1/2-20) · -6 (9/16-18)'], ['J8', 12.7, 12.7, '-8 (3/4-16) · -10 (7/8-14)'], ['J12', 19.05, 19.05, '-12 (1-1/16-12) ~ -32 (2-1/2-12)']] as [string, number, number, string][]) {
+  push(rec('E', 'TSE-PM', c, dd, r2(dd * 1.2), dd <= 10 ? 63 : 89, sh, dd <= 10 ? 4 : 6, 0, 'portmill', dd >= 9, SRC_INCH), `SAE J1926 · 튜브 ${rng} · 원호 보간`);
+}
+// TSE-HL 헥사로브(별 구멍, ISO 10664) — 윤곽 마이크로 커터(HLM, 3.5×D·5×D) + 하공·120° 면취 복합 드릴(HLD). T6~T30
+for (const [t, cd, b] of [[6, 0.3, 1.21], [8, 0.4, 1.66], [10, 0.5, 1.96], [15, 0.6, 2.35], [20, 0.7, 2.76], [25, 0.8, 3.16], [30, 1.0, 3.95]]) {
+  for (const k of [3.5, 5]) push(rec('E', 'TSE-HL', `HLM${k === 5 ? 'L' : ''}`, cd, r2(cd * k), 40, 3, 3, 0, 'square', false, SRC_IND), `T${t} 윤곽 가공 · 유효 깊이 ${k}×D`);
+  push(rec('E', 'TSE-HL', 'HLD', b, r2(b * 2), 40, b <= 3 ? 3 : 4, 2, 0, 'step', false, SRC_IND), `T${t} 하공 ⌀${b} + 120° 면취 한 번에`);
+}
+// TSE-TM 그 밖의 나사 규격 나사 밀 — BSW·BSF(영국 55°)·BA·Pg(전선관)·Tr(사다리꼴 30°)·ACME(29°)·UNEF·NPS/NPSF(평행 관용)
+const XTH: [string, string, number][] = [
+  ['BSW25', '1/4-20 BSW', 6.35], ['BSW31', '5/16-18 BSW', 7.94], ['BSW38', '3/8-16 BSW', 9.53], ['BSW44', '7/16-14 BSW', 11.11], ['BSW50', '1/2-12 BSW', 12.7], ['BSW63', '5/8-11 BSW', 15.88], ['BSW75', '3/4-10 BSW', 19.05],
+  ['BSF25', '1/4-26 BSF', 6.35], ['BSF31', '5/16-22 BSF', 7.94], ['BSF38', '3/8-20 BSF', 9.53], ['BSF44', '7/16-18 BSF', 11.11], ['BSF50', '1/2-16 BSF', 12.7], ['BSF63', '5/8-14 BSF', 15.88], ['BSF75', '3/4-12 BSF', 19.05],
+  ['BA0', '0BA (⌀6.0×1.0)', 6.0], ['BA2', '2BA (⌀4.7×0.81)', 4.7], ['BA4', '4BA (⌀3.6×0.66)', 3.6], ['BA6', '6BA (⌀2.8×0.53)', 2.8], ['BA8', '8BA (⌀2.2×0.43)', 2.2],
+  ['PG7', 'Pg7 (⌀12.5 · 20산)', 12.5], ['PG9', 'Pg9 (⌀15.2 · 18산)', 15.2], ['PG11', 'Pg11 (⌀18.6 · 18산)', 18.6], ['PG13', 'Pg13.5 (⌀20.4 · 18산)', 20.4], ['PG16', 'Pg16 (⌀22.5 · 18산)', 22.5], ['PG21', 'Pg21 (⌀28.3 · 16산)', 28.3], ['PG29', 'Pg29 (⌀37.0 · 16산)', 37], ['PG36', 'Pg36 (⌀47.0 · 16산)', 47],
+  ['TR10', 'Tr10×2', 10], ['TR12', 'Tr12×3', 12], ['TR14', 'Tr14×3', 14], ['TR16', 'Tr16×4', 16], ['TR20', 'Tr20×4', 20], ['TR24', 'Tr24×5', 24], ['TR28', 'Tr28×5', 28], ['TR32', 'Tr32×6', 32],
+  ['AC25', '1/4-16 ACME', 6.35], ['AC38', '3/8-12 ACME', 9.53], ['AC50', '1/2-10 ACME', 12.7], ['AC63', '5/8-8 ACME', 15.88], ['AC75', '3/4-6 ACME', 19.05], ['AC100', '1-5 ACME', 25.4],
+  ['UE25', '1/4-32 UNEF', 6.35], ['UE31', '5/16-32 UNEF', 7.94], ['UE38', '3/8-32 UNEF', 9.53], ['UE44', '7/16-28 UNEF', 11.11], ['UE50', '1/2-28 UNEF', 12.7], ['UE63', '5/8-24 UNEF', 15.88], ['UE75', '3/4-20 UNEF', 19.05],
+  ['NPS18', 'NPS·NPSF 1/8-27 (평행)', 10.29], ['NPS14', 'NPS·NPSF 1/4-18 (평행)', 13.72], ['NPS38', 'NPS·NPSF 3/8-18 (평행)', 17.15], ['NPS12', 'NPS·NPSF 1/2-14 (평행)', 21.34], ['NPS34', 'NPS·NPSF 3/4-14 (평행)', 26.67],
+];
+for (const [code, label, major] of XTH) {
+  const cd = r2(Math.min(16, Math.round(major * 0.7 * 10) / 10));
+  push(rec('E', 'TSE-TM', code, cd, r2(Math.min(40, major * 1.5)), cd <= 6 ? 57 : cd <= 10 ? 72 : 92, Math.max(3, Math.ceil(cd)), cd < 3 ? 3 : 4, 0, 'thread', cd >= 6, SRC_IND), `${label} 내경 나사 밀 · 가공 깊이 1.5×D`);
+}
+// TSE-TP 러너 커터(금형 탕도 — 사다리꼴 단면) — 편측 10°·15°·20°·30° × 선단 ⌀2–8, 선단 R
+for (const d of [2, 3, 3.5, 4, 5, 6, 8]) for (const a of [10, 15, 20, 30]) {
+  push(rec('E', 'TSE-TP', `RN${a}`, d, Math.round(6 + d * 2), d <= 4 ? 60 : 75, Math.max(6, Math.ceil(d + (6 + d * 2) * Math.tan(a * Math.PI / 180) * 2)), 2, 0, 'taperball', false, SRC_WORLD), `러너(탕도) · 편측 ${a}° · 선단 ⌀${fmtW(d)} R${fmtW(d / 2)}`);
+}
+// TSD-CT 센터 드릴 R형(둥근 자리 — 심압대 정렬 오차에 강함)·B형(60° + 120° 보호 면취) — DIN 333
+for (const [d, sh] of [[0.5, 3.15], [0.8, 3.15], [1, 3.15], [1.25, 3.15], [1.6, 4], [2, 5], [2.5, 6.3], [3.15, 8], [4, 10], [5, 12.5], [6.3, 16]] as [number, number][]) {
+  push(rec('D', 'TSD-CT', 'CTR', d, r2(d * 1.3), Math.round(25 + d * 6), Math.ceil(sh), 2, 0, 'center60', false, SRC_IND), `DIN 333 R형 · 둥근 자리 · 몸통 ⌀${sh}`);
+  if (d >= 1) push(rec('D', 'TSD-CT', 'CTB', d, r2(d * 1.3), Math.round(28 + d * 6), Math.ceil(sh * 1.25), 2, 0, 'center60', false, SRC_IND), `DIN 333 B형 · 60° + 120° 보호 면취 · 몸통 ⌀${r2(sh * 1.25)}`);
+}
+// TSR-BK 백 스폿페이싱(구멍 뒷면 볼트 자리) 바 — 구멍 ⌀3.4–9 통과 후 편심 이동, 자리 ⌀6.5–15
+for (const [hole, sf] of [[3.4, 6.5], [4.5, 8], [5.5, 10], [6.6, 11], [9, 15]]) push(rec('R', 'TSR-BK', 'SPF', hole, r2(hole * 3), hole <= 5 ? 50 : 63, hole <= 5 ? 6 : 8, 1, 0, 'borer', hole >= 6, SRC_WORLD), `구멍 ⌀${hole} 통과 · 뒷면 자리 ⌀${sf} · 편심 진입`);
+// TSR-GV 정면(페이스) 홈·풀 R 홈 — 최소 내경 ⌀6–12
+for (const b of [6, 8, 10, 12]) for (const w of [1, 1.5, 2]) {
+  const c = String(Math.round(w * 10)).padStart(2, '0');
+  push(rec('R', 'TSR-GV', `FG${c}`, b, r2(w * 2.5), 50, b <= 8 ? 6 : 8, 1, 0, 'borer', true, SRC_WORLD), `정면(축 방향) 홈 · 최소 홈 지름 ⌀${b} · 홈 폭 ${fmtW(w)}`);
+  push(rec('R', 'TSR-GV', `FR${c}`, b, r2(b * 2.5), 50, b <= 8 ? 6 : 8, 1, 0, 'borer', true, SRC_WORLD), `풀 R 홈(O링 자리) · 최소 내경 ⌀${b} · 홈 폭 ${fmtW(w)} (R${fmtW(w / 2)})`);
+}
+
 // ════════════════════════════════════════════════════
 const byKeyMap = new Map<string, SpecRecord>();
 for (const r of list) if (!byKeyMap.has(r.key)) byKeyMap.set(r.key, r);

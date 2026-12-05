@@ -28,17 +28,17 @@ export const SERIES: Record<string, { name: string; use: string; groups: string 
   'TSE-MC': { name: '마이크로 엔드밀', use: '⌀0.03~0.95 미세 가공 (의료·전자·금형)', groups: 'P·H·N' },
   'TSE-BR': { name: '5축 정삭 엔드밀', use: '코니컬 테이퍼볼·배럴·오벌 — 임펠러·블레이드·금형 벽', groups: 'P·S·N' },
   'TSE-CH': { name: '면취 엔드밀', use: '60°·90°·120° 모따기·디버링, 앞뒤 면취', groups: 'P·M·K·N·H' },
-  'TSE-TM': { name: '나사 밀링 커터', use: '내경 나사 — 미터 M1~M24·가는나사·UNC·UNF(#0~3/4), 관용 NPT·NPTF·G·Rc, 싱글 프로파일, 헬리코일(EG)', groups: 'P·M·K·S·H' },
+  'TSE-TM': { name: '나사 밀링 커터', use: '내경 나사 — 미터 M1~M24·가는나사·UNC·UNF(#0~3/4), 관용 NPT·NPTF·G·Rc·NPS, 싱글 프로파일, 헬리코일(EG), BSW·BSF·BA·Pg·Tr·ACME·UNEF', groups: 'P·M·K·S·H' },
   'TSR-ST': { name: '스트레이트 리머', use: 'H7 ⌀1~25(0.1mm) + 1/100mm 정밀 사이즈 ⌀0.30~20.05 + 인치(분수·번호·문자)', groups: 'P·K·N' },
   'TSR-HX': { name: '헬리컬 리머', use: '막힌 구멍 — H7 ⌀1~25 + 1/100mm 정밀 사이즈 + 인치(분수·번호·문자)', groups: 'P·M·K' },
   'TSR-DR': { name: '드릴 리머', use: '하공 없이 H7 구멍 한 번에 (⌀3~16, 3D)', groups: 'P·K·N' },
   'TSD-CB': { name: '볼트 자리 카운터보어 드릴', use: 'M2~M24 볼트 관통 구멍 + 머리 자리 한 번에', groups: 'P·M·K·N' },
   'TSD-CS': { name: '카운터싱크', use: '접시머리 자리 — 3날 90°·82°(인치)·100°(항공)·60°·120°, 1날(떨림 억제), ⌀3~25', groups: 'P·M·K·N' },
-  'TSD-CT': { name: '센터 드릴 60°', use: '선반 센터 구멍 (DIN 333 A형) 파일럿 ⌀0.5~10', groups: 'P·M·K·N' },
+  'TSD-CT': { name: '센터 드릴 60°', use: '선반 센터 구멍 — DIN 333 A형·R형(둥근 자리)·B형(보호 면취), 파일럿 ⌀0.5~10', groups: 'P·M·K·N' },
   'TSD-HR': { name: '반달(하프라운드) 평저 드릴', use: '경사면·곡면 진입, 교차 구멍 — ⌀0.3~12', groups: 'P·M·K·N·H' },
   'TSD-GD': { name: '건드릴', use: '⌀1.5~16 초심공 20·40·60·80D — 건드릴 머신·고압 급유', groups: 'P·M·K·N' },
   'TSE-KW': { name: '키홈 엔드밀 2날', use: '축 키홈 폭 공차(e8) ⌀1~32, 인치', groups: 'P·M·K' },
-  'TSE-TP': { name: '테이퍼 엔드밀', use: '금형 구배 0.5~5° — 플랫(T)·볼(PB), 선단 ⌀0.5~10', groups: 'P·H' },
+  'TSE-TP': { name: '테이퍼 엔드밀', use: '금형 구배 0.5~5° — 플랫(T)·볼(PB), 선단 ⌀0.5~10 · 러너(탕도) 커터 편측 10~30°', groups: 'P·H' },
   'TSE-EG': { name: '각인(인그레이빙) 커터', use: '문자·눈금·로고, 날끝 10~90° × 선단 폭 0.05~0.5', groups: 'P·M·K·N' },
   'TSE-TS': { name: 'T홈 커터', use: '공작기계 테이블식 T홈 폭 5~28', groups: 'P·K' },
   'TSE-KS': { name: '키시트·측면 홈 커터', use: '우드러프 키 홈·O링 홈·언더컷, ⌀3~40 × 날폭 0.5~8', groups: 'P·M·K·N' },
@@ -60,9 +60,9 @@ export const SERIES: Record<string, { name: string; use: string; groups: string 
   'TSD-CF': { name: 'CFRP·복합재 드릴', use: '탄소섬유·유리섬유 강화수지 — 8면 이중각·단검형·W포인트, ⌀2.5~12.7 + 인치', groups: 'N' },
   'TSE-DC': { name: '다이아몬드 코팅 엔드밀', use: '흑연(그래파이트) 전극·CFRP·세라믹 그린바디 — 스퀘어·볼·코너R, ⌀1~12', groups: 'N' },
   'TSR-TP': { name: '테이퍼 핀 리머 1:50', use: '테이퍼 핀 구멍(DIN 9 계열) — 소단경 ⌀1~12, 직선홈·나선홈', groups: 'P·M·K·N' },
-  'TSR-GV': { name: '소경 내경 홈 바', use: '스냅링·O링 홈 — 최소 내경 ⌀3~12, 홈 폭 0.5~2.0', groups: 'P·M·K·N' },
+  'TSR-GV': { name: '소경 내경 홈 바', use: '스냅링·O링 홈 — 최소 내경 ⌀3~12, 홈 폭 0.5~2.0 · 정면(축 방향) 홈 · 풀 R 홈', groups: 'P·M·K·N' },
   'TSR-TH': { name: '소경 내경 나사 바', use: '선반 내경 나사 — M3~M20 보통·가는나사', groups: 'P·M·K·N' },
-  'TSR-BK': { name: '백챔퍼·역면취 바', use: '구멍 뒷면 면취·버 제거 — 최소 구멍 ⌀2~12, 45°·30°', groups: 'P·M·K·N' },
+  'TSR-BK': { name: '백챔퍼·역면취 바', use: '구멍 뒷면 면취·버 제거 — 최소 구멍 ⌀2~12, 45°·30° · 뒷면 볼트 자리(백 스폿페이싱) ⌀6.5~15', groups: 'P·M·K·N' },
   'TST-PT': { name: '초경 관용 나사 탭', use: '배관 나사 — Rc(PT)·G(PF)·NPT·NPTF(드라이실) 1/16~1', groups: 'P·K·N' },
   'TST-EG': { name: '초경 STI(헬리코일) 탭', use: '나사 삽입물(헬리코일) 자리 — EG M3~M20, EG UNC·UNF #4~1/2, 관통·막힘', groups: 'P·K·N' },
   'TST-LS': { name: '초경 롱섕크 탭', use: '깊은 자리·간섭 회피 — M3~M20 포인트·스파이럴, 전장 100~200', groups: 'P·M·K' },
@@ -72,6 +72,10 @@ export const SERIES: Record<string, { name: string; use: string; groups: string 
   'TSE-DE': { name: '더블엔드 엔드밀', use: '양끝에 날 — 한 자루로 두 번 사용, 스퀘어 2·4날·볼, ⌀1~12·인치', groups: 'P·K·N' },
   'TSE-WD': { name: '우드러프 키시트 커터', use: '반달 키 홈 — ANSI 번호(#202~#1212)·DIN 850(폭×지름) 규격 사이즈', groups: 'P·M·K·N' },
   'TSE-DA': { name: '더블앵글 커터', use: 'V홈·앞뒤 면취·나사 릴리프 — 사잇각 60°·90°, 외경 ⌀3~20', groups: 'P·M·K·N' },
+  // ── 2026-12-06 7차: 덴탈 장비사·Mikron·OSG·Scientific Cutting Tools 등 대조 후 추가 ──
+  'TSE-DT': { name: '덴탈 CAD/CAM 밀링 버', use: '치과 기공 밀링 장비용 — 지르코니아(다이아몬드 코팅)·PMMA/왁스·티타늄/CoCr, 날 ⌀0.3~3, 생크 3·4·6', groups: 'N·S' },
+  'TSE-PM': { name: 'SAE 포트 밀', use: '유압 포트 자리(SAE J1926 O링 보스) — 튜브 -2~-32, 원호 보간', groups: 'P·M·K·N' },
+  'TSE-HL': { name: '헥사로브(별 구멍) 커터·하공 드릴', use: '의료 나사·소형 볼트의 별 모양 구멍 T6~T30 — 윤곽 마이크로 커터 + 하공·면취 드릴', groups: 'M·S·N' },
   'TSR-RB': { name: '초경 로터리 브로치', use: '선반·머시닝센터에서 육각·별(헥사로브) 구멍 — 육각 1.3~8, T5~T50', groups: 'P·M·N·S' },
 };
 
@@ -146,6 +150,9 @@ export const SERIES_EN: Record<string, string> = {
   'TSE-DE': 'double-end end mill, square 2/4-flute and ball, Ø1–12 and inch',
   'TSE-WD': 'Woodruff keyseat cutter, ANSI #202–#1212 and DIN 850 sizes',
   'TSE-DA': 'double-angle shank cutter 60° / 90°, Ø3–20',
+  'TSE-DT': 'dental CAD/CAM milling bur for zirconia (diamond coated), PMMA/wax and Ti/CoCr, Ø0.3–3, shank 3/4/6 mm',
+  'TSE-PM': 'SAE J1926 port mill (O-ring boss), tube sizes -2 to -32, circular interpolation',
+  'TSE-HL': 'hexalobular (ISO 10664) micro cutter and pilot/chamfer drill, T6–T30',
   'TSR-RB': 'solid carbide rotary broach, hexagon 1.3–8 mm and hexalobular T5–T50',
 };
 
@@ -161,6 +168,7 @@ export const DIM_OVERRIDE: Record<string, { d: Record<L4, string>; l1: Record<L4
   'TSE-RD': { d: { ko: '모서리 R', en: 'Radius R', ja: 'コーナR', zh: '圆角 R' }, l1: { ko: '날 길이', en: 'Length of cut', ja: '刃長', zh: '刃长' } },
   'TSE-CV': { d: { ko: '오목 R', en: 'Radius R', ja: '凹R', zh: '凹圆 R' }, l1: { ko: '날 길이', en: 'Length of cut', ja: '刃長', zh: '刃长' } },
   'TSE-EG': { d: { ko: '생크 지름', en: 'Shank dia.', ja: 'シャンク径', zh: '柄径' }, l1: { ko: '날 길이', en: 'Length of cut', ja: '刃長', zh: '刃长' } },
+  'TSE-PM': { d: { ko: '커터 외경', en: 'Cutter dia.', ja: 'カッター径', zh: '刀具直径' }, l1: { ko: '날 길이', en: 'Length of cut', ja: '刃長', zh: '刃长' } },
   'TSR-RB': { d: { ko: '맞변·외접 지름', en: 'Across flats', ja: '二面幅', zh: '对边' }, l1: { ko: '가공 깊이', en: 'Depth', ja: '加工深さ', zh: '加工深度' } },
 };
 

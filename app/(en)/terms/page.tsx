@@ -25,7 +25,7 @@ export default function Terms() {
 
       <h2 className={s.h2}>1. Scope</h2>
       <p className={s.p}>
-        These Terms govern the quotation, technical consultation and sale of solid carbide cutting tools (drills, end mills, reamers) offered through this website
+        These Terms govern the quotation, technical consultation and sale of solid carbide cutting tools (drills, end mills, reamers, taps and related round tools) offered through this website
         (the &ldquo;Service&rdquo;) by Grit Corporation Co., Ltd. (주식회사 그릿코퍼레이션), operating as {FACTS.parent} / Tooling Solution
         (the &ldquo;Company&rdquo;), to business customers (the &ldquo;Customer&rdquo;). The Service is intended for business-to-business transactions.
       </p>
