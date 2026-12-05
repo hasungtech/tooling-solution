@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "tsx scripts/build-catalog-pdf.ts && next build",
+    "build": "tsx scripts/build-catalog-pdf.ts && tsx scripts/build-catalog-xlsx.ts && next build",
     "start": "next start",
     "lint": "next lint",
     "eval": "tsx scripts/eval.ts",
@@ -12,7 +12,8 @@
     "seo": "tsx scripts/seo-audit.ts",
     "smoke:ticket": "tsx scripts/smoke-ticket.ts",
     "e2e:admin": "node scripts/e2e-admin.mjs",
-    "catalog:pdf": "tsx scripts/build-catalog-pdf.ts"
+    "catalog:pdf": "tsx scripts/build-catalog-pdf.ts",
+    "catalog:xlsx": "tsx scripts/build-catalog-xlsx.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.117.1",

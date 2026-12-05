@@ -16,3 +16,4 @@ e2e-admin-fail.png
 # 빌드 때 자동 생성되는 카탈로그 PDF
 public/catalog/Tooling-Solution-Catalog.pdf
 public/catalog/pdf/
+public/catalog/Tooling-Solution-Size-Table.xlsx
