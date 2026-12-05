@@ -50,7 +50,7 @@ export const FACTS: Facts = {
   /** 대표 전화 — 미정이면 '' (화면에는 자리만) */
   phone: '',
   /** 대표 이메일 — 미정이면 '' */
-  email: '', // 대표 확정 전 — 정해지면 여기에만 넣는다
+  email: 'info@toolingsolution.ai', // 2026-12-05 대표 확정
   /** 영업시간 (KST) */
   bizStart: 9,
   bizEnd: 18,

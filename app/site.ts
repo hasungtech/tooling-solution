@@ -1,8 +1,8 @@
 import { DEFAULT_LANG, LANGS, T, type Lang } from '@/lib/i18n';
 
 /** 대표 주소 — layout(metadata)·robots·sitemap·리다이렉트가 공유하는 단일 출처 */
-// 도메인 확정 전 — Vercel 환경 변수 SITE_URL로 바꾼다 (끝에 / 없이)
-export const SITE_URL = process.env.SITE_URL || 'https://tooling-solution.vercel.app';
+// 2026-12-05 도메인 확정 — 환경 변수 SITE_URL이 있으면 그것 (끝에 / 없이)
+export const SITE_URL = process.env.SITE_URL || 'https://www.toolingsolution.ai';
 
 /**
  * 검색엔진 소유 확인(HTML 태그 방식) — 서치콘솔이 주는 content 값을 Vercel 환경 변수에 넣고 재배포하면
