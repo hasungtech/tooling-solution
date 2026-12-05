@@ -38,6 +38,15 @@ export const CUT_TABLE: Record<Family, Record<Material, { vc: [number, number, n
     S: { vc: [6, 10, 14], k: 0.015 },
     H: { vc: [6, 10, 14], k: 0.01 },
   },
+  // 탭 — 이송은 피치(1회전 = 1피치)가 원칙. k는 피치 대용 시작값(≈ 호칭경 × 0.12)
+  T: {
+    P: { vc: [8, 12, 18], k: 0.12 },
+    M: { vc: [5, 8, 12], k: 0.12 },
+    K: { vc: [10, 15, 20], k: 0.12 },
+    N: { vc: [15, 25, 40], k: 0.12 },
+    S: { vc: [3, 5, 8], k: 0.12 },
+    H: { vc: [3, 5, 8], k: 0.12 },
+  },
 };
 
 export const GROUP_LABEL: Record<Material, string> = {
@@ -103,12 +112,13 @@ export function detectTool(text: string): Family | null {
   if (/엔드밀|앤드밀|end\s?mill|エンドミル|立铣刀|立銑刀|铣刀|Schaftfräser|fresa|fraise|фрез/i.test(text)) return 'E';
   if (/리머|reamer|リーマ|铰刀|鉸刀|Reibahle|escariador|alésoir|развертк/i.test(text)) return 'R';
   if (/드릴|drill|ドリル|钻头|鑽頭|Bohrer|broca|foret|сверл/i.test(text)) return 'D';
+  if (/탭|\btaps?\b|タップ|丝锥|絲攻|Gewindebohrer|macho|taraud|метчик/i.test(text)) return 'T';
   return null;
 }
 
 /** 깊이 배수 식별 — '5D', '깊이 50' + 직경 */
 export function detectXd(text: string): number | null {
-  const m = text.toUpperCase().match(/(?<![\d.])(3|5|8|10|12|15|20)\s?[X×]?\s?D\b/);
+  const m = text.toUpperCase().match(/(?<![\d.])(3|5|8|10|12|15|20|25|30|40|50)\s?[X×]?\s?D\b/);
   return m ? parseInt(m[1], 10) : null;
 }
 

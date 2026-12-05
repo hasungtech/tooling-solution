@@ -16,7 +16,7 @@ import { xlsxToText } from '@/lib/ai/xlsx';
 import { cuttingConditions } from '@/lib/calc';
 import type { Family } from '@/lib/catalog/types';
 
-const FAM_OF: Record<string, Family> = { drill: 'D', endmill: 'E', reamer: 'R' };
+const FAM_OF: Record<string, Family> = { drill: 'D', endmill: 'E', reamer: 'R', tap: 'T' };
 import { crossReference, search } from '@/lib/catalog/search';
 import { ALL_MATERIALS, type Material, type SpecRecord } from '@/lib/catalog/types';
 import { DEFAULT_LANG, isLang, LANG_NAMES_KO, plain, T, type Dict, type Lang } from '@/lib/i18n';
@@ -136,11 +136,11 @@ const TOOLS = [
         part_no: { type: 'string', description: '품번 문자열' },
         id_mm: { type: 'number', description: '공구 직경 D (mm)' },
         w_mm: { type: 'number', description: '필요 가공 깊이 (mm) — 이보다 유효장이 짧은 공구는 제외' },
-        tool: { type: 'string', enum: ['drill', 'endmill', 'reamer'] },
+        tool: { type: 'string', enum: ['drill', 'endmill', 'reamer', 'tap'] },
         standard: { type: 'string', description: '시리즈 코드 (예: TSD-G, TSE-H)' },
         xd: { type: 'integer', enum: [3, 5, 10, 15, 20], description: '드릴 깊이 배수' },
         coolant: { type: 'boolean', description: '내부 급유(오일홀) 드릴만' },
-        shape: { type: 'string', enum: ['point', 'flat180', 'step', 'spot90', 'square', 'ball', 'corner', 'rougher', 'highfeed', 'conical', 'chamfer90', 'thread', 'straight', 'helical', 'drillreamer', 'counterbore', 'countersink', 'center60', 'halfround', 'gundrill', 'keyway', 'taper', 'engraving', 'tslot', 'keyseat', 'dovetail', 'lollipop', 'cornerround', 'drillmill', 'singleflute', 'borer'] },
+        shape: { type: 'string', enum: ['point', 'flat180', 'step', 'spot90', 'square', 'ball', 'corner', 'rougher', 'highfeed', 'conical', 'chamfer90', 'thread', 'straight', 'helical', 'drillreamer', 'straightflute', 'spot120', 'pcbdrill', 'burnishing', 'barrel', 'oval', 'chamfer', 'drillthread', 'taperball', 'concave', 'router', 'compression', 'pcbrouter', 'tap-point', 'tap-spiral', 'tap-straight', 'tap-form', 'counterbore', 'countersink', 'center60', 'halfround', 'gundrill', 'keyway', 'taper', 'engraving', 'tslot', 'keyseat', 'dovetail', 'lollipop', 'cornerround', 'drillmill', 'singleflute', 'borer'] },
         media: { type: 'string', description: '피삭재 원문 (예: SUS304, SKD11 HRC60)' },
       },
       required: [],
@@ -155,7 +155,7 @@ const TOOLS = [
       type: 'object' as const,
       additionalProperties: false,
       properties: {
-        tool: { type: 'string', enum: ['drill', 'endmill', 'reamer'] },
+        tool: { type: 'string', enum: ['drill', 'endmill', 'reamer', 'tap'] },
         group: { type: 'string', enum: ALL_MATERIALS, description: '피삭재 ISO 그룹' },
         d_mm: { type: 'number', description: '공구 직경 (mm)' },
         flutes: { type: 'integer', minimum: 1, maximum: 8 },

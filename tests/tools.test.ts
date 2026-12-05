@@ -47,7 +47,7 @@ test('폴백 — 구멍 치수만 주면 드릴을 찾는다 (피삭재·깊이�
   assert.equal(pick(8.5, 40, 'S45C ⌀8.5 깊이 40 드릴'), 'TSD-G-5D-08.5', '강 5D → 범용');
   assert.equal(pick(8, 60, 'S45C ⌀8 깊이 60 드릴'), 'TSD-G-8DC-08.0', '7.5D → 8D 오일홀');
   assert.equal(pick(6, 100, 'SCM440 ⌀6 깊이 100'), 'TSD-DH-20DC-06.0', '16.7D → 20D 심공');
-  assert.equal(pick(1.5, 10, '⌀1.5 깊이 10 드릴'), 'TSD-MC-10DC-01.5', '⌀3 미만 → 마이크로');
+  assert.equal(pick(1.5, 10, '⌀1.5 깊이 10 드릴'), 'TSD-MC-8D-01.5', '⌀3 미만 → 마이크로(6.7D → 8D)');
   assert.equal(pick(10, 15, 'SKD11 HRC60 ⌀10 깊이 15 드릴'), 'TSD-HD-3D-10.0', '고경도 → TSD-HD');
   assert.equal(pick(10, 15, '⌀10 평저 드릴 깊이 15'), 'TSD-FB-2D-10.0', '평저 요청 → TSD-FB');
 });
@@ -92,7 +92,19 @@ test('3차 추가 시리즈 품번 조회 (미스미·금형 전문사 대조)',
   const { byKey } = await import('../lib/catalog/search');
   assert.equal(byKey('TSD-CB-M6')?.key, 'TSD-CB-M6-06.6');
   assert.equal(byKey('TSE-DV60-16')?.key, 'TSE-DV-60-16.0');
-  assert.equal(byKey('TSE-TP-T2-3')?.key, 'TSE-TP-T2-03.0');
+  assert.equal(byKey('TSE-TP-T20-3')?.key, 'TSE-TP-T20-03.0');
   assert.equal(byKey('TSD-GD-40DC-6')?.key, 'TSD-GD-40DC-06.0');
   assert.equal(byKey('TSE-KW 8')?.key, 'TSE-KW-E8-08.0');
+});
+
+test('4차 통합 사이즈표 — 0.01mm·인치·나사·탭 품번', async () => {
+  const { byKey } = await import('../lib/catalog/search');
+  assert.equal(byKey('TSD-MC-5D-0.37')?.key, 'TSD-MC-5D-00.37', '마이크로 0.01mm 간격');
+  assert.equal(byKey('TSR-ST-P-5.01')?.key, 'TSR-ST-P-05.01', '리머 1/100mm');
+  assert.equal(byKey('TSD-G-3DI-6.35')?.note, '1/4" · E', '인치 1/4 = 문자 E');
+  assert.equal(byKey('TST-CU-M10')?.key, 'TST-CU-M10-10.0', '탭 호칭경');
+  assert.equal(byKey('TSD-ST-UC25')?.key, 'TSD-ST-UC25-05.11', 'UNC 1/4-20 하공 #7');
+  assert.equal(byKey('TSE-G-CR4R050-10')?.key, 'TSE-G-CR4R050-10.0', '코너R 코드');
+  assert.equal(byKey('TSE-LN-B2N10-2')?.key, 'TSE-LN-B2N10-02.0', '롱넥 넥 배수');
+  assert.equal(byKey('TSD-G-5D-22')?.key, 'TSD-G-5D-22.0', '20 초과 0.5mm 간격');
 });

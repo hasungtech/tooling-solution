@@ -41,7 +41,7 @@ export function findSpec(tx: string): Spec | null {
 }
 
 export function looksSpec(tx: string): boolean {
-  return /\bTS[DER]-?[A-Z]|[⌀ØΦφ]\s?\d|\bD\s?\d{1,2}(?:\.\d)?\b/i.test(normalizeNumbers(tx));
+  return /\bTS[DERT]-?[A-Z]|[⌀ØΦφ]\s?\d|\bD\s?\d{1,2}(?:\.\d)?\b/i.test(normalizeNumbers(tx));
 }
 
 /** 피삭재 ISO 그룹 식별 — 강종명(SUS304·SCM440·A6061…)을 먼저 보고, 없으면 "ISO M"·"M그룹" 같은 그룹 표기를 본다 */
@@ -95,12 +95,12 @@ export function detW(tx: string): number | null {
  */
 export function nearestByDims(d: Dims, raw = ''): Spec | null {
   const fam = detectTool(raw) ?? 'D';
-  const tool = fam === 'D' ? 'drill' : fam === 'E' ? 'endmill' : 'reamer';
+  const tool = fam === 'D' ? 'drill' : fam === 'E' ? 'endmill' : fam === 'T' ? 'tap' : 'reamer';
   // 드릴 깊이 배수 — 적혀 있으면 그것, 없으면 «깊이 ÷ 직경»으로 3·5·8·12·15·20·25·30D 중 덮는 가장 짧은 것
   const ratio = d.w && d.id ? d.w / d.id : 0;
   const flatReq = /평저|플랫|flat\s*bottom|180\s*°?|フラット|平底/i.test(raw);
   // 마이크로 드릴은 5·10·20D, 평저 드릴은 2·3D만
-  const steps = d.id < 3 ? [5, 10, 20] : flatReq ? [2, 3] : [3, 5, 8, 12, 15, 20, 25, 30];
+  const steps = d.id < 3 ? [3, 5, 8, 10, 15, 20, 30] : flatReq ? [2, 3] : [3, 5, 8, 12, 15, 20, 25, 30];
   const xd = detectXd(raw) ?? (fam === 'D' && ratio ? steps.find(x => ratio <= x) : undefined);
   const mat = detMat(raw);
   const deepX = (xd ?? 0) >= 15;

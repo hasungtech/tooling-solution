@@ -35,7 +35,7 @@ export interface SearchResult {
 
 const BY_KEY = new Map(CATALOG.map(r => [r.key, r]));
 
-const PART = /\b(TS[DER]-?[A-Z]{1,2})[\s_-]*(\d{1,2}DC?|SQ\d|B2|CR\d|HF\d|TB\d|T\d|H7|HR|KS|TS|UC|RD|DM|BB|E8|F1|90|60|45|30|M\d{1,2})?(?:[\s_-]*[⌀ØΦφD]?\s*(\d{1,2}(?:\.\d)?)(?![\d.]))?/;
+const PART = /\b(TS[DERT]-?[A-Z]{1,2})[\s_-]*((?:\d{2,3}W\d{2}|\d{1,2}DC?|SQ\d|B\d|CR\d(?:R\d{3})?|HF\d|TB\d|BL\d|OV\d|T\d{2}|PB\d{2}|H7|HR|KS\d{2}|TS|U[CF]\d{2}|UC|RD|CV|DM\d{2,3}|BB\d|E8|F1|UP\d|DN\d|CP\d|PC|IN|X90|120|90|82|60|45|30|M\d{1,2}(?:P\d)?|MF\d{1,2}|P)(?:N\d{2})?L?I?)?(?:[\s_-]*[⌀ØΦφD]?\s*(\d{1,2}(?:\.\d{1,2})?)(?![\d.]))?/;
 
 /** 자유 문장 또는 품번 문자열에서 카탈로그 key를 찾는다. 없으면 null (없는 품번을 만들지 않는다). */
 export function findPartKey(text: string): string | null {
@@ -44,7 +44,7 @@ export function findPartKey(text: string): string | null {
   if (!m) return null;
   const series = m[1].includes('-') ? m[1] : `${m[1].slice(0, 3)}-${m[1].slice(3)}`;
   // 나사 기준 품번(TSD-ST-M6, TSE-TM-M10)은 직경 없이도 찾는다
-  if (m[2]?.startsWith('M')) {
+  if (m[2] && /^(M|U[CF])/.test(m[2])) {
     const hit = CATALOG.find(r => r.key.startsWith(`${series}-${m[2]}-`));
     if (hit) return hit.key;
   }
@@ -69,7 +69,7 @@ export function byKey(keyOrText: string): SpecRecord | undefined {
 /** 직경 일치 허용 오차 — 표준 직경은 0.1mm 단위이므로 ±0.05 */
 export const tolId = (_id: number) => 0.05;
 export const TOL_W = 999;
-const FAM: Record<string, Family> = { drill: 'D', endmill: 'E', reamer: 'R' };
+const FAM: Record<string, Family> = { drill: 'D', endmill: 'E', reamer: 'R', tap: 'T' };
 const distance = (r: SpecRecord, id: number) => Math.abs(r.id_mm - id);
 
 function matches(r: SpecRecord, q: SearchQuery): boolean {

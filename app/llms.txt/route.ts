@@ -9,7 +9,7 @@ import { LANG_META, SITE_URL, urlFor } from '../site';
 export const dynamic = 'force-static';
 
 const SERIES_EN: Record<string, string> = {
-  'TSD-G': 'general-purpose carbide drill, 3xD and 5xD, with or without through-coolant',
+  'TSD-G': 'general-purpose carbide drill Ø1–25 in 0.1 mm steps, 3xD/5xD with or without coolant, 8xD/12xD coolant, inch fractional/number/letter sizes',
   'TSD-HF': 'high-feed 3-flute through-coolant drill for volume production',
   'TSD-AL': 'high-helix drill for aluminium and copper alloys',
   'TSD-DH': 'deep-hole MQL drill, 10xD / 15xD / 20xD',
@@ -20,13 +20,13 @@ const SERIES_EN: Record<string, string> = {
   'TSE-H': 'hard-milling end mill for HRC 45–65 (square, ball, corner radius)',
   'TSE-NT': 'end mill for heat-resistant alloys and titanium',
   'TSE-AL': '3-flute end mill for aluminium',
-  'TSR-ST': 'straight-flute H7 reamer',
+  'TSR-ST': 'straight-flute reamer, H7 Ø1–25 plus 1/100 mm precision sizes Ø0.30–20.05 and inch',
   'TSR-HX': 'helical-flute H7 reamer',
   'TSD-SU': 'through-coolant drill for stainless steel, 3xD · 5xD',
   'TSD-NT': 'through-coolant drill for heat-resistant alloys and titanium, 3xD · 5xD',
   'TSD-HD': 'drill for hardened steel HRC 50–65',
   'TSD-FB': 'flat-bottom 180° drill, 2xD · 3xD',
-  'TSD-MC': 'micro drill Ø0.5–2.9, 5xD / 10xD / 20xD',
+  'TSD-MC': 'micro drill Ø0.03–2.99 in 0.01 mm steps, 3xD to 30xD',
   'TSD-ST': 'tap-drill + 90° chamfer step drill, M3–M16',
   'TSE-HP': '6-flute variable-helix end mill for dynamic (trochoidal) milling',
   'TSE-RF': 'chip-splitting roughing end mill',
@@ -52,7 +52,18 @@ const SERIES_EN: Record<string, string> = {
   'TSE-RD': 'corner-rounding (convex radius) cutter R0.5–R5',
   'TSE-DM': '90° drill-mill (spot, chamfer, side milling)',
   'TSE-SF': 'single-flute end mill for plastics and thin aluminum',
-  'TSR-BB': 'small boring bar for finishing bores Ø1–6',
+  'TSR-BB': 'small boring bar for finishing bores Ø0.3–8',
+  'TSD-SF': 'straight-flute coolant drill for cast iron and aluminium',
+  'TSD-PC': 'PCB drill Ø0.1–6.5 on 3.175 mm shank',
+  'TSD-BN': 'drill with burnishing edge for precision holes in aluminium',
+  'TSE-TD': 'drill thread mill (hole, chamfer and thread in one tool)',
+  'TSE-CV': 'concave-radius cutter R0.5–R10',
+  'TSE-CP': 'up-cut, down-cut and compression router for wood, MDF, composites',
+  'TSE-PC': 'PCB router Ø0.3–3.175',
+  'TST-SP': 'solid carbide spiral-point tap (through holes)',
+  'TST-CU': 'solid carbide spiral-flute tap (blind holes)',
+  'TST-ST': 'solid carbide straight-flute tap (cast iron, hardened steel)',
+  'TST-FM': 'solid carbide form tap (chipless)',
 };
 
 export function GET() {

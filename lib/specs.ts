@@ -33,12 +33,12 @@ export function specName(s: Spec): string {
   return s.no;
 }
 
-const FAMILY_STD: Record<SpecFamily, string> = { D: 'Drill', E: 'End mill', R: 'Reamer' };
+const FAMILY_STD: Record<SpecFamily, string> = { D: 'Drill', E: 'End mill', R: 'Reamer', T: 'Tap' };
 
 /** 시리즈 표기 — 치수 기준 규격(DIN)을 함께 붙인다 */
 export function specStd(s: Spec): string {
   const std = s.std ?? FAMILY_STD[s.l];
-  const din = s.l === 'D' ? 'DIN 6537' : s.l === 'E' ? 'DIN 6527' : 'H7';
+  const din = s.l === 'D' ? 'DIN 6537' : s.l === 'E' ? 'DIN 6527' : s.l === 'T' ? 'ISO 529' : 'H7';
   return `${std} (${din})`;
 }
 

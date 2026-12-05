@@ -14,8 +14,8 @@
 
 /** 시리즈 코드 — 'TSD-G' 등 (화면에는 시리즈 이름으로 표시) */
 export type Standard = string;
-/** D = 드릴 · E = 엔드밀 · R = 리머 */
-export type Family = 'D' | 'E' | 'R';
+/** D = 드릴 · E = 엔드밀 · R = 리머 · T = 탭 */
+export type Family = 'D' | 'E' | 'R' | 'T';
 /** 피삭재 ISO 513 그룹 */
 export type Material = 'P' | 'M' | 'K' | 'N' | 'S' | 'H';
 
