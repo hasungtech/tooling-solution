@@ -37,6 +37,22 @@ const SERIES_EN: Record<string, string> = {
   'TSE-CH': '90° chamfer mill',
   'TSE-TM': 'thread mill, M3–M16',
   'TSR-DR': 'drill-reamer for H7 holes without pre-drilling, Ø3–12',
+  'TSD-CB': 'counterbore drill for socket-head bolts M3–M12 (hole + seat in one pass)',
+  'TSD-CS': '90° 3-flute countersink',
+  'TSD-CT': '60° lathe center drill (type A)',
+  'TSD-HR': 'half-round flat-bottom drill Ø1–12 for inclined/cross holes',
+  'TSD-GD': 'single-flute gun drill Ø2–12, 20xD/40xD',
+  'TSE-KW': '2-flute keyway end mill, width tolerance e8',
+  'TSE-TP': 'taper end mill for mold draft, 1°/2°/3° per side',
+  'TSE-EG': 'single-flute engraving cutter 30°/60°',
+  'TSE-TS': 'T-slot cutter for machine-table slots M6–M20',
+  'TSE-KS': 'keyseat / woodruff / side-groove cutter',
+  'TSE-DV': 'dovetail cutter 45°/60°',
+  'TSE-UC': 'undercut (lollipop) cutter, 270° spherical edge',
+  'TSE-RD': 'corner-rounding (convex radius) cutter R0.5–R5',
+  'TSE-DM': '90° drill-mill (spot, chamfer, side milling)',
+  'TSE-SF': 'single-flute end mill for plastics and thin aluminum',
+  'TSR-BB': 'small boring bar for finishing bores Ø1–6',
 };
 
 export function GET() {

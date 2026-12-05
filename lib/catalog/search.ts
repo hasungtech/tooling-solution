@@ -35,7 +35,7 @@ export interface SearchResult {
 
 const BY_KEY = new Map(CATALOG.map(r => [r.key, r]));
 
-const PART = /\b(TS[DER]-?[A-Z]{1,2})[\s_-]*(\d{1,2}DC?|SQ\d|B2|CR\d|HF\d|TB\d|H7|90|M\d{1,2})?(?:[\s_-]*[⌀ØΦφD]?\s*(\d{1,2}(?:\.\d)?)(?![\d.]))?/;
+const PART = /\b(TS[DER]-?[A-Z]{1,2})[\s_-]*(\d{1,2}DC?|SQ\d|B2|CR\d|HF\d|TB\d|T\d|H7|HR|KS|TS|UC|RD|DM|BB|E8|F1|90|60|45|30|M\d{1,2})?(?:[\s_-]*[⌀ØΦφD]?\s*(\d{1,2}(?:\.\d)?)(?![\d.]))?/;
 
 /** 자유 문장 또는 품번 문자열에서 카탈로그 key를 찾는다. 없으면 null (없는 품번을 만들지 않는다). */
 export function findPartKey(text: string): string | null {

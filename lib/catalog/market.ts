@@ -1,4 +1,4 @@
-// 세계 주요 제조사 초경 공구 라인업 ↔ Tooling Solution 시리즈 대조표 (2026-12-05 조사, 각 사 공개 자료 기준).
+// 세계 주요 제조사·유통사 초경 공구 라인업 ↔ Tooling Solution 시리즈 대조표 (2026-12-05 조사, 각 사 공개 자료 기준).
 //
 // 쓰임: 내부 참고 + AI 프롬프트(고객이 타사 시리즈명을 말하면 같은 용도의 자사 시리즈로 안내).
 // 규칙: 고객 화면·답변에 타사 상표를 되풀이하지 않는다 (lib/ai/prompt.ts 절대 규칙 7).
@@ -7,6 +7,8 @@
 export const MAKERS = [
   'Sandvik Coromant', 'Kennametal', 'ISCAR', 'OSG', 'Mitsubishi Materials', 'YG-1',
   'Walter', 'Guhring', 'Seco', 'Nachi', 'Harvey/Helical', 'MAPAL',
+  // 2026-12-05 3차: 유통 플랫폼·일본 금형 전문사
+  'MISUMI', 'MOLDINO', 'NS TOOL', 'Union Tool',
 ] as const;
 export type Maker = (typeof MAKERS)[number];
 
@@ -76,7 +78,7 @@ export const MARKET: MarketRow[] = [
   { family: '엔드밀', app: '5축 배럴·코니컬·롤리팝', ours: 'TSE-BR', added: true,
     makers: { 'Sandvik Coromant': 'CoroMill Plura barrel · conical · lollipop', 'Mitsubishi Materials': 'VQT6UR · VQ4WB', 'Harvey/Helical': 'Multi-Axis Finishers' } },
   { family: '엔드밀', app: '면취·디버링', ours: 'TSE-CH', added: true,
-    makers: { ISCAR: 'ECF · ECD', 'Mitsubishi Materials': 'VC2C', 'Harvey/Helical': 'Chamfer Mills' } },
+    makers: { MISUMI: '면취 커터 분류', ISCAR: 'ECF · ECD', 'Mitsubishi Materials': 'VC2C', 'Harvey/Helical': 'Chamfer Mills' } },
   { family: '엔드밀', app: '나사 밀링', ours: 'TSE-TM', added: true,
     makers: { 'Sandvik Coromant': 'CoroMill Plura R217 threadmill', OSG: 'AT-2 · Thread Mill 시리즈' } },
   { family: '엔드밀', app: '흑연·경취재(다이아몬드)', ours: '미취급 — 다이아몬드 코팅은 특주 문의',
@@ -88,4 +90,41 @@ export const MARKET: MarketRow[] = [
     makers: { Guhring: 'HR 500 Cast · HR 500 Alu' } },
   { family: '리머', app: '드릴 리머 (하공 없이 H7)', ours: 'TSR-DR', added: true,
     makers: { ISCAR: 'SCDR' } },
+  // ── 3차 (2026-12-05): 미스미 분류·일본 금형 전문사 대조 ──
+  { family: '엔드밀', app: '금형 롱넥 소경 (볼·코너R)', ours: 'TSE-LN',
+    makers: { MOLDINO: 'EPDBE 딥볼 · EPDRE 딥래디어스', 'NS TOOL': 'MHR230R · MHRH430R', 'Union Tool': 'UDCLRS · UDCLB', MISUMI: '롱넥 엔드밀 분류' } },
+  { family: '엔드밀', app: '고경도 CBN 정삭', ours: '미취급 — CBN은 특주 문의',
+    makers: { MOLDINO: 'Epoch CBN 슈퍼볼 · CBN-EHB', 'NS TOOL': 'CBN 스퀘어', 'Union Tool': 'CBN-LRF4000' } },
+  { family: '드릴', app: '볼트 자리 카운터보어', ours: 'TSD-CB', added: true,
+    makers: { MISUMI: '볼트용 카운터보어 드릴 분류', 'Harvey/Helical': 'Counterbores' } },
+  { family: '드릴', app: '카운터싱크 90°', ours: 'TSD-CS', added: true,
+    makers: { MISUMI: '카운터싱크 분류', 'Harvey/Helical': 'Countersinks' } },
+  { family: '드릴', app: '센터 드릴 60°', ours: 'TSD-CT', added: true,
+    makers: { MISUMI: '센터 드릴 분류', Nachi: '센터 드릴', OSG: '센터 드릴' } },
+  { family: '드릴', app: '반달 평저 (경사면 진입)', ours: 'TSD-HR', added: true,
+    makers: { MISUMI: '하프라운드 드릴 분류' } },
+  { family: '드릴', app: '건드릴 (초심공)', ours: 'TSD-GD', added: true,
+    makers: { Guhring: 'EB 100 · EB 80', MISUMI: '건드릴 분류' } },
+  { family: '엔드밀', app: '키홈 (폭 공차)', ours: 'TSE-KW', added: true,
+    makers: { MISUMI: '키홈 엔드밀 분류', 'Harvey/Helical': 'Keyway (폭 공차형)' } },
+  { family: '엔드밀', app: '테이퍼 (금형 구배)', ours: 'TSE-TP', added: true,
+    makers: { MISUMI: '테이퍼 엔드밀 분류', MOLDINO: '테이퍼 넥·리브 계열', 'NS TOOL': '테이퍼 넥 계열', 'Harvey/Helical': 'Tapered End Mills' } },
+  { family: '엔드밀', app: '각인 (인그레이빙)', ours: 'TSE-EG', added: true,
+    makers: { MISUMI: '각인 커터 분류', 'Harvey/Helical': 'Engraving Cutters' } },
+  { family: '엔드밀', app: 'T홈', ours: 'TSE-TS', added: true,
+    makers: { MISUMI: 'T홈 커터 분류', 'Harvey/Helical': 'T-Slot Cutters' } },
+  { family: '엔드밀', app: '키시트·측면 홈 (우드러프)', ours: 'TSE-KS', added: true,
+    makers: { MISUMI: '키시트 커터 분류', 'Harvey/Helical': 'Keyseat Cutters' } },
+  { family: '엔드밀', app: '도브테일', ours: 'TSE-DV', added: true,
+    makers: { MISUMI: '도브테일 커터 분류', 'Harvey/Helical': 'Dovetail Cutters' } },
+  { family: '엔드밀', app: '언더컷 (롤리팝)', ours: 'TSE-UC', added: true,
+    makers: { MISUMI: '언더컷 분류', 'Harvey/Helical': 'Undercutting End Mills' } },
+  { family: '엔드밀', app: '코너 라운딩 (볼록 R)', ours: 'TSE-RD', added: true,
+    makers: { MISUMI: '코너 라운딩 분류', 'Harvey/Helical': 'Corner Rounding End Mills' } },
+  { family: '엔드밀', app: '드릴밀 90°', ours: 'TSE-DM', added: true,
+    makers: { 'Harvey/Helical': 'Drill/Mills' } },
+  { family: '엔드밀', app: '수지·비철 1날', ours: 'TSE-SF', added: true,
+    makers: { MISUMI: '1날 엔드밀 분류', 'Harvey/Helical': 'Single Flute (플라스틱)' } },
+  { family: '리머', app: '소경 보링바', ours: 'TSR-BB', added: true,
+    makers: { MOLDINO: 'Micro Step Borer 계열', MISUMI: '보링바 분류' } },
 ];

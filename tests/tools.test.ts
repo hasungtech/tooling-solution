@@ -87,3 +87,12 @@ test('공개 4개 언어 사전 — 오링 흔적 없음', () => {
     assert.ok(!/O-?ring|오링|AS568|NBR|FKM|Oリング|O型圈/i.test(s), `${l} 사전에 오링 문구`);
   }
 });
+
+test('3차 추가 시리즈 품번 조회 (미스미·금형 전문사 대조)', async () => {
+  const { byKey } = await import('../lib/catalog/search');
+  assert.equal(byKey('TSD-CB-M6')?.key, 'TSD-CB-M6-06.6');
+  assert.equal(byKey('TSE-DV60-16')?.key, 'TSE-DV-60-16.0');
+  assert.equal(byKey('TSE-TP-T2-3')?.key, 'TSE-TP-T2-03.0');
+  assert.equal(byKey('TSD-GD-40DC-6')?.key, 'TSD-GD-40DC-06.0');
+  assert.equal(byKey('TSE-KW 8')?.key, 'TSE-KW-E8-08.0');
+});

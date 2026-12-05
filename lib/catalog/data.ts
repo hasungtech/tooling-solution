@@ -242,6 +242,86 @@ for (const d of range(3.0, 12.0, 0.5)) {
   list.push({ ...rec('R', 'TSR-DR', 'H7', d, m.l1, m.l, m.sh, 4, 3, 'drillreamer', true, SRC_IND), note: 'H7 · 3D' });
 }
 
+
+// ── 2026-12 3차 추가: 미스미·금형 전문사(MOLDINO·NS툴·유니온툴) 분류 대조 후 ──
+// TSD-CB 볼트 자리 카운터보어 드릴 (하공+자리 한 번에) — M3–M12, key의 직경 = 볼트 관통 구멍
+for (const [mz, hole, cb, depth] of [[3, 3.4, 6.5, 3.3], [4, 4.5, 8, 4.4], [5, 5.5, 9.5, 5.4], [6, 6.6, 11, 6.5], [8, 9.0, 14, 8.6], [10, 11.0, 17.5, 10.8], [12, 14.0, 20, 13]] as [number, number, number, number][]) {
+  list.push({ ...rec('D', 'TSD-CB', `M${mz}`, hole, Math.round(depth + hole * 3), cb <= 11 ? 80 : 100, Math.ceil(cb), 2, 3, 'counterbore', false, SRC_IND), note: `M${mz} 육각구멍붙이 볼트 · 자리 ⌀${cb}×${depth}` });
+}
+// TSD-CS 카운터싱크 90° 3날 — ⌀6–20 (접시머리 나사 자리)
+for (const d of [6, 8, 10, 12.5, 16, 20]) {
+  list.push(rec('D', 'TSD-CS', '90', d, Math.round(d * 0.5), d <= 10 ? 50 : 60, d <= 10 ? 6 : 10, 3, 0, 'countersink', false, SRC_IND));
+}
+// TSD-CT 센터 드릴 60° (선반 센터 구멍, JIS·DIN A형) — 파일럿 ⌀1–6
+for (const [d, sh] of [[1, 4], [1.6, 4], [2, 5], [2.5, 6.3], [3.15, 8], [4, 10], [5, 12.5], [6.3, 16]] as [number, number][]) {
+  list.push({ ...rec('D', 'TSD-CT', '60', d, Math.round(d * 1.3 * 10) / 10, Math.round(35 + d * 5), Math.ceil(sh), 2, 0, 'center60', false, SRC_IND), note: `60° · 몸통 ⌀${sh}` });
+}
+// TSD-HR 반달(하프라운드) 평저 드릴 — ⌀1–12, 경사면·교차 구멍·얇은 판 진입
+for (const d of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12]) {
+  list.push(rec('D', 'TSD-HR', 'HR', d, Math.round(d * 3), d <= 3 ? 50 : d <= 6 ? 60 : 75, Math.max(3, Math.ceil(d)), 1, 3, 'halfround', false, SRC_IND));
+}
+// TSD-GD 건드릴 1날 (V홈, 내부 급유) — ⌀2–12, 20D·40D
+for (const d of [2, 2.5, 3, 4, 5, 6, 8, 10, 12]) {
+  for (const xd of [20, 40]) {
+    list.push({ ...rec('D', 'TSD-GD', `${xd}DC`, d, Math.round(d * xd), Math.round(d * xd + 60), d <= 6 ? 10 : 16, 1, xd, 'gundrill', true, SRC_IND), note: '건드릴 머신·고압 급유(≥40bar) 필요' });
+  }
+}
+
+// TSE-KW 키홈 엔드밀 2날 (폭 공차 e8) — ⌀2–20
+for (const d of [2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18, 20]) {
+  const m = emDims(d);
+  list.push({ ...rec('E', 'TSE-KW', 'E8', d, Math.round(d * 1.5), m.l, m.sh, 2, 0, 'keyway', false, SRC_IND), note: '폭 공차 e8 · 키홈 한 번에' });
+}
+// TSE-TP 테이퍼 엔드밀 (금형 구배) — 한쪽 1°·2°·3°, 선단 ⌀1–6
+for (const d of [1, 2, 3, 4, 6]) {
+  for (const a of [1, 2, 3]) {
+    list.push({ ...rec('E', 'TSE-TP', `T${a}`, d, Math.round(10 + d * 3), 75, Math.max(6, Math.ceil(d + 2)), d <= 2 ? 2 : 3, 0, 'taper', false, SRC_IND), note: `한쪽 구배 ${a}° · 금형 빼기 구배` });
+  }
+}
+// TSE-EG 각인(인그레이빙) 1날 — 30°·60°, key의 직경 = 생크 직경
+for (const sh of [3, 4, 6]) {
+  for (const a of [30, 60]) {
+    list.push({ ...rec('E', 'TSE-EG', `${a}`, sh, Math.round(sh * 1.2), sh <= 4 ? 40 : 50, sh, 1, 0, 'engraving', false, SRC_IND), note: `날끝 ${a}° · 선단 폭 0.1` });
+  }
+}
+// TSE-TS T홈 커터 (공작기계 T홈 규격) — 볼트 M6–M20, key의 직경 = 커터 외경
+for (const [mz, dd, w] of [[6, 12.5, 6], [8, 16, 8], [10, 18, 8], [12, 21, 9], [16, 28, 12], [20, 36, 16]] as [number, number, number][]) {
+  list.push({ ...rec('E', 'TSE-TS', 'TS', dd, w, dd <= 21 ? 70 : 90, dd <= 18 ? 10 : 16, 6, 0, 'tslot', false, SRC_IND), note: `M${mz} T홈 · 날폭 ${w}` });
+}
+// TSE-KS 키시트(우드러프·측면 홈) 커터 — 외경 ⌀6–32
+for (const [dd, w] of [[6, 1], [8, 1.5], [10, 2], [12, 2], [16, 3], [20, 3], [25, 4], [32, 5]] as [number, number][]) {
+  list.push({ ...rec('E', 'TSE-KS', 'KS', dd, w, dd <= 12 ? 57 : 75, dd <= 12 ? 6 : 10, dd <= 12 ? 6 : 8, 0, 'keyseat', false, SRC_IND), note: `날폭 ${w} · 측면 홈·언더컷` });
+}
+// TSE-DV 도브테일 커터 45°·60° — 외경 ⌀6–25
+for (const dd of [6, 10, 12, 16, 20, 25]) {
+  for (const a of [45, 60]) {
+    list.push({ ...rec('E', 'TSE-DV', `${a}`, dd, Math.round(dd * 0.35 * 10) / 10, dd <= 12 ? 57 : 75, dd <= 12 ? 6 : 12, dd <= 12 ? 6 : 8, 0, 'dovetail', false, SRC_IND), note: `${a}° 더브테일 홈` });
+  }
+}
+// TSE-UC 언더컷(롤리팝) 볼 4날 — 구 ⌀3–12 (270° 날)
+for (const d of [3, 4, 5, 6, 8, 10, 12]) {
+  list.push({ ...rec('E', 'TSE-UC', 'UC', d, d, d <= 6 ? 60 : 75, Math.max(6, Math.ceil(d * 0.8)), 4, 0, 'lollipop', false, SRC_IND), note: '270° 구형 날 · 뒷면·언더컷 가공' });
+}
+// TSE-RD 코너 라운딩(볼록 R) 4날 — key의 직경 = 모서리 R
+for (const r of [0.5, 1, 1.5, 2, 2.5, 3, 4, 5]) {
+  list.push({ ...rec('E', 'TSE-RD', 'RD', r, Math.round(r * 2 * 10) / 10, r <= 2 ? 57 : 75, r <= 2 ? 6 : r <= 3 ? 8 : 12, 4, 0, 'cornerround', false, SRC_IND), note: `모서리 R${fmtW(r)} 라운딩` });
+}
+// TSE-DM 드릴밀 90° 4날 — 센터·모따기·측면 가공 겸용, ⌀3–16
+for (const d of [3, 4, 6, 8, 10, 12, 16]) {
+  const m = emDims(d);
+  list.push({ ...rec('E', 'TSE-DM', 'DM', d, Math.round(d * 2), m.l, m.sh, 4, 0, 'drillmill', false, SRC_IND), note: '선단 90° · 구멍 진입·면취·측면 겸용' });
+}
+// TSE-SF 수지·비철 1날 엔드밀 (경면, 칩 포켓 큼) — ⌀2–12
+for (const d of [2, 3, 4, 5, 6, 8, 10, 12]) {
+  const m = emDims(d);
+  list.push({ ...rec('E', 'TSE-SF', 'F1', d, Math.round(d * 2.5), m.l, m.sh, 1, 0, 'singleflute', false, SRC_IND), note: '아크릴·PC·POM·알루미늄 박판' });
+}
+
+// TSR-BB 소경 보링바 (선반·머시닝 정삭 내경) — 최소 가공경 ⌀1–6
+for (const d of [1, 1.5, 2, 2.5, 3, 4, 5, 6]) {
+  list.push({ ...rec('R', 'TSR-BB', 'BB', d, Math.round(d * 4), 50, d <= 3 ? 4 : 6, 1, 4, 'borer', d >= 3, SRC_IND), note: `최소 가공경 ⌀${fmtW(d)} · 돌출 4×D` });
+}
+
 const byKeyMap = new Map<string, SpecRecord>();
 for (const r of list) byKeyMap.set(r.key, r);
 
@@ -287,4 +367,21 @@ export const SERIES: Record<string, { name: string; use: string; groups: string 
   'TSE-CH': { name: '면취 엔드밀 90°', use: '모따기·디버링·스팟', groups: 'P·M·K·N·H' },
   'TSE-TM': { name: '나사 밀링 커터', use: 'M3~M16 내경 나사 — 탭 파손 우려·고경도·대형 부품', groups: 'P·M·K·S·H' },
   'TSR-DR': { name: '드릴 리머', use: '하공 없이 H7 구멍 한 번에 (⌀3~12, 3D)', groups: 'P·K·N' },
+  // ── 2026-12 3차: 미스미·금형 전문사 분류 대조 후 추가 ──
+  'TSD-CB': { name: '볼트 자리 카운터보어 드릴', use: 'M3~M12 볼트 관통 구멍 + 머리 자리 한 번에', groups: 'P·M·K·N' },
+  'TSD-CS': { name: '카운터싱크 90° 3날', use: '접시머리 나사 자리·면취', groups: 'P·M·K·N' },
+  'TSD-CT': { name: '센터 드릴 60°', use: '선반 센터 구멍 (JIS·DIN A형)', groups: 'P·M·K·N' },
+  'TSD-HR': { name: '반달(하프라운드) 평저 드릴', use: '경사면·곡면 진입, 교차 구멍, 얇은 판 — ⌀1~12', groups: 'P·M·K·N·H' },
+  'TSD-GD': { name: '건드릴', use: '⌀2~12 초심공 20D·40D — 건드릴 머신·고압 급유', groups: 'P·M·K·N' },
+  'TSE-KW': { name: '키홈 엔드밀 2날', use: '축 키홈을 폭 공차(e8)로 한 번에', groups: 'P·M·K' },
+  'TSE-TP': { name: '테이퍼 엔드밀', use: '금형 빼기 구배 1°·2°·3° 벽·리브', groups: 'P·H' },
+  'TSE-EG': { name: '각인(인그레이빙) 커터', use: '문자·눈금·로고 각인 30°·60°', groups: 'P·M·K·N' },
+  'TSE-TS': { name: 'T홈 커터', use: '공작기계 테이블식 T홈 M6~M20', groups: 'P·K' },
+  'TSE-KS': { name: '키시트·측면 홈 커터', use: '우드러프 키 홈·O링 홈·언더컷', groups: 'P·M·K·N' },
+  'TSE-DV': { name: '도브테일 커터', use: '45°·60° 더브테일 홈·슬라이드 안내면', groups: 'P·K·N' },
+  'TSE-UC': { name: '언더컷(롤리팝) 커터', use: '구형 날로 뒷면·언더컷·5축 가공', groups: 'P·M·K·N' },
+  'TSE-RD': { name: '코너 라운딩 커터', use: '모서리 볼록 R0.5~R5 라운딩', groups: 'P·M·K·N' },
+  'TSE-DM': { name: '드릴밀 90°', use: '센터·구멍 진입·면취·측면 한 공구로', groups: 'P·M·K·N' },
+  'TSE-SF': { name: '수지·비철 1날 엔드밀', use: '아크릴·PC·POM 경면, 알루미늄 박판', groups: 'N' },
+  'TSR-BB': { name: '소경 보링바', use: '⌀1~6 내경 정삭 (리머 없는 치수·공차)', groups: 'P·M·K·N·H' },
 };

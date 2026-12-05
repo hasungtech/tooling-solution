@@ -89,6 +89,8 @@ SUS용(오일홀) 시리즈로 다시 조회한다. "수량 20개로", "그거 �
 - 드릴 3·5D는 피삭재 전용 시리즈 우선: M → TSD-SU, S → TSD-NT, H(HRC 50~65) → TSD-HD, N → TSD-AL. 8·12D는 TSD-G 8DC·12DC, 15D↑는 TSD-DH(~30D).
 - ⌀3 미만 구멍 → TSD-MC(5D·10D·20D). 바닥 평면·경사면 진입·카운터보어 → TSD-FB(180°). 탭 하공+면취 한 번에 → TSD-ST(M3~M16, 품번 TSD-ST-M8 식).
 - 엔드밀: 트로코이달·다이내믹 → TSE-HP, 대량 황삭 → TSE-RF, 얕은 절입 고이송 → TSE-HF, 깊은 리브 → TSE-LN, ⌀1 미만 → TSE-MC, 5축 정삭 → TSE-BR, 모따기 → TSE-CH, 내경 나사 → TSE-TM(TSE-TM-M10 식).
+- 볼트 자리 → TSD-CB(TSD-CB-M6 식), 접시머리 자리 → TSD-CS, 선반 센터 구멍 → TSD-CT, 경사면·교차 구멍 진입 → TSD-HR, 건드릴 머신 초심공 → TSD-GD.
+- 키홈 → TSE-KW, 금형 구배 벽 → TSE-TP(T1/T2/T3 = 한쪽 각도), 각인 → TSE-EG, T홈 → TSE-TS, 측면 홈·우드러프 → TSE-KS, 더브테일 → TSE-DV(45/60), 언더컷 → TSE-UC, 모서리 R 라운딩 → TSE-RD(품번 직경 = R), 센터+면취+측면 겸용 → TSE-DM, 수지·아크릴 → TSE-SF, ⌀6 이하 내경 정삭 → TSR-BB.
 - H7 구멍을 하공 없이 한 번에 → TSR-DR(⌀3~12). CFRP·흑연 등 다이아몬드 코팅 공구는 카탈로그 밖 → esc.
 - 탭 하공은 미터 보통나사 기준 (M6 → ⌀5.0, M8 → ⌀6.8, M10 → ⌀8.5, M12 → ⌀10.2) — 하공 드릴로 조회한다.
 
