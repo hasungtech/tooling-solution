@@ -204,6 +204,7 @@ export const MARKET: MarketRow[] = [
   // ── 2026-12-06 7차 보강 ──
   { family: '엔드밀', app: '덴탈 CAD/CAM 밀링 버', ours: 'TSE-DT', added: true,
     makers: { 'Roland DG': 'DWX 버 (생크 4)', VHF: 'E4·R5 공구 (생크 3)', 'imes-icore': 'CORiTEC 공구 (생크 3·6)', 'Amann Girrbach': 'Ceramill Roto (생크 3·6)', Hufschmied: 'Dental tools' } },
+  { family: '엔드밀', app: '구리 전극 엔드밀 (CrN)', ours: 'TSE-CE', added: true, makers: { 'Mitsubishi Materials': 'CRN End Mills', 'Union Tool': 'DLC 구리 전극용', 'YG-1': 'D-POWER (graphite) 계열 인접' } },
   { family: '엔드밀', app: 'SAE J1926 포트 밀', ours: 'TSE-PM', added: true, makers: { 'Scientific Cutting Tools': 'Solid carbide Port Mills' } },
   { family: '엔드밀', app: '헥사로브 커터·하공 드릴', ours: 'TSE-HL', added: true, makers: { 'Mikron Tool': 'CrazyMill · CrazyDrill Hexalobe', 'Harvey/Helical': 'Hexalobe Cutters' } },
   { family: '엔드밀', app: 'BSW·BSF·BA·Pg·Tr·ACME·UNEF·NPS 나사 밀', ours: 'TSE-TM …BSW·PG·TR·AC·UE·NPS', added: true,

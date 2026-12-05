@@ -645,6 +645,9 @@ for (const b of [6, 8, 10, 12]) for (const w of [1, 1.5, 2]) {
   push(rec('R', 'TSR-GV', `FR${c}`, b, r2(b * 2.5), 50, b <= 8 ? 6 : 8, 1, 0, 'borer', true, SRC_WORLD), `풀 R 홈(O링 자리) · 최소 내경 ⌀${b} · 홈 폭 ${fmtW(w)} (R${fmtW(w / 2)})`);
 }
 
+// TSE-CE 구리 전극 엔드밀(CrN 코팅 — 구리가 날에 들러붙지 않게) — 스퀘어 2날·볼·코너R, ⌀1–12 (2026-12-06 Mitsubishi CRN 계열 대조)
+emLine('TSE-CE', [{ s: 'SQ2', fl: 2, shape: 'square', max: 12, inch: false }, { s: 'B2', fl: 2, shape: 'ball', max: 12, inch: false }, { s: 'CR2', fl: 2, shape: 'corner', min: 2, max: 12, inch: false }]);
+
 // ════════════════════════════════════════════════════
 const byKeyMap = new Map<string, SpecRecord>();
 for (const r of list) if (!byKeyMap.has(r.key)) byKeyMap.set(r.key, r);

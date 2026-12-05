@@ -74,6 +74,7 @@ export const SERIES: Record<string, { name: string; use: string; groups: string 
   'TSE-DA': { name: '더블앵글 커터', use: 'V홈·앞뒤 면취·나사 릴리프 — 사잇각 60°·90°, 외경 ⌀3~20', groups: 'P·M·K·N' },
   // ── 2026-12-06 7차: 덴탈 장비사·Mikron·OSG·Scientific Cutting Tools 등 대조 후 추가 ──
   'TSE-DT': { name: '덴탈 CAD/CAM 밀링 버', use: '치과 기공 밀링 장비용 — 지르코니아(다이아몬드 코팅)·PMMA/왁스·티타늄/CoCr, 날 ⌀0.3~3, 생크 3·4·6', groups: 'N·S' },
+  'TSE-CE': { name: '구리 전극 엔드밀', use: '방전 가공용 구리·동합금 전극 — CrN 코팅으로 용착 억제, 스퀘어·볼·코너R ⌀1~12', groups: 'N' },
   'TSE-PM': { name: 'SAE 포트 밀', use: '유압 포트 자리(SAE J1926 O링 보스) — 튜브 -2~-32, 원호 보간', groups: 'P·M·K·N' },
   'TSE-HL': { name: '헥사로브(별 구멍) 커터·하공 드릴', use: '의료 나사·소형 볼트의 별 모양 구멍 T6~T30 — 윤곽 마이크로 커터 + 하공·면취 드릴', groups: 'M·S·N' },
   'TSR-RB': { name: '초경 로터리 브로치', use: '선반·머시닝센터에서 육각·별(헥사로브) 구멍 — 육각 1.3~8, T5~T50', groups: 'P·M·N·S' },
@@ -151,6 +152,7 @@ export const SERIES_EN: Record<string, string> = {
   'TSE-WD': 'Woodruff keyseat cutter, ANSI #202–#1212 and DIN 850 sizes',
   'TSE-DA': 'double-angle shank cutter 60° / 90°, Ø3–20',
   'TSE-DT': 'dental CAD/CAM milling bur for zirconia (diamond coated), PMMA/wax and Ti/CoCr, Ø0.3–3, shank 3/4/6 mm',
+  'TSE-CE': 'end mill for copper electrodes (CrN coated), square / ball / corner radius Ø1–12',
   'TSE-PM': 'SAE J1926 port mill (O-ring boss), tube sizes -2 to -32, circular interpolation',
   'TSE-HL': 'hexalobular (ISO 10664) micro cutter and pilot/chamfer drill, T6–T30',
   'TSR-RB': 'solid carbide rotary broach, hexagon 1.3–8 mm and hexalobular T5–T50',
