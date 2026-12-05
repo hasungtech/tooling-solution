@@ -1,3 +1,4 @@
 {
+  "framework": "nextjs",
   "crons": [{ "path": "/api/admin/cron", "schedule": "7 0 * * *" }]
 }
