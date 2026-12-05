@@ -1,0 +1,154 @@
+# 품질 검사 — 모든 브랜치 푸시·PR에서 실행.
+#
+# 1) 타입 검사 → 단위 테스트 → 규칙 기반 트리아지 평가(GOLDEN·HOLDOUT) → 빌드. 하나라도 실패하면 빨간불.
+# 2) 수동 실행(Run workflow): 배포 URL을 입력하면 실서비스 /api/ask(AI 경로)를 GOLDEN·HOLDOUT 전체로 평가.
+#    Actions 탭 → eval → Run workflow → api_base에 배포 주소 입력. (작업증명은 평가 스크립트가 직접 푼다)
+# 3) SEO·GEO 점검(seo): 매주 월 10:17 KST 자동 + 수동(seo 체크). 메타·hreflang·JSON-LD·사이트맵·llms.txt 점검,
+#    IndexNow로 사이트맵 URL을 Bing·Yandex·Naver 등에 통보. 결과는 실행 요약에 마크다운 보고서 (.claude/skills/seo-geo)
+# 4) 견적 접수 점검(smoke): 수동(smoke 체크) — 실서비스에 테스트 접수 1건 → 시트 「접수」에 "[자동 점검]" 줄이 생기면 정상
+
+name: eval
+
+on:
+  push:
+  pull_request:
+  schedule:
+    # 월 10:17 KST. 예약 실행은 이 줄을 마지막으로 고친 GitHub 계정 권한으로 돈다 —
+    # 저장소 권한이 없는 계정(예: 커밋 작성자 'claude')이 마지막으로 고치면 GitHub가 예약 실행을 건너뛴다.
+    # 이 줄은 저장소 계정(hasungtech)으로 커밋한다 (2026-11-17).
+    - cron: '17 1 * * 1'  # 매주 월요일 01:17 UTC
+  workflow_dispatch:
+    inputs:
+      api_base:
+        description: '배포 URL (예: https://www.oringsolution.ai) — 입력 시 AI 경로 평가'
+        required: false
+        default: ''
+      dump:
+        description: '문항별 실제 답변 전체를 로그에 출력 (보고서용)'
+        type: boolean
+        required: false
+        default: false
+      seo:
+        description: 'SEO·GEO 점검 (+ IndexNow 통보) — 품질 검사 대신 실행'
+        type: boolean
+        required: false
+        default: false
+      smoke:
+        description: '견적 접수 실서비스 점검 (테스트 접수 1건) — 품질 검사 대신 실행'
+        type: boolean
+        required: false
+        default: false
+      health:
+        description: '배포 상태(/api/health)만 확인 — 품질 검사 대신 실행'
+        type: boolean
+        required: false
+        default: false
+      daily:
+        description: '매일 색인 돕기 — 구글 사이트맵 재제출·바뀐 페이지 IndexNow·핵심 페이지 색인 조회 (scripts/gsc-daily.ts)'
+        type: boolean
+        required: false
+        default: false
+      site:
+        description: 'SEO·접수 점검 대상 주소'
+        required: false
+        default: 'https://www.oringsolution.ai'
+
+jobs:
+  check:
+    if: ${{ github.event_name != 'schedule' && !inputs.seo && !inputs.smoke && !inputs.health && !inputs.daily }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: 타입 검사
+        run: npx tsc --noEmit -p tsconfig.json
+
+      - name: 단위 테스트
+        run: npm test
+
+      - name: 규칙 기반 트리아지 평가 (GOLDEN · HOLDOUT)
+        run: npm run eval -- --all
+
+      - name: 빌드
+        run: npm run build
+
+      # 관리자 흐름 점검 — 비밀번호·실서비스 없이 가짜 저장소·AI·메일로 실제 화면을 눌러 본다 (scripts/e2e-admin.mjs)
+      - name: 관리자 흐름 점검 준비 (브라우저)
+        run: npx playwright install --with-deps chromium
+      - name: 관리자 흐름 점검 (견적 → 회신 → 발송 → 팔로업 → 답장으로 견적 고치기 → PI·CI·PL)
+        run: npm run e2e:admin
+      - name: 관리자 흐름 점검 실패 화면
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-admin-fail
+          path: e2e-admin-fail.png
+          if-no-files-found: ignore
+
+      - name: AI 경로 평가 (배포 서버)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.api_base != '' }}
+        run: npm run eval -- --api "${{ inputs.api_base }}" --all ${{ inputs.dump && '--dump' || '' }}
+
+  seo:
+    if: ${{ github.event_name == 'schedule' || inputs.seo }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: SEO·GEO 점검 + IndexNow 통보
+        run: npm run seo -- "${{ inputs.site || 'https://www.oringsolution.ai' }}" --indexnow
+      - name: 서치콘솔 보고 (색인·검색어, 읽기 전용) + SEO·GEO 점수
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          GSC_SA_KEY: ${{ secrets.GSC_SA_KEY }}
+        run: npm run gsc
+
+  daily:
+    if: ${{ inputs.daily }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 매일 색인 돕기 (사이트맵 재제출 · 바뀐 페이지 IndexNow · 핵심 페이지 색인 조회)
+        env:
+          GSC_SA_KEY: ${{ secrets.GSC_SA_KEY }}
+        run: npx tsx scripts/gsc-daily.ts
+
+  smoke:
+    if: ${{ inputs.smoke }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 견적 접수 점검
+        run: npm run smoke:ticket -- "${{ inputs.site || 'https://www.oringsolution.ai' }}"
+
+  health:
+    if: ${{ inputs.health }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: 배포 상태 확인
+        run: |
+          SITE="${{ inputs.site || 'https://www.oringsolution.ai' }}"
+          echo "== /api/health"; curl -sS "$SITE/api/health" | tee /tmp/h.json; echo
+          echo "== 검색엔진 소유 확인 태그"; curl -sS "$SITE/" | grep -o '<meta name="\(google-site-verification\|msvalidate.01\)"[^>]*>' | sed 's/content="[^"]\{6\}/content="******/' || echo "(없음)"
+          echo "== llms.txt"; curl -sS -o /dev/null -w "%{http_code}\n" "$SITE/llms.txt"
+          grep -q '"ok":true' /tmp/h.json

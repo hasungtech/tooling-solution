@@ -1,0 +1,62 @@
+// 회사 사실표 — 화면·푸터·AI 프롬프트가 전부 여기서 읽는다. (단일 출처)
+//
+// 규칙: 회사 숫자·약속·연락처는 이 파일에만 쓴다. 다른 파일에 하드코딩하지 않는다.
+// 비어 있는 값('')은 대표 확정 전 — 화면에는 자리(플레이스홀더)만 표시된다.
+//
+// 결정 기록 (2026-10-27 인터뷰):
+//  - 가격·납기·재고는 AI가 답하지 않는다. 담당자가 견적 요청을 받아 직접 회신한다.
+//  - 회신 시간 약속은 표기하지 않는다.
+//  - 8종 재질 전부 자체 생산. 별도 브랜드명(FLUVION 등)은 쓰지 않는다.
+//
+// 결정 기록 (2026-10-28 인터뷰):
+//  - 결제: 국내 = 세금계산서 + 계좌이체 / 수출 = 인보이스 + 해외 송금(T/T)
+//  - 인도 조건: EXW(공장 인도) 기본, 고객이 원하면 FOB·CIF·DAP 등 다른 조건도 견적 (2026-11-29), 운송은 담당자가 견적
+//  - 반품: 불량·오배송 수령 7일 내 무상 교환 / 단순 변심은 미개봉 표준 규격만(왕복 배송비 고객 부담)
+//    / 주문 제작한 비표준·특수 재질은 반품 불가
+//  - oringsolution.com → www.oringsolution.ai 영구 이동 (next.config.mjs)
+//
+// 결정 기록 (2026-10-28 점검 후):
+//  - 결제는 인보이스 + 송금으로 고정. PayPal 등 소액 결제는 대표 검토 중 (결과 나오면 반영).
+//  - 담당자 회신 언어: 고객 언어 그대로. 단, 태국어·아랍어·힌디어는 영어로 회신 (해당 언어 ticketSla 문구).
+//  - 금형 보유 정보는 공개하지 않는다 (전 세계 표준 규격 금형 보유 — 카탈로그는 표준표 전체를 덮는다,
+//    lib/catalog/data.ts. 보유 규격 수는 카탈로그에서 센다: CATALOG_COUNT).
+//  - 카카오워크 알림 폐지 → 접수는 구글 시트 + 메일 (lib/notify.ts, docs/운영_설정_안내.md ①).
+//  - 공장 사실 확인·원어민 교정·법률 자문은 대표 재량으로 운영 중 진행 (체크리스트에서 오픈 게이트 제외).
+
+interface Facts {
+  brand: string;
+  parent: string;
+  moq: number;
+  materialCount: number;
+  phone: string;
+  email: string;
+  bizStart: number;
+  bizEnd: number;
+  /** 기본 인도 조건 (Incoterms) — 운송은 요청 시 담당자가 견적 */
+  incoterm: string;
+  /** 불량·오배송 무상 교환 기한 (수령 후 일수) */
+  defectDays: number;
+}
+
+export const FACTS: Facts = {
+  /** 서비스명 */
+  brand: 'O-Ring Solution',
+  /** 운영 회사 — 푸터 한 문장 "오링솔루션은 {parent}의 온라인 채널입니다" */
+  parent: 'Grit Corporation',
+  /** 최소 주문 수량 */
+  moq: 1,
+  /** 자체 생산 재질 수 (NBR · FKM · VMQ · EPDM · HNBR · FVMQ · PTFE · FFKM) */
+  materialCount: 8,
+  /** 대표 전화 — 미정이면 '' (화면에는 자리만) */
+  phone: '',
+  /** 대표 이메일 — 미정이면 '' */
+  email: 'team.oringsolution@gmail.com',
+  /** 영업시간 (KST) */
+  bizStart: 9,
+  bizEnd: 18,
+  incoterm: 'EXW',
+  defectDays: 7,
+};
+
+/** 연락처가 확정됐는지 — 화면이 실값과 플레이스홀더를 구분하는 데 쓴다 */
+export const hasContact = (): boolean => FACTS.phone.length > 0 || FACTS.email.length > 0;

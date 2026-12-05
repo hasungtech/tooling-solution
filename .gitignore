@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+npm-debug.log*
+data/logs/
+.env
+.env.local
+data/tickets/
+data/catalog/specs.csv
+e2e-admin-fail.png
+.seo-audit.json
