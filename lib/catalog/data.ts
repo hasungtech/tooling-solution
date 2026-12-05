@@ -258,10 +258,10 @@ export const COUNT_BY_STD: Record<string, number> = CATALOG.reduce<Record<string
 
 /** 시리즈 설명 (한국어 — AI 프롬프트·화면 공용) */
 export const SERIES: Record<string, { name: string; use: string; groups: string }> = {
-  'TSD-G': { name: '범용 초경 드릴', use: '탄소강·합금강·주철 일반 구멍. 3D·5D, 일반/오일홀(C)', groups: 'P·K·M' },
+  'TSD-G': { name: '범용 초경 드릴', use: '탄소강·합금강·주철 일반 구멍. 3D·5D 일반/오일홀(C), 8D·12D 오일홀', groups: 'P·K·M' },
   'TSD-HF': { name: '고이송 3날 오일홀 드릴', use: '양산 사이클 단축 (자동차 부품 등)', groups: 'P·K' },
   'TSD-AL': { name: '비철 고나선 드릴', use: '알루미늄·동합금, 칩 배출 우선', groups: 'N' },
-  'TSD-DH': { name: '깊은구멍 MQL 드릴', use: '10D·15D·20D 심공, 내부 급유', groups: 'P·K·M' },
+  'TSD-DH': { name: '깊은구멍 MQL 드릴', use: '10D~30D 심공, 내부 급유', groups: 'P·K·M' },
   'TSD-C': { name: '센터·NC 스팟 드릴 90°', use: '구멍 위치 잡기·모따기', groups: 'P·M·K·N·H' },
   'TSD-PR': { name: '정밀 더블마진 드릴', use: '진원도·직진도 요구 구멍', groups: 'P·M·K' },
   'TSE-G': { name: '범용 엔드밀 4날', use: '탄소강·합금강 일반 가공', groups: 'P·K' },
