@@ -163,3 +163,6 @@ export const DIM_OVERRIDE: Record<string, { d: Record<L4, string>; l1: Record<L4
   'TSE-EG': { d: { ko: '생크 지름', en: 'Shank dia.', ja: 'シャンク径', zh: '柄径' }, l1: { ko: '날 길이', en: 'Length of cut', ja: '刃長', zh: '刃长' } },
   'TSR-RB': { d: { ko: '맞변·외접 지름', en: 'Across flats', ja: '二面幅', zh: '对边' }, l1: { ko: '가공 깊이', en: 'Depth', ja: '加工深さ', zh: '加工深度' } },
 };
+
+/** 시리즈 수 — 화면 문구가 카탈로그 증가를 자동으로 따라가게 한다 */
+export const SERIES_COUNT = Object.keys(SERIES).length;

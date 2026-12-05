@@ -1,5 +1,6 @@
 // 简体中文 — Tooling Solution (/zh)
 import { FACTS } from '../facts';
+import { SERIES_COUNT } from '../catalog/series';
 import { en } from './en';
 import type { Dict } from './types';
 
@@ -9,10 +10,10 @@ export const zh: Dict = {
   ...en,
   lang: 'zh', langName: '简体中文', langsLabel: '语言',
   metaTitle: 'Tooling Solution — 硬质合金刀具 AI 报价工程师',
-  metaDesc: '图纸、照片、Excel、问题都可以 — AI 报价工程师即时回答硬质合金钻头、立铣刀、铰刀的选型和切削参数，价格和交期由工程师回复。韩国制造，1 支起订。',
+  metaDesc: '图纸、照片、Excel、问题都可以 — AI 报价工程师即时回答硬质合金钻头、立铣刀、铰刀、丝锥的选型和切削参数，价格和交期由工程师回复。韩国制造，1 支起订。',
   brand: 'Tooling Solution', nav1: '咨询 AI', nav4: '生产与质量',
   h1a: '硬质合金刀具，', h1b: '就在 {logo}', h1sub: 'AI 即时回答，工程师确认。',
-  trust1: `${FACTS.moq} 支起订`, trust2: '钻头 · 立铣刀 · 铰刀 — 从标准品到按图定制',
+  trust1: `${FACTS.moq} 支起订`, trust2: '钻头 · 立铣刀 · 铰刀 · 丝锥 · 旋转锉 — 从标准品到按图定制',
   secureShort: '传输加密 · 不用于 AI 训练 · 仅用于报价咨询',
   ph: '图纸、照片、Excel 或直接提问 — 例：SUS304 φ8.5 深 40 的孔，用哪款钻头？',
   attach: '添加文件 · 或拖到这里', send: '发送', drop: '把文件拖到这里',
@@ -48,7 +49,7 @@ export const zh: Dict = {
   advHrsa: { tx: '因科镍和钛合金热量集中在刀具上，磨损快。请用«耐热合金立铣刀 TSE-NT»，钻头必须内冷，低速并充分冷却。最终参数由工程师试切后提出。', ch: ['Inconel 718 φ10 立铣刀', 'Ti-6Al-4V φ6 钻头'] },
   advDeep: { tx: '孔深超过直径 10 倍时，请用«深孔 MQL 钻头 TSD-DH»（10D·15D·20D）。先钻 2D 引导孔，再用内冷加工。\n请告诉我们直径、深度和材料。', ch: ['S45C φ6 深90 钻头', 'SCM440 φ8 20D'] },
   advDef: { tx: '发送型号（例：«TSD-G-5D-08.5»）、孔尺寸（例：«φ8.5 深 40»）、材料（例：«SUS304»）或症状（例：«钻头老是断»）都可以。也能计算切削参数（转速·进给）。图纸、照片、Excel 可直接拖进此框。', ch: ['SUS304 φ8.5 深40 钻头', 'SCM440 φ10 立铣刀 切削参数'] },
-  advCutAsk: { tx: '计算切削参数需要«刀具类型（钻头/立铣刀/铰刀）»、«直径»和«被加工材料»。', ch: ['S45C φ8 钻头 切削参数', 'SUS304 φ10 立铣刀 转速'] },
+  advCutAsk: { tx: '计算切削参数需要«刀具类型（钻头/立铣刀/铰刀/丝锥）»、«直径»和«被加工材料»。', ch: ['S45C φ8 钻头 切削参数', 'SUS304 φ10 立铣刀 转速'] },
   advTerms: { tx: '出口付款方式为«发票 + 电汇（T/T）»。\n交货条件默认«EXW（工厂交货）»；如需运输（CIF、DAP 等），请在询价时说明，工程师会报运费。\n不良品或错发在收货后 7 天内免费更换；按图定制的刀具不可退货。', ch: ['SUS304 φ8.5 钻头 10支 报价'] },
   failAdvice: (name, cause, fix) => ({
     tx: `从症状看接近«${name}»。\n可能原因：${cause}\n对策：${fix}\n请提供加工条件（材料、转速、进给、冷却液、机床）和照片，工程师会帮您分析。`,
@@ -89,7 +90,7 @@ export const zh: Dict = {
   footContactTbd: '邮箱 · 网页咨询', footHours: `工作日 ${FACTS.bizStart}:00–${FACTS.bizEnd}:00 KST`,
   heroEyebrow: 'CARBIDE TOOL DATA & QUOTE', heroChipsLabel: '可以这样问',
   heroChips: ['SCM440 φ10 3D 钻头', 'SUS304 立铣刀', 'H7 铰刀 φ12', '深孔 15D', '高硬度球头立铣刀'],
-  heroLead: '钻头 8 种用途 · 立铣刀 5 个材料组 · 铰刀 2 种。标准中没有的尺寸按图制作。只要发来图纸或现用刀具型号，我们就会回复合适的刀具和报价。',
+  heroLead: `钻头 · 立铣刀 · 铰刀 · 丝锥 · 旋转锉 — ${SERIES_COUNT} 个系列。标准中没有的尺寸按图制作。只要发来图纸或现用刀具型号，我们就会回复合适的刀具和报价。`,
   heroRows: [['产品', '硬质合金钻头 · 内冷钻头 · 深孔 MQL 钻头 · 定心钻 · 台阶钻 · 立铣刀 · 球头立铣刀 · 圆角立铣刀 · 铰刀'], ['材料', '碳钢 · 合金钢 · 淬火钢 · 不锈钢 · 铸铁 · 铝 · 铜合金 · 钛 · 因科镍']],
   heroImgAlt: 'Tooling Solution 3 刃内冷硬质合金钻头', heroImgCap: '↖ TSD-HF，3 刃内冷钻头',
   footLegal: '© 2026 Tooling Solution。AI 回答为参考信息，不构成正式报价 — 请参阅销售条款。',

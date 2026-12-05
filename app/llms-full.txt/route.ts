@@ -23,7 +23,7 @@ export function GET() {
     `- ${fam[f]}: ` + (['P', 'M', 'K', 'N', 'S', 'H'] as const).map(g => `${g} ${CUT_TABLE[f][g].vc[0]}–${CUT_TABLE[f][g].vc[2]} m/min`).join(' · ')).join('\n');
   const body = `# ${FACTS.brand} — full reference
 
-${FACTS.brand} (${SITE_URL}) supplies solid carbide drills, end mills and reamers made in Korea, from ${FACTS.moq} piece. Catalog: ${CATALOG_COUNT} standard part numbers plus custom tools to drawing. Price and lead time are given only by an engineer.
+${FACTS.brand} (${SITE_URL}) supplies solid carbide drills, end mills, reamers, taps and rotary burrs made in Korea, from ${FACTS.moq} piece. Catalog: ${CATALOG_COUNT} standard part numbers plus custom tools to drawing. Price and lead time are given only by an engineer.
 
 ## Workpiece groups (ISO 513)
 ${GROUP_EN.map(([g, d]) => `- ${g}: ${d}`).join('\n')}

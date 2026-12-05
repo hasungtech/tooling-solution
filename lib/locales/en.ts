@@ -1,5 +1,6 @@
 // English — Tooling Solution (default language, served at /).
 import { FACTS } from '../facts';
+import { SERIES_COUNT } from '../catalog/series';
 import type { Dict } from './types';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
@@ -11,7 +12,7 @@ export const en: Dict = {
 
   brand: 'Tooling Solution', nav1: 'Ask the AI', nav4: 'Manufacturing',
   h1a: 'Carbide tools,', h1b: 'at {logo}', h1sub: 'AI answers in seconds — an engineer confirms.',
-  trust1: `Orders from ${FACTS.moq} piece`, trust2: 'Drills, end mills, reamers — standard to custom',
+  trust1: `Orders from ${FACTS.moq} piece`, trust2: 'Drills, end mills, reamers, taps, burrs — standard to custom',
   secureShort: 'Encrypted in transit · never used to train AI · used only for your quotation',
   ph: 'Drop a drawing, photo or spreadsheet, or just type — e.g. "SUS304, Ø8.5 hole 40 mm deep — which drill?"',
   attach: 'Attach files · or drop here', send: 'Send', drop: 'Drop files here',
@@ -49,7 +50,7 @@ export const en: Dict = {
   advHrsa: { tx: 'Inconel and titanium push heat into the tool and wear it fast. Use the «TSE-NT heat-resistant-alloy end mill», coolant-through drills, low speed and plenty of coolant. An engineer proposes final data after a test cut.', ch: ['Inconel 718 Ø10 end mill', 'Ti-6Al-4V Ø6 drill'] },
   advDeep: { tx: 'Holes deeper than 10× diameter need the «TSD-DH deep-hole MQL drill» (10D · 15D · 20D). Drill a 2D pilot first, then machine with through-coolant.\nSend the diameter, depth and workpiece.', ch: ['C45 Ø6 90 mm deep drill', '4140 Ø8 20xD'] },
   advDef: { tx: 'Send a part number (e.g. «TSD-G-5D-08.5»), a hole size (e.g. «Ø8.5, 40 mm deep»), a workpiece (e.g. «SUS304») or a symptom (e.g. «my drill keeps breaking»). Cutting data (rpm and feed) can be calculated too. Drawings, photos and spreadsheets can be dropped straight into this box.', ch: ['SUS304 Ø8.5 40 mm deep drill', '4140 Ø10 end mill cutting data'] },
-  advCutAsk: { tx: 'To calculate cutting data we need the «tool type (drill / end mill / reamer)», the «diameter» and the «workpiece material».', ch: ['C45 Ø8 drill cutting data', 'SUS304 Ø10 end mill rpm'] },
+  advCutAsk: { tx: 'To calculate cutting data we need the «tool type (drill / end mill / reamer / tap)», the «diameter» and the «workpiece material».', ch: ['C45 Ø8 drill cutting data', 'SUS304 Ø10 end mill rpm'] },
   advTerms: { tx: 'Export payment is by «invoice + bank transfer (T/T)».\nDelivery is «EXW (ex works)» by default; if you need shipping (CIF, DAP, etc.), mention it with your quote request and an engineer will quote freight.\nDefects and wrong shipments are replaced free within 7 days of receipt; custom tools made to your drawing cannot be returned.', ch: ['SUS304 Ø8.5 drill 10 pcs quote'] },
   failAdvice: (name, cause, fix) => ({
     tx: `From the symptoms this looks like «${name}».\nLikely causes: ${cause}\nFix: ${fix}\nSend your machining conditions (workpiece, rpm, feed, coolant, machine) and a photo, and an engineer will review it.`,
@@ -97,7 +98,7 @@ export const en: Dict = {
   footContactTbd: 'E-mail · web inquiry', footHours: `Mon–Fri ${FACTS.bizStart}:00–${FACTS.bizEnd}:00 KST`,
   heroEyebrow: 'CARBIDE TOOL DATA & QUOTE', heroChipsLabel: 'Try asking',
   heroChips: ['4140 Ø10 3xD drill', 'SUS304 end mill', 'H7 reamer Ø12', 'Deep hole 15xD', 'Hard-milling ball end mill'],
-  heroLead: 'Drills for 8 applications · end mills for 5 workpiece groups · 2 reamer types. Not in the standard range? We make it to your drawing. Send a drawing or the tool number you use today and we reply with the right tool and a quote.',
+  heroLead: `Drills · end mills · reamers · taps · rotary burrs — ${SERIES_COUNT} series. Not in the standard range? We make it to your drawing. Send a drawing or the tool number you use today and we reply with the right tool and a quote.`,
   heroRows: [['Tools', 'Carbide drills · through-coolant drills · deep-hole MQL drills · spot drills · step drills · end mills · ball end mills · corner-radius end mills · reamers'], ['Materials', 'Carbon steel · alloy steel · hardened steel · stainless · cast iron · aluminium · copper alloys · titanium · Inconel']],
   heroImgAlt: 'Tooling Solution 3-flute through-coolant carbide drill', heroImgCap: '↖ TSD-HF, 3-flute coolant drill',
   footLegal: '© 2026 Tooling Solution. AI responses are reference information, not a binding quotation — see the Terms of Sale.',

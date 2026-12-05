@@ -3,7 +3,7 @@ import type { Lang } from '@/lib/i18n';
 import { HREFLANG_MAP, LANG_META, pathFor, urlFor } from './site';
 
 /** 공유 미리보기 그림 — 하위 페이지가 openGraph를 따로 쓰면 루트 그림이 빠지므로 모든 페이지에 직접 붙인다 */
-export const OG_IMAGES = [{ url: '/opengraph-image.png', width: 1200, height: 630, alt: 'Tooling Solution — solid carbide drills, end mills and reamers from Korea, quoted by an AI engineer' }];
+export const OG_IMAGES = [{ url: '/opengraph-image.png', width: 1200, height: 630, alt: 'Tooling Solution — solid carbide drills, end mills, reamers and taps from Korea, quoted by an AI engineer' }];
 
 /**
  * 언어 페이지 메타데이터 — 제목·설명은 해당 언어로, canonical은 자기 주소로,

@@ -16,7 +16,7 @@ export function GET() {
   const langs = LANGS.map(l => `- [${LANG_META[l].name}](${urlFor(l)})`).join('\n');
   const body = `# ${FACTS.brand}
 
-> ${FACTS.brand} is a Korean brand of solid carbide cutting tools — drills, end mills and reamers — operated by ${FACTS.parent} and made in Korea by carbide-tool manufacturing partners with more than 40 years of experience. Customers type a part number, hole size, drawing, photo or question; an AI quoting engineer selects the tool, gives starting cutting data and diagnoses tool wear, and a human engineer replies with price and lead time.
+> ${FACTS.brand} is a Korean brand of solid carbide cutting tools — drills, end mills, reamers, taps and rotary burrs — operated by ${FACTS.parent} and made in Korea by carbide-tool manufacturing partners with more than 40 years of experience. Customers type a part number, hole size, drawing, photo or question; an AI quoting engineer selects the tool, gives starting cutting data and diagnoses tool wear, and a human engineer replies with price and lead time.
 
 Full reference: ${SITE_URL}/llms-full.txt
 

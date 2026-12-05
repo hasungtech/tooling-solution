@@ -1,5 +1,6 @@
 // 한국어 — Tooling Solution. 담당자용 초안(dMeas·dInput·dSpec·dDraw)은 항상 이 파일에서 나간다.
 import { FACTS } from '../facts';
+import { SERIES_COUNT } from '../catalog/series';
 import type { Dict } from './types';
 
 const fmt = (n: number) => n.toLocaleString('ko-KR');
@@ -7,11 +8,11 @@ const fmt = (n: number) => n.toLocaleString('ko-KR');
 export const ko: Dict = {
   lang: 'ko', langName: '한국어', langsLabel: '언어',
   metaTitle: 'Tooling Solution — 초경 공구 AI 견적',
-  metaDesc: '도면·사진·엑셀·질문 무엇이든 — AI 견적 엔지니어가 초경 드릴·엔드밀·리머 선정과 절삭 조건을 바로 답하고, 가격·납기는 담당자가 회신합니다. 한국 생산, 1개부터 주문.',
+  metaDesc: '도면·사진·엑셀·질문 무엇이든 — AI 견적 엔지니어가 초경 드릴·엔드밀·리머·탭 선정과 절삭 조건을 바로 답하고, 가격·납기는 담당자가 회신합니다. 한국 생산, 1개부터 주문.',
 
   brand: 'Tooling Solution', nav1: 'AI 문의', nav4: '생산·품질',
   h1a: '초경 공구는', h1b: '{logo}에서', h1sub: 'AI가 바로 답하고, 엔지니어가 확인합니다.',
-  trust1: `${FACTS.moq}개부터 정식 주문`, trust2: '드릴·엔드밀·리머 — 표준품부터 도면 특주까지',
+  trust1: `${FACTS.moq}개부터 정식 주문`, trust2: '드릴·엔드밀·리머·탭·로터리 버 — 표준품부터 도면 특주까지',
   secureShort: '전송 구간 암호화 · AI 학습 미사용 · 견적 상담 목적에만 이용',
   ph: '도면·사진·엑셀·질문 — 무엇이든 문의해 주세요. 예) SUS304 ⌀8.5 깊이 40 구멍, 어떤 드릴?',
   attach: '파일 첨부 · 여기에 놓기', send: '문의하기', drop: '여기에 파일을 놓으세요',
@@ -49,7 +50,7 @@ export const ko: Dict = {
   advHrsa: { tx: '인코넬·티타늄은 열이 공구로 몰려 마모가 빠릅니다. «내열합금 엔드밀 TSE-NT», 드릴은 오일홀 필수, 저속·충분한 절삭유가 기본입니다. 조건은 담당자가 시험 절삭 후 제안합니다.', ch: ['Inconel 718 ⌀10 엔드밀', 'Ti-6Al-4V ⌀6 드릴'] },
   advDeep: { tx: '깊이가 직경의 10배를 넘는 구멍은 «깊은구멍 MQL 드릴 TSD-DH»(10D·15D·20D)입니다. 파일럿 구멍(2D)을 먼저 내고 내부 급유로 가공합니다.\n직경·깊이·피삭재를 알려 주세요.', ch: ['S45C ⌀6 깊이 90 드릴', 'SCM440 ⌀8 20D'] },
   advDef: { tx: '품번(예: «TSD-G-5D-08.5»), 구멍 치수(예: «⌀8.5 깊이 40»), 피삭재(예: «SUS304»), 증상(예: «드릴이 자꾸 부러져요») 중 무엇이든 주세요. 절삭 조건(회전수·이송) 계산도 됩니다. 도면·사진·엑셀 파일도 이 창에 바로 놓으면 됩니다.', ch: ['SUS304 ⌀8.5 깊이 40 드릴', 'SCM440 ⌀10 엔드밀 절삭 조건'] },
-  advCutAsk: { tx: '절삭 조건을 계산하려면 «공구 종류(드릴·엔드밀·리머)», «직경», «피삭재»가 필요합니다.', ch: ['S45C ⌀8 드릴 절삭 조건', 'SUS304 ⌀10 엔드밀 회전수'] },
+  advCutAsk: { tx: '절삭 조건을 계산하려면 «공구 종류(드릴·엔드밀·리머·탭)», «직경», «피삭재»가 필요합니다.', ch: ['S45C ⌀8 드릴 절삭 조건', 'SUS304 ⌀10 엔드밀 회전수'] },
   advTerms: { tx: '결제는 국내 거래는 «세금계산서 + 계좌이체», 수출은 «인보이스 + 해외 송금»입니다.\n인도 조건은 «EXW(공장 인도)»가 기본이며, 운송을 원하시면 견적 요청 시 함께 말씀해 주세요 — 담당자가 운송 견적을 드립니다.\n불량·오배송은 수령 7일 내 무상 교환되며, 도면 특주 공구는 반품이 어렵습니다.', ch: ['SUS304 ⌀8.5 드릴 10개 견적'] },
   failAdvice: (name, cause, fix) => ({
     tx: `증상으로 보아 «${name}»에 가깝습니다.\n원인 후보: ${cause}\n대책: ${fix}\n가공 조건(피삭재·회전수·이송·절삭유·설비)과 사진을 함께 주시면 담당자가 검토해 드립니다.`,
@@ -97,7 +98,7 @@ export const ko: Dict = {
   footContactTbd: '이메일 · 웹 문의', footHours: `평일 ${FACTS.bizStart}:00–${FACTS.bizEnd}:00`,
   heroEyebrow: 'CARBIDE TOOL DATA & QUOTE', heroChipsLabel: '이렇게 물어보십시오',
   heroChips: ['SCM440 ⌀10 3D 드릴', 'SUS304 엔드밀', 'H7 리머 ⌀12', '깊은구멍 15D', '고경도 볼엔드밀'],
-  heroLead: '드릴 8개 용도 · 엔드밀 5개 피삭재군 · 리머 2종. 표준 규격에 없으면 도면대로 만들어 드립니다. 도면이나 현재 쓰시는 공구 품번만 주시면 맞는 공구와 견적을 함께 보내드립니다.',
+  heroLead: `드릴 · 엔드밀 · 리머 · 탭 · 로터리 버 — ${SERIES_COUNT}개 시리즈. 표준 규격에 없으면 도면대로 만들어 드립니다. 도면이나 현재 쓰시는 공구 품번만 주시면 맞는 공구와 견적을 함께 보내드립니다.`,
   heroRows: [['취급', '초경 드릴 · 오일홀 드릴 · 심공 MQL 드릴 · 센터 드릴 · 스텝 드릴 · 엔드밀 · 볼 엔드밀 · 코너R 엔드밀 · 리머'], ['피삭재', '탄소강 · 합금강 · 열처리강 · 스테인리스 · 주철 · 알루미늄 · 동합금 · 티타늄 · 인코넬']],
   heroImgAlt: 'Tooling Solution 3날 오일홀 초경 드릴', heroImgCap: '↖ TSD-HF, 3날 오일홀 드릴',
   footLegal: '© 2026 Tooling Solution. AI 응답은 참고 정보이며 확정 견적이 아닙니다 — 약관 참조.',
