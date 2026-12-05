@@ -8,7 +8,7 @@ import path from 'node:path';
 import fontkit from '@pdf-lib/fontkit';
 import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib';
 import { CATALOG } from '../lib/catalog/data';
-import { SERIES, SERIES_EN } from '../lib/catalog/series';
+import { DIM_OVERRIDE, SERIES, SERIES_EN } from '../lib/catalog/series';
 import { CUT_TABLE } from '../lib/calc';
 import { FACTS } from '../lib/facts';
 import { LOGO_H, LOGO_PNG_B64, LOGO_W } from '../lib/brandLogo';
@@ -24,7 +24,7 @@ const MAT_KO: Record<string, string> = { P: '일반강', M: '스테인리스', K
 const MAT_EN: Record<string, string> = { P: 'Steel', M: 'Stainless', K: 'Cast iron', N: 'Non-ferrous', S: 'Superalloy / Ti', H: 'Hardened steel' };
 const MAT_EX: Record<string, string> = { P: 'S45C · SCM440 · SS400', M: 'SUS304 · SUS316', K: 'FC250 · FCD450', N: 'A6061 · A7075 · C3604', S: 'Inconel 718 · Ti-6Al-4V', H: 'SKD11 · HRC45–70' };
 const FAM: Record<string, [string, string]> = { D: ['드릴', 'DRILLS'], E: ['엔드밀', 'END MILLS'], R: ['리머·보링', 'REAMERS'], T: ['탭', 'TAPS'] };
-const SHAPE: Record<string, string> = { point: '드릴', square: '스퀘어', ball: '볼', corner: '코너R', straight: '스트레이트', helical: '헬리컬', borer: '보링바', keyseat: '키시트', 'tap-point': '포인트 탭' };
+const SHAPE: Record<string, string> = { point: '드릴', square: '스퀘어', ball: '볼', corner: '코너R', straight: '스트레이트', helical: '헬리컬', borer: '보링바', keyseat: '키시트', 'tap-point': '포인트 탭', burr: '로터리 버', saw: '슬리팅쏘', doubleangle: '더블앵글', broach: '브로치' };
 
 type Fonts = { r: PDFFont; b: PDFFont; cs: Set<number> };
 const fmtD = (d: number) => (Math.abs(d * 10 - Math.round(d * 10)) > 1e-6 ? d.toFixed(2) : d.toFixed(1));
@@ -104,6 +104,8 @@ type Kind = 'drill' | 'mill' | 'reamer' | 'tap' | 'bar';
 /** 시리즈별 치수 이름 — L1·D가 공구마다 뜻이 다르므로 글자로 풀어 쓴다 */
 function dimNames(std: string, rows: SpecRecord[]): { kind: Kind; D: string; L1: string; L1s: string } {
   const fam = std[2];
+  const ov = DIM_OVERRIDE[std];
+  if (ov) return { kind: fam === 'R' ? 'reamer' : 'mill', D: `${ov.d.ko} D`, L1: `${ov.l1.ko} L1`, L1s: ov.l1.ko };
   if (rows.some(r => r.shape === 'borer')) return { kind: 'bar', D: std === 'TSR-TH' ? '최소 내경 D' : '최소 내경 D', L1: '가공 깊이 L1', L1s: '깊이' };
   if (fam === 'T') return { kind: 'tap', D: '호칭경 D', L1: '나사부 길이 L1', L1s: '나사부' };
   if (fam === 'R') return { kind: 'reamer', D: std === 'TSR-TP' ? '소단경 D' : '지름 D (H7)', L1: '날 길이 L1', L1s: '날 길이' };
@@ -213,7 +215,7 @@ function drawSeries(doc: PDFDocument, f: Fonts, std: string, img: PDFImage | und
   const drawHead = () => {
     let x = x0();
     for (const c of cols) {
-      const h1 = c.k === 'w' ? nm.L1s : c.h;
+      const h1 = c.k === 'w' ? nm.L1s : c.k === 'sh' && DIM_OVERRIDE[std]?.sh ? DIM_OVERRIDE[std].sh!.ko : c.h;
       const right = 'r' in c && c.r;
       right ? txtR(page, f, h1, x + c.w - 3, y + 7, 6.8, true) : txt(page, f, h1, x + 2, y + 7, 6.8, true);
       if (c.h2) right ? txtR(page, f, c.h2, x + c.w - 3, y - 1, 6.2, false, MUTE) : txt(page, f, c.h2, x + 2, y - 1, 6.2, false, MUTE);
@@ -296,7 +298,7 @@ function partNoPage(doc: PDFDocument, f: Fonts, no: number) {
   codes.forEach(([c, d], i) => { const cx = M + (i % 2) * 260, cy = yy - Math.floor(i / 2) * 16; txt(p, f, c, cx, cy, 8.5, true); txt(p, f, d, cx + 92, cy, 8.5); });
   yy -= Math.ceil(codes.length / 2) * 16 + 24;
   txt(p, f, '표 머리말', M, yy, 11, true); yy -= 16;
-  [['지름 D', '공구 지름 (탭은 호칭경, 보링바는 최소 내경)'], ['L1', '드릴 홈 길이 · 엔드밀·리머 날 길이 · 탭 나사부 길이 · 바 가공 깊이'], ['전장 L', '공구 전체 길이'], ['생크 d', '자루 지름 (공차 h6)'], ['날 수 Z', '절삭날 개수'], ['오일홀 ●', '내부 급유 구멍 있음']].forEach(([a, b], i) => { txt(p, f, a, M, yy - i * 15, 8.5, true); txt(p, f, b, M + 58, yy - i * 15, 8.5); });
+  [['지름 D', '공구 지름 (탭은 호칭경, 보링바는 최소 내경, 쏘·키시트는 외경)'], ['L1', '드릴 홈 길이 · 엔드밀·리머 날 길이 · 탭 나사부 길이 · 바 가공 깊이 · 쏘 두께 · 버 헤드 길이'], ['전장 L', '공구 전체 길이'], ['생크 d', '자루 지름 (공차 h6) · 슬리팅쏘는 가운데 구멍 지름'], ['날 수 Z', '절삭날 개수'], ['오일홀 ●', '내부 급유 구멍 있음']].forEach(([a, b], i) => { txt(p, f, a, M, yy - i * 15, 8.5, true); txt(p, f, b, M + 58, yy - i * 15, 8.5); });
   yy -= 6 * 15 + 16;
 
   // 규격 커버리지

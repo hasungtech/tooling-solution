@@ -15,6 +15,8 @@ export const MAKERS = [
   'Hoffmann GARANT', 'MSC (Accupro)', 'McMaster-Carr',
   // 2026-12-06 5차: 한국 대구텍, 소경 내경 공구 전문사
   'TaeguTec', 'Paul Horn', 'Micro 100',
+  // 2026-12-06 6차: 세계 유통사·나사 전문사
+  'Grainger', 'Zoro', 'Fastenal', 'Travers Tool', 'Monotaro', '1688·Alibaba', 'iMarketKorea', 'YAMAWA', 'Vargus/Vardex', 'Sowa Tool', 'M.A. Ford', 'Datron', 'Hufschmied', 'Onsrud', 'EIKO', 'PFERD',
 ] as const;
 export type Maker = (typeof MAKERS)[number];
 
@@ -156,7 +158,7 @@ export const MARKET: MarketRow[] = [
     makers: { 'ZCC-CT 株洲钻石': '挤压丝锥', 'Emuge-Franken': '전조 탭 (MultiTAP 계열)' } },
   { family: '엔드밀', app: 'PCD·PCBN·다이아몬드 공구', ours: '미취급 — 초경 아님, 특주 문의',
     makers: { 'Worldia 沃尔德': 'PCD·PCBN 刀具', 'ZCC-CT 株洲钻石': 'PCBN·PCD 超硬刀具' } },
-  { family: '엔드밀', app: '헥사로브(별 모양) 구멍', ours: '미취급 — 의료용 특주 문의',
+  { family: '엔드밀', app: '헥사로브(별 모양) 구멍', ours: 'TSR-RB (로터리 브로치 TX) · 밀링식은 특주 문의',
     makers: { 'Mikron Tool': 'CrazyDrill · CrazyMill Hexalobe' } },
   // ── 2026-12-06 5차 보강 ──
   { family: '리머', app: '테이퍼 핀 리머 1:50', ours: 'TSR-TP', added: true, makers: {} },
@@ -174,4 +176,28 @@ export const MARKET: MarketRow[] = [
     makers: { 'McMaster-Carr': 'Deep hole taps' } },
   { family: '탭', app: '왼나사 탭 (LH)', ours: 'TST-SP · TST-CU …LH', added: true,
     makers: { 'McMaster-Carr': 'Left-Hand taps' } },
+  // ── 2026-12-06 6차 보강 ──
+  { family: '엔드밀', app: '초경 로터리 버 (SA~SN)', ours: 'TSE-RB', added: true,
+    makers: { Grainger: 'Carbide Burs SA–SN', 'Sowa Tool': 'Carbide Burs', 'Kyocera/KSPT': 'SGS Burs', 'Emuge-Franken': 'Carbide burrs', 'YG-1': 'Rotary Burrs', PFERD: 'TC burrs', MISUMI: '초경 로타리바', iMarketKorea: '초경 로타리바 SA–SN', '1688·Alibaba': '旋转锉', 'McMaster-Carr': 'Carbide Burs' } },
+  { family: '엔드밀', app: '메탈 슬리팅쏘 DIN 1837/1838', ours: 'TSE-SS', added: true,
+    makers: { 'Harvey/Helical': 'Slitting Saws', '1688·Alibaba': '整体硬质合金锯片铣刀', 'Hoffmann GARANT': 'Solid carbide slitting saws' } },
+  { family: '엔드밀', app: '더블엔드 엔드밀', ours: 'TSE-DE', added: true,
+    makers: { Zoro: 'Double End carbide end mills', OSG: '444 series (double end)', 'Harvey/Helical': 'Double-ended' } },
+  { family: '엔드밀', app: '우드러프 키시트 (ANSI # · DIN 850)', ours: 'TSE-WD', added: true,
+    makers: { 'Harvey/Helical': 'Woodruff Keyseat Cutters', 'Hoffmann GARANT': 'Woodruff cutter DIN 850', 'MSC (Accupro)': 'Woodruff Keyseat Cutters' } },
+  { family: '엔드밀', app: '더블앵글 커터', ours: 'TSE-DA', added: true, makers: { 'Harvey/Helical': 'Double Angle Shank Cutters' } },
+  { family: '엔드밀', app: '롤리팝 220°·300°', ours: 'TSE-UC …LP220·LP300', added: true,
+    makers: { 'Harvey/Helical': 'Undercutting End Mills 220°/270°/300°', 'Emuge-Franken': 'Lollipop 240°' } },
+  { family: '엔드밀', app: 'O링 더브테일 홈', ours: 'TSE-DV …OR66', added: true, makers: { EIKO: 'O링용 도브테일 커터', 'Harvey/Helical': 'O-Ring Dovetail Cutters', Monotaro: 'Oリング用アリ溝カッター' } },
+  { family: '엔드밀', app: '복합재 다이아몬드컷 라우터', ours: 'TSE-CP …DCB·DCD·DCF', added: true,
+    makers: { 'YG-1': 'Composite Routers Type I–III', 'Micro 100': 'Diamond Cut', Onsrud: 'Composite routers', Fastenal: 'Solid carbide router bits' } },
+  { family: '엔드밀', app: '관용·싱글 프로파일·STI 나사 밀', ours: 'TSE-TM …NPT·G·SG·EGM', added: true,
+    makers: { 'Vargus/Vardex': 'MilliPro · NPT·NPTF·BSP thread mills', YAMAWA: '관용 나사 초경 스레드밀', 'Emuge-Franken': 'ZGF single profile' } },
+  { family: '드릴', app: 'NC 스팟 60°·82°·142°', ours: 'TSD-C', added: true, makers: { 'YG-1': 'D539 82°·142°', 'ZCC-CT 株洲钻石': '1143SC90/120' } },
+  { family: '드릴', app: '카운터싱크 100° · 1날', ours: 'TSD-CS', added: true, makers: { 'Hoffmann GARANT': 'Countersink solid carbide 90°', Grainger: 'Carbide countersinks 82°/100°' } },
+  { family: '리머', app: '인치 번호(#)·문자 사이즈 리머', ours: 'TSR-ST · TSR-HX …IN', added: true, makers: { 'M.A. Ford': '272 series', 'Travers Tool': 'Decimal / wire / letter reamers', 'Sowa Tool': 'Wire gauge reamers' } },
+  { family: '리머', app: '로터리 브로치 (육각·별)', ours: 'TSR-RB', added: true, makers: {} },
+  { family: '탭', app: '미니어처 M1~M1.4 · #0~#3', ours: 'TST-SP · TST-ST · TST-FM', added: true, makers: { YAMAWA: 'M1–M6 포밍탭 · 초경탭', OSG: 'Miniature taps' } },
+  { family: '탭', app: 'MJ(항공) 나사 탭', ours: 'TST-SP · TST-CU …MJ', added: true, makers: { YAMAWA: 'ZELX (UNJ 3B)', 'Emuge-Franken': 'MJ/UNJ taps' } },
+  { family: '탭', app: 'NPTF(드라이실) · EG 유니파이', ours: 'TST-PT …NPTF · TST-EG …EGUC/EGUF', added: true, makers: { Kennametal: 'Pipe Tap (NPT·NPTF)', 'MSC (Accupro)': 'STI taps UNC/UNF' } },
 ];

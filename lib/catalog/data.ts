@@ -483,6 +483,117 @@ for (const t of METRIC.filter(t => t.major >= 3 && t.major <= 20)) for (const [s
   push(rec('T', std, `${t.code}LH`, t.major, Math.round(t.major * 2 + 4), t.major <= 3 ? 46 : t.major <= 6 ? 63 : t.major <= 12 ? 89 : 110, Math.max(3, Math.ceil(t.major * 0.8)), t.major <= 6 ? 3 : 4, 0, shape, t.major >= 6, SRC_IND), `${t.label}${t.pitch} 왼나사(LH) · ${use} · 하공 ⌀${t.tap}`);
 }
 
+// ════════════════════════ 6차 보강 (2026-12-06) — Grainger·Zoro·Fastenal·Travers·MISUMI·Monotaro·1688·아이마켓·Harvey·YAMAWA·Vargus·Emuge·Sowa·M.A. Ford·Hoffmann 대조 ════════════════════════
+// TSE-RB 초경 로터리 버 — 형상 SA~SN(ISO 7755 계열 · 미국 트레이드 코드), 헤드 ⌀3–16 + 인치, 더블컷(D)·싱글컷(S)·알루미늄컷(A). key의 직경 = 헤드 지름
+const BUR: [string, string, number][] = [ // 코드, 형상, 헤드 길이 배수
+  ['SA', '원통', 2.0], ['SB', '원통 · 끝날 있음', 2.0], ['SC', '원통 볼노즈', 2.0], ['SD', '구(볼)', 0.9], ['SE', '타원(오벌)', 1.6], ['SF', '트리 · 끝 둥금', 2.0], ['SG', '트리 · 끝 뾰족', 2.0],
+  ['SH', '불꽃(플레임)', 2.4], ['SJ', '60° 원뿔', 0.9], ['SK', '90° 원뿔', 0.5], ['SL', '테이퍼 · 끝 둥금', 2.4], ['SM', '뾰족 원뿔', 2.0], ['SN', '역테이퍼', 1.0],
+];
+const BUR_CUT: [string, string][] = [['D', '더블컷(범용·강)'], ['S', '싱글컷(주철·경질)'], ['A', '알루미늄컷(비철·수지)']];
+for (const [code, shapeName, k] of BUR) for (const [c, cutName] of BUR_CUT) {
+  for (const d of [3, 4, 5, 6, 8, 10, 12, 16]) { const sh = d <= 5 ? 3 : 6; push(rec('E', 'TSE-RB', `${code}${c}`, d, r2(d * k), Math.round(d * k + (sh === 3 ? 38 : 45)), sh, 0, 0, 'burr', false, SRC_WORLD), `${shapeName} · ${cutName} · 생크 ${sh}`); }
+  for (const n of [8, 12, 16, 24, 32, 40]) { const mm = r2(n / 64 * IN), sh = n <= 8 ? 3.175 : 6.35; push(rec('E', 'TSE-RB', `${code}${c}I`, mm, r2(mm * k), Math.round(mm * k + (n <= 8 ? 38 : 45)), sh, 0, 0, 'burr', false, SRC_INCH), `${frac(n, 64)} · ${shapeName} · ${cutName} · 생크 ${n <= 8 ? '1/8"' : '1/4"'}`); }
+}
+// TSE-SS 초경 메탈 슬리팅쏘 — DIN 1837 A(가는 날)·DIN 1838 B(굵은 날), 외경 ⌀20–80 × 두께 0.2–6. 코드 A020 = 가는 날 두께 0.20. L1 = 두께, 생크 칸 = 구멍(보어) 지름
+for (const [dd, bore] of [[20, 5], [25, 8], [32, 8], [40, 10], [50, 13], [63, 16], [80, 22]]) for (const t of [0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6]) {
+  if (t < dd / 160 || t > dd / 10 + 1e-9) continue;
+  for (const [ty, nm, z] of [['A', 'DIN 1837 A · 가는 날', Math.round(dd * 1.6 / 8) * 8], ['B', 'DIN 1838 B · 굵은 날', Math.round(dd * 0.8 / 8) * 8]] as [string, string, number][]) {
+    push(rec('E', 'TSE-SS', `${ty}${String(Math.round(t * 100)).padStart(3, '0')}`, dd, t, t, bore, Math.max(16, z), 0, 'saw', false, SRC_IND), `${nm} · 두께 ${fmtW(t)} · 구멍 ⌀${bore} · 날수 ${Math.max(16, z)}`);
+  }
+}
+// TSE-DE 더블엔드(양끝 날) 엔드밀 — 스퀘어 2·4날 · 볼 2날, ⌀1–12 + 인치 1/32–1/2
+for (const x of EM_ALL.filter(x => x.mm <= 12.7)) for (const [sfx, fl, shp] of [['DSQ2', 2, 'square'], ['DSQ4', 4, 'square'], ['DB2', 2, 'ball']] as [string, number, string][]) {
+  if (fl === 4 && x.mm < 2) continue;
+  const sh = emDims(x.mm).sh, l1 = Math.max(2, Math.round(x.mm * 2));
+  push(rec('E', 'TSE-DE', `${sfx}${x.inch ? 'I' : ''}`, x.mm, l1, Math.round(l1 * 2 + Math.max(30, sh * 4)), sh, fl, 0, shp, false, x.inch ? SRC_INCH : SRC_WORLD), `${x.label ? x.label + ' · ' : ''}양끝 날 · 한쪽 날 길이 ${l1}`);
+}
+// TSE-WD 우드러프 키시트 커터 — ANSI 번호(#204~#1212: 뒤 두 자리 = 지름 1/8", 앞자리 = 폭 1/32") · DIN 850(폭×지름 mm). key의 직경 = 커터 외경
+for (const no of [202, 203, 204, 304, 305, 404, 405, 406, 505, 506, 507, 606, 607, 608, 609, 807, 808, 809, 810, 811, 812, 1008, 1009, 1010, 1011, 1012, 1210, 1211, 1212]) {
+  const w = Math.floor(no / 100) / 32 * IN, dd = (no % 100) / 8 * IN;
+  push(rec('E', 'TSE-WD', `WD${no}`, r2(dd), r2(w), 57, dd <= 13 ? 10 : 12.7, dd <= 13 ? 6 : dd <= 26 ? 8 : 10, 0, 'keyseat', false, SRC_INCH), `ANSI #${no} · 폭 ${frac(Math.floor(no / 100), 32)} × 지름 ${frac(no % 100, 8)}`);
+}
+for (const [b, dd] of [[1, 4], [1.5, 7], [2, 7], [2, 10], [2.5, 10], [3, 10], [3, 13], [3, 16], [4, 13], [4, 16], [4, 19], [5, 16], [5, 19], [5, 22], [6, 22], [6, 25], [6, 28], [8, 28], [8, 32], [10, 32]]) {
+  push(rec('E', 'TSE-WD', `WM${String(Math.round(b * 10)).padStart(3, '0')}`, dd + 0.5, b, 57, dd <= 13 ? 6 : dd <= 22 ? 10 : 12, dd <= 13 ? 6 : dd <= 22 ? 8 : 10, 0, 'keyseat', false, SRC_IND), `DIN 850 · 키 ${fmtW(b)}×${dd} (폭×지름) · 커터 외경 ⌀${dd + 0.5}`);
+}
+// TSE-DA 더블앵글 커터(V홈·앞뒤 면취·나사 릴리프) — 사잇각 60°·90°, 외경 ⌀3–20
+for (const dd of [3, 4, 6, 8, 10, 12, 16, 20]) for (const a of [60, 90]) {
+  push(rec('E', 'TSE-DA', `DA${a}`, dd, r2(dd * (a === 60 ? 0.45 : 0.3)), dd <= 12 ? 57 : 75, dd <= 6 ? 4 : dd <= 12 ? 6 : 10, dd <= 8 ? 4 : 6, 0, 'doubleangle', false, SRC_WORLD), `사잇각 ${a}° · V홈·앞뒤 면취`);
+}
+// TSE-DV O링 더브테일 홈 커터(홈 벽 66° · 목 R) — 외경 ⌀2–12
+for (const dd of [2, 3, 4, 5, 6, 8, 10, 12]) push(rec('E', 'TSE-DV', 'OR66', dd, r2(dd * 0.3), dd <= 6 ? 50 : 63, dd <= 4 ? 4 : dd <= 8 ? 6 : 8, dd <= 6 ? 4 : 6, 0, 'dovetail', false, SRC_WORLD), 'O링 더브테일 홈 · 벽 66° · 모서리 R');
+// TSE-UC 롤리팝 감싸는 각 220°·300° 추가 (기본 UC = 270°)
+for (const d of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 16, 20]) for (const w of [220, 300]) {
+  push(rec('E', 'TSE-UC', `LP${w}`, d, r2(d * (w === 220 ? 0.75 : 0.95)), d <= 6 ? 60 : 75, Math.max(3, Math.ceil(d * 0.8)), d < 3 ? 2 : 4, 0, 'lollipop', false, SRC_WORLD), `${w}° 구형 날 · ${w === 220 ? '목이 굵어 강성 우선' : '깊은 언더컷'}`);
+}
+// TSE-CP 복합재 다이아몬드컷(버 타입) 라우터 — 끝 형상: 버 엔드(DCB)·드릴 포인트(DCD)·피시테일(DCF), ⌀3–12 + 인치
+for (const x of [...[3, 4, 5, 6, 8, 10, 12].map(mm => ({ mm, label: '', inch: false })), ...[8, 12, 16, 24, 32].map(n => ({ mm: r2(n / 64 * IN), label: frac(n, 64), inch: true }))]) {
+  for (const [s2, nm] of [['DCB', '버 엔드(측면 가공)'], ['DCD', '드릴 포인트(진입 가능)'], ['DCF', '피시테일(박판 진입)']]) push(rec('E', 'TSE-CP', `${s2}${x.inch ? 'I' : ''}`, x.mm, Math.round(x.mm * 3), x.mm <= 6.35 ? 60 : 80, Math.ceil(x.mm), 0, 0, 'router', false, x.inch ? SRC_INCH : SRC_WORLD), `${x.label ? x.label + ' · ' : ''}다이아몬드컷 · ${nm} · CFRP·GFRP`);
+}
+// TSD-C NC 스팟 각도 추가 — 60°·82°(인치 접시)·142°(초경 드릴 선단각 맞춤)
+for (const d of [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20]) for (const a of [60, 82, 142]) {
+  push(rec('D', 'TSD-C', `${a}`, d, Math.round(d * 1.5), d <= 3 ? 38 : d <= 6 ? 50 : d <= 10 ? 63 : 75, Math.max(3, d), 2, 0, 'spot120', false, SRC_IND), `${a}°${a === 142 ? ' · 140° 초경 드릴 앞가공' : a === 82 ? ' · 인치 접시머리 면취' : ''}`);
+}
+// TSD-CS 카운터싱크 100°(항공 리벳·접시) 3날 + 1날(떨림 억제) 60·82·90·100°
+for (const d of [3, 4, 5, 6, 6.3, 8, 10, 10.4, 12.4, 12.5, 16, 16.5, 20, 20.5, 25]) {
+  const base = [Math.round(d * 0.5), d <= 10.4 ? 50 : d <= 16.5 ? 60 : 70, d <= 10.4 ? 6 : d <= 16.5 ? 10 : 12] as const;
+  push(rec('D', 'TSD-CS', '100', d, base[0], base[1], base[2], 3, 0, 'countersink', false, SRC_WORLD), '100° 접시자리 (항공 규격)');
+  for (const a of [60, 82, 90, 100]) push(rec('D', 'TSD-CS', `1F${a}`, d, base[0], base[1], base[2], 1, 0, 'countersink', false, SRC_WORLD), `${a}° · 1날(떨림 억제)`);
+}
+// 리머 인치 번호(#)·문자(A–Z) 사이즈 — TSR-ST·TSR-HX
+for (const std of ['TSR-ST', 'TSR-HX']) for (const x of inchDrills(1.0, 10.5)) {
+  const m = reamDims(x.mm); push(rec('R', std, 'IN', x.mm, m.l1, m.l, m.sh, x.mm < 6 ? 4 : 6, 0, std === 'TSR-ST' ? 'straight' : 'helical', x.mm >= 6, SRC_INCH), x.label);
+}
+// TSR-RB 초경 로터리 브로치 — 육각(HX, 맞변 1.3–8) · 헥사로브/별(TX, T5–T50). 생크 8 × 전장 28 (브로치 홀더 별도). key의 직경 = 육각 맞변 / 별 외접 지름
+for (const af of [1.3, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8]) push(rec('R', 'TSR-RB', 'HX', af, r2(af * 1.5), 28, 8, 6, 0, 'broach', false, SRC_IND), `육각 맞변 ${fmtW(af)} · 가공 깊이 ~${fmtW(r2(af * 1.5))}`);
+for (const [t, a] of [[5, 1.42], [6, 1.7], [7, 1.99], [8, 2.31], [9, 2.5], [10, 2.74], [15, 3.27], [20, 3.86], [25, 4.43], [27, 4.99], [30, 5.52], [40, 6.65], [45, 7.82], [50, 8.83]]) push(rec('R', 'TSR-RB', 'TX', a, r2(a * 1.3), 28, 8, 6, 0, 'broach', false, SRC_IND), `T${t} 헥사로브(별) · 외접 ⌀${a}`);
+
+// ── 나사 규격 확장: 미터 미니어처 M1–M1.4 · 유니파이 번호 #0–#3·#5·#12 · MJ(항공) ──
+const METRIC_MINI: Th[] = ([['M1', 'M1', 1, 0.25, 0.75], ['M1P2', 'M1.2', 1.2, 0.25, 0.95], ['M1P4', 'M1.4', 1.4, 0.3, 1.1]] as [string, string, number, number, number][]).map(([code, label, major, p, tap]) => ({ code, label, major, pitch: `×${p}`, tap }));
+const UNIFIED_MINI: Th[] = ([
+  ['UF06', '#0-80 UNF', 1.52, 1.2], ['UC07', '#1-64 UNC', 1.85, 1.5], ['UF07', '#1-72 UNF', 1.85, 1.55], ['UC09', '#2-56 UNC', 2.18, 1.8], ['UF09', '#2-64 UNF', 2.18, 1.85],
+  ['UC10', '#3-48 UNC', 2.52, 2.1], ['UF10', '#3-56 UNF', 2.52, 2.15], ['UC12', '#5-40 UNC', 3.18, 2.6], ['UF12', '#5-44 UNF', 3.18, 2.7], ['UC22', '#12-24 UNC', 5.49, 4.5], ['UF22', '#12-28 UNF', 5.49, 4.6],
+] as [string, string, number, number][]).map(([code, label, major, tap]) => ({ code, label, major, pitch: '', tap }));
+for (const t of [...METRIC_MINI, ...UNIFIED_MINI]) {
+  for (const [std, shape, use] of TAPS) {
+    if (t.major < 1.5 && std === 'TST-CU') continue; // M1.4 이하 스파이럴은 제외(강도) — 포인트·직선홈·전조로 대응
+    push(rec('T', std, t.code, t.major, Math.max(4, Math.round(t.major * 2 + 4)), t.major <= 3 ? 46 : 63, 3, std === 'TST-FM' ? 0 : 3, 0, shape, false, SRC_IND),
+      `${t.label}${t.pitch} · ${use}${std === 'TST-FM' ? ` · 하공 ⌀${r2(t.major - (parseFloat(t.pitch.replace('×', '')) || (t.major - t.tap)) * 0.45)}` : ` · 하공 ⌀${t.tap}`}`);
+  }
+  const cd = r2(Math.round(t.major * 0.72 * 100) / 100);
+  push(rec('E', 'TSE-TM', t.code, cd, r2(t.major * 2), 40, 3, 3, 0, 'thread', false, SRC_IND), `${t.label}${t.pitch} · 미니어처 · 가공 깊이 2×D`);
+  if (t.major >= 1.5) push(rec('D', 'TSD-ST', t.code, t.tap, Math.round(t.tap * 3 + 4), 45, 3, 2, 3, 'step', false, SRC_IND), `${t.label} 탭 하공 ⌀${t.tap} + 90° 면취`);
+}
+// MJ 나사(항공 · 골 바닥 R, ISO 5855) 탭 — M3–M12, 포인트·스파이럴. 하공은 일반 미터보다 큼(≈ 호칭 − 0.95×피치)
+for (const t of METRIC.filter(t => t.major >= 3 && t.major <= 12 && Number.isInteger(t.major))) for (const [std, shape, use] of [['TST-SP', 'tap-point', '관통'], ['TST-CU', 'tap-spiral', '막힘']] as const) {
+  const p = parseFloat(t.pitch.replace('×', ''));
+  push(rec('T', std, `MJ${t.major}`, t.major, Math.round(t.major * 2 + 4), t.major <= 3 ? 46 : t.major <= 6 ? 63 : 89, Math.max(3, Math.ceil(t.major * 0.8)), t.major <= 6 ? 3 : 4, 0, shape, t.major >= 6, SRC_IND), `MJ${t.major}${t.pitch} (항공 · 골 R) · ${use} · 하공 ⌀${(Math.round((t.major - 0.95 * p) * 20) / 20).toFixed(2)}`);
+}
+// TST-PT NPTF(드라이실 — 실링제 없이 밀봉) 1/16–1
+for (const [c, n, , dn, , , hn, tpi] of PIPE) {
+  const l1 = dn < 10 ? 11 : dn < 17 ? 16 : dn < 27 ? 21 : 26, l = dn < 10 ? 56 : dn < 17 ? 64 : dn < 27 ? 82 : 95, sh = dn < 10 ? 8 : dn < 17 ? 12 : dn < 27 ? 16 : 20;
+  push(rec('T', 'TST-PT', `NPTF${c}`, dn, l1, l, sh, dn < 10 ? 4 : 5, 0, 'tap-pipe', true, SRC_INCH), `NPTF ${n}-${c === '1' ? '11.5' : tpi === 28 ? 27 : tpi === 19 ? 18 : 14} (드라이실) · 테이퍼 1:16 · 하공 ⌀${hn}`);
+}
+// TST-EG STI(헬리코일) 유니파이 — EG #4-40 ~ 1/2 UNC·UNF (탭 외경 ≈ 호칭 + 1.3×피치, 하공 ≈ 호칭 + 0.3×피치)
+for (const t of UNIFIED.filter(t => t.major <= 12.7)) {
+  const tpi = parseInt(t.label.split('-')[1], 10), p = IN / tpi, maj = r2(t.major + 1.299 * p), hole = (Math.round((t.major + 0.3 * p) * 20) / 20).toFixed(2);
+  for (const [v, sh2, use] of [['SP', 'tap-point', '관통'], ['CU', 'tap-spiral', '막힘']] as const) {
+    push(rec('T', 'TST-EG', `EG${t.code}${v}`, maj, Math.round(maj * 2 + 4), maj <= 7 ? 63 : maj <= 14 ? 89 : 110, Math.max(4, Math.ceil(maj * 0.8)), maj <= 7 ? 3 : 4, 0, sh2, maj >= 7, SRC_IND), `EG ${t.label} (헬리코일용) · ${use} · 하공 ⌀${hole}`);
+  }
+}
+// TSE-TM 관용 나사 밀(NPT·NPTF 겸용 · G/Rc) · 싱글 프로파일(한 산 — 피치 범위 공용) · STI 나사 밀
+for (const [c, n, dg, dn, , , , tpi] of PIPE) {
+  const cdN = r2(Math.min(16, Math.round(dn * 0.72 * 10) / 10)), cdG = r2(Math.min(16, Math.round(dg * 0.72 * 10) / 10));
+  push(rec('E', 'TSE-TM', `NPT${c}`, cdN, dn < 17 ? 12 : 20, cdN <= 8 ? 63 : 83, Math.max(6, Math.ceil(cdN)), 4, 0, 'thread', cdN >= 6, SRC_INCH), `NPT·NPTF ${n} · 테이퍼 1:16 (${tpi === 28 ? 27 : tpi === 19 ? 18 : tpi === 14 ? 14 : 11.5}산)`);
+  push(rec('E', 'TSE-TM', `G${c}`, cdG, dg < 17 ? 12 : 20, cdG <= 8 ? 63 : 83, Math.max(6, Math.ceil(cdG)), 4, 0, 'thread', cdG >= 6, SRC_IND), `G·Rc ${n} (${tpi}산) · 평행·테이퍼 겸용(경로로 테이퍼 가공)`);
+}
+for (const [cd, rng] of [[0.72, 'M1~M1.2 · 피치 0.25'], [1.15, 'M1.6~M1.8 · 피치 0.35'], [1.5, 'M2~M2.5 · 피치 0.4~0.45'], [2.3, 'M3~M4 · 피치 0.5~0.7'], [3.8, 'M5~M6 · 피치 0.8~1.0'], [6, 'M8~M10 · 피치 1.0~1.5'], [8, 'M12~M16 · 피치 1.5~2.0'], [12, 'M18~M24 · 피치 2.0~3.0']] as [number, string][]) {
+  push(rec('E', 'TSE-TM', 'SG', cd, r2(cd * 3), cd <= 3 ? 40 : cd <= 6 ? 57 : 72, cd <= 3 ? 3 : Math.max(6, Math.ceil(cd)), cd <= 3 ? 3 : 4, 0, 'thread', false, SRC_WORLD), `싱글 프로파일(한 산) · ${rng} · 미터·유니파이 60° 공용`);
+}
+for (const [m, p] of [[3, 0.5], [4, 0.7], [5, 0.8], [6, 1.0], [8, 1.25], [10, 1.5], [12, 1.75]]) {
+  const cd = r2(Math.round((m + 1.299 * p) * 0.72 * 10) / 10);
+  push(rec('E', 'TSE-TM', `EGM${m}`, cd, Math.round(m * 2 + 4), cd <= 6 ? 57 : 72, Math.max(4, Math.ceil(cd)), 3, 0, 'thread', cd >= 6, SRC_IND), `EG M${m}×${p} (헬리코일 자리) 나사 밀 · 가공 깊이 2×D`);
+}
+
 // ════════════════════════════════════════════════════
 const byKeyMap = new Map<string, SpecRecord>();
 for (const r of list) if (!byKeyMap.has(r.key)) byKeyMap.set(r.key, r);

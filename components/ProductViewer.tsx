@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SERIES_IMAGE } from '@/lib/catalog/images';
+import { DIM_OVERRIDE } from '@/lib/catalog/series';
 import { addToSheet } from '@/lib/inquiryStore';
 import type { Lang } from '@/lib/i18n';
 import s from './productViewer.module.css';
@@ -29,6 +30,16 @@ const SHAPE: Record<string, Record<L4, string>> = {
   corner: { ko: '코너R', en: 'corner radius', ja: 'ラジアス', zh: '圆鼻' },
   straight: { ko: '스트레이트', en: 'straight', ja: 'ストレート', zh: '直槽' },
   helical: { ko: '헬리컬', en: 'helical', ja: 'ヘリカル', zh: '螺旋' },
+  burr: { ko: '로터리 버', en: 'burr', ja: '超硬バー', zh: '旋转锉' },
+  saw: { ko: '슬리팅쏘', en: 'slitting saw', ja: 'メタルソー', zh: '锯片铣刀' },
+  doubleangle: { ko: '더블앵글', en: 'double angle', ja: 'ダブルアングル', zh: '双角' },
+  broach: { ko: '브로치', en: 'broach', ja: 'ブローチ', zh: '拉刀' },
+  keyseat: { ko: '키시트', en: 'keyseat', ja: 'キーシート', zh: '键槽' },
+  lollipop: { ko: '롤리팝', en: 'lollipop', ja: 'ロリポップ', zh: '棒棒糖' },
+  dovetail: { ko: '더브테일', en: 'dovetail', ja: 'アリ溝', zh: '燕尾' },
+  router: { ko: '라우터', en: 'router', ja: 'ルーター', zh: '铣刀' },
+  countersink: { ko: '카운터싱크', en: 'countersink', ja: '皿もみ', zh: '锪钻' },
+  thread: { ko: '나사 밀', en: 'thread mill', ja: 'スレッドミル', zh: '螺纹铣刀' },
 };
 const MAT: Record<string, [string, string]> = { P: ['#2f6fd6', '#fff'], M: ['#f2c200', '#1a1200'], K: ['#d93a2f', '#fff'], N: ['#2e9d5b', '#fff'], S: ['#e07a12', '#fff'], H: ['#7a7a80', '#fff'] };
 type Kind = 'drill' | 'mill' | 'reamer' | 'tap' | 'bar';
@@ -173,8 +184,10 @@ export default function ProductViewer({ lang }: { lang: Lang }) {
   const meta = list?.find(m => m.std === std);
   const fam = std[2] as 'D' | 'E' | 'R' | 'T';
   const kind: Kind = rows?.some(r => r.shape === 'borer') ? 'bar' : fam === 'T' ? 'tap' : fam === 'R' ? 'reamer' : fam === 'E' ? 'mill' : 'drill';
-  const l1n = L1N[kind][L];
-  const dn = DN[kind === 'tap' ? 'tap' : kind === 'bar' ? 'bar' : 'd'][L];
+  const ov = DIM_OVERRIDE[std];
+  const l1n = ov?.l1[L] ?? L1N[kind][L];
+  const shn = ov?.sh?.[L] ?? t.shank;
+  const dn = ov?.d[L] ?? DN[kind === 'tap' ? 'tap' : kind === 'bar' ? 'bar' : 'd'][L];
   const groups = (meta?.groups ?? '').split('·').map(x => x.trim()).filter(Boolean);
   const allD = rows ? rows.map(r => r.d) : [];
   const vRows = pool.filter(r => r.v === v);
@@ -233,7 +246,7 @@ export default function ProductViewer({ lang }: { lang: Lang }) {
             <div className={`${s.ring} ${s.r3}`} /><div className={`${s.ring} ${s.r1}`} /><div className={`${s.ring} ${s.r2}`} />
             <img key={std} className={s.tool} src={SERIES_IMAGE(std)} alt={`${std} ${meta?.name ?? ''}`} />
             <div key={cur.no}>
-              {[[`Ø ${fmt(cur.d)} mm`, '52%', '14%', 60], [`${l1n} ${cur.w}`, '40%', '74%', 60], [`${t.l} ${cur.l}`, '12%', '86%', 60], [`${t.shank} Ø${cur.sh}`, '6%', '62%', 40]].map(([txt, l, tp, w], i) => (
+              {[[`Ø ${fmt(cur.d)} mm`, '52%', '14%', 60], [`${l1n} ${cur.w}`, '40%', '74%', 60], [`${t.l} ${cur.l}`, '12%', '86%', 60], [`${shn} Ø${cur.sh}`, '6%', '62%', 40]].map(([txt, l, tp, w], i) => (
                 <div key={i} className={s.dim} style={{ left: l as string, top: tp as string }}>
                   <div className={s.ln} style={{ width: w as number, animationDelay: `${0.4 + i * 0.25}s` }} />
                   <div className={s.tg} style={{ animationDelay: `${0.6 + i * 0.25}s` }}>{txt}</div>
@@ -271,7 +284,7 @@ export default function ProductViewer({ lang }: { lang: Lang }) {
               <div className={s.kv}>
                 <span>{l1n}</span><b className={s.mono}>{cur.w} mm</b>
                 <span>{t.l}</span><b className={s.mono}>{cur.l} mm</b>
-                <span>{t.shank}</span><b className={s.mono}>Ø{cur.sh} h6</b>
+                <span>{shn}</span><b className={s.mono}>Ø{cur.sh}{ov?.sh ? ' H7' : ' h6'}</b>
                 {cur.f > 0 && <><span>{t.flutes}</span><b>{cur.f}</b></>}
                 <span>{t.cool}</span><b>{cur.c ? t.oil : t.dry}</b>
                 {cur.note && <><span>{t.remark}</span><b>{cur.note}</b></>}
@@ -292,7 +305,7 @@ export default function ProductViewer({ lang }: { lang: Lang }) {
             </div>
             <div className={s.scroll}>
               <table className={s.t}>
-                <thead><tr><th>{t.parts}</th><th>{dn} D</th><th>{t.type}</th><th>{l1n} L1</th><th>{t.l} L</th><th>{t.shank} d</th><th>{t.oil}</th><th /></tr></thead>
+                <thead><tr><th>{t.parts}</th><th>{dn} D</th><th>{t.type}</th><th>{l1n} L1</th><th>{t.l} L</th><th>{shn} d</th><th>{t.oil}</th><th /></tr></thead>
                 <tbody>
                   {tableRows.map(r => (
                     <tr key={r.no} className={r.no === cur.no ? s.on : undefined} onClick={() => pickRow(r)}>
