@@ -432,6 +432,57 @@ for (const t of ALL_THREADS) for (const [std, shape, use] of TAPS) {
     `${t.label}${t.pitch && !t.label.includes('×') ? t.pitch : ''} · ${use}${std === 'TST-FM' ? ` · 하공 ⌀${r2(t.major - (parseFloat(t.pitch.replace('×', '')) || 0) * 0.45)}` : ` · 하공 ⌀${t.tap}`}`);
 }
 
+// ════════════════════════ 5차 보강 (2026-12-06) — 대구텍·YG-1·Kyocera SGS·Kennametal·Horn·Micro 100·OSG·McMaster 대조 ════════════════════════
+// TSD-CF CFRP·복합재 드릴 — 8면(이중각 145°/90°) 2날 3D · 단검형(Dagger) · W포인트(브래드) — 박리·버 억제
+for (const d of MM01(2.5, 12.7)) { const m = din6537(d, 3); push(rec('D', 'TSD-CF', '8F', d, m.l1, m.l, m.sh, 2, 3, 'point', false, SRC_WORLD), '8면 이중각 145°/90° · CFRP·GFRP'); }
+for (const x of inchDrills(2.48, 12.7)) { const m = din6537(x.mm, 3); push(rec('D', 'TSD-CF', '8FI', x.mm, m.l1, m.l, m.sh, 2, 3, 'point', false, SRC_INCH), `${x.label} · 8면 이중각`); }
+for (const d of range(3, 12, 0.5)) { const m = din6537(d, 5); push(rec('D', 'TSD-CF', 'DG', d, m.l1, m.l, m.sh, 2, 5, 'point', false, SRC_WORLD), '단검형(Dagger) · 적층판 관통'); }
+for (const d of range(3, 12, 0.5)) { const m = din6537(d, 3); push(rec('D', 'TSD-CF', 'BP', d, m.l1, m.l, m.sh, 2, 3, 'point', false, SRC_WORLD), 'W포인트(브래드) · 입구 섬유 절단'); }
+// TSE-DC 다이아몬드 코팅 엔드밀 — 흑연(그래파이트)·CFRP·세라믹 그린바디 — 스퀘어 2·4날 · 볼 · 코너R
+emLine('TSE-DC', [{ s: 'SQ2', fl: 2, shape: 'square', max: 12, inch: false }, { s: 'SQ4', fl: 4, shape: 'square', min: 3, max: 12, inch: false }, { s: 'B2', fl: 2, shape: 'ball', max: 12, inch: false }, { s: 'CR2', fl: 2, shape: 'corner', min: 2, max: 12, inch: false }]);
+// TSR-TP 테이퍼 핀 리머 1:50 (DIN 9·DIN 1898 계열) — 소단경 ⌀1–12, 직선홈·나선홈
+for (const d of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12]) for (const v of ['TP50', 'TP50S']) {
+  const l1 = Math.round(20 + d * 6);
+  push(rec('R', 'TSR-TP', v, d, l1, l1 + (d <= 3 ? 30 : 45), Math.ceil(d + l1 / 50), d <= 3 ? 3 : 4, 0, v === 'TP50' ? 'straight' : 'helical', false, SRC_IND), `1:50 테이퍼 · 소단경 ⌀${fmtW(d)} · 대단경 ⌀${r2(d + l1 / 50)}${v === 'TP50S' ? ' · 나선홈(관통)' : ''}`);
+}
+// TSR-GV 소경 내경 홈 바 — 최소 내경 ⌀3–12 × 홈 폭 0.5–2.0 (스냅링·O링 홈)
+for (const b of [3, 4, 5, 6, 8, 10, 12]) for (const w of [0.5, 0.8, 1, 1.5, 2].filter(w => w <= b / 3 + 1e-9)) {
+  push(rec('R', 'TSR-GV', `W${String(Math.round(w * 10)).padStart(2, '0')}`, b, r2(b * 2.5), b <= 5 ? 40 : 50, b <= 5 ? 4 : b <= 8 ? 6 : 8, 1, 0, 'borer', b >= 6, SRC_WORLD), `최소 내경 ⌀${b} · 홈 폭 ${fmtW(w)} · 홈 깊이 ~${r2(Math.min(1.5, b * 0.15))}`);
+}
+// TSR-TH 소경 내경 나사 바 — 미터 보통·가는나사 (최소 내경 = 나사 하공)
+for (const t of [...METRIC, ...METRIC_FINE].filter(t => t.major >= 3 && t.major <= 20)) {
+  push(rec('R', 'TSR-TH', t.code, t.tap, r2(t.major * 2.5), t.major <= 6 ? 40 : 50, t.major <= 5 ? 4 : t.major <= 10 ? 6 : 8, 1, 0, 'borer', t.major >= 6, SRC_WORLD), `${t.label}${t.label.includes('×') ? '' : t.pitch} 내경 나사 · 최소 내경 ⌀${t.tap}`);
+}
+// TSR-BK 백챔퍼·역면취 미니 바 — 최소 구멍 ⌀2–12, 45°·30°
+for (const b of [2, 2.5, 3, 4, 5, 6, 8, 10, 12]) for (const a of [45, 30]) {
+  push(rec('R', 'TSR-BK', `BC${a}`, b, r2(b * 3), b <= 4 ? 40 : 50, b <= 4 ? 4 : b <= 8 ? 6 : 8, 1, 0, 'borer', b >= 6, SRC_WORLD), `최소 구멍 ⌀${fmtW(b)} · 뒷면 ${a}° 면취·버 제거`);
+}
+// TST-PT 관용 나사 탭 — Rc(PT 테이퍼)·G(PF 평행)·NPT — 1/16–1
+const PIPE: [string, string, number, number, number, number, number, number][] = [ // 코드, 호칭, Rc/G 외경, NPT 외경, Rc 하공, G 하공, NPT 하공, 산수
+  ['116', '1/16', 7.723, 7.895, 6.6, 6.8, 6.3, 28], ['18', '1/8', 9.728, 10.287, 8.4, 8.8, 8.7, 28], ['14', '1/4', 13.157, 13.716, 11.2, 11.8, 11.1, 19],
+  ['38', '3/8', 16.662, 17.145, 14.75, 15.25, 14.3, 19], ['12', '1/2', 20.955, 21.336, 18.25, 19.0, 17.9, 14], ['34', '3/4', 26.441, 26.67, 23.75, 24.5, 23.0, 14], ['1', '1', 33.249, 33.401, 30.0, 30.75, 29.0, 11],
+];
+for (const [c, n, dg, dn, hr, hg, hn, tpi] of PIPE) {
+  const l1 = dg < 10 ? 11 : dg < 17 ? 16 : dg < 27 ? 21 : 26, l = dg < 10 ? 56 : dg < 17 ? 64 : dg < 27 ? 82 : 95, sh = dg < 10 ? 8 : dg < 17 ? 12 : dg < 27 ? 16 : 20;
+  push(rec('T', 'TST-PT', `RC${c}`, dg, l1, l, sh, dg < 10 ? 4 : 5, 0, 'tap-pipe', true, SRC_IND), `Rc${n} (PT · 테이퍼 1:16) · ${tpi}산 · 하공 ⌀${hr}`);
+  push(rec('T', 'TST-PT', `G${c}`, dg, l1, l, sh, dg < 10 ? 4 : 5, 0, 'tap-pipe', true, SRC_IND), `G${n} (PF · 평행) · ${tpi}산 · 하공 ⌀${hg}`);
+  push(rec('T', 'TST-PT', `NPT${c}`, dn, l1, l, sh, dn < 10 ? 4 : 5, 0, 'tap-pipe', true, SRC_INCH), `NPT ${n}-${c === '1' ? '11.5' : tpi === 28 ? 27 : tpi === 19 ? 18 : 14} · 테이퍼 1:16 · 하공 ⌀${hn}`);
+}
+// TST-EG STI(헬리코일 삽입) 탭 — EG M3–M20
+for (const [m, p, maj, hole] of [[3, 0.5, 3.65, 3.2], [4, 0.7, 4.91, 4.2], [5, 0.8, 6.04, 5.2], [6, 1.0, 7.3, 6.3], [8, 1.25, 9.62, 8.4], [10, 1.5, 11.95, 10.5], [12, 1.75, 14.27, 12.5], [14, 2.0, 16.6, 14.5], [16, 2.0, 18.6, 16.5], [18, 2.5, 21.25, 18.75], [20, 2.5, 23.25, 20.75]]) {
+  for (const [v, sh2, use] of [['SP', 'tap-point', '관통'], ['CU', 'tap-spiral', '막힘']] as const) {
+    push(rec('T', 'TST-EG', `EGM${m}${v}`, maj, Math.round(maj * 2 + 4), maj <= 7 ? 63 : maj <= 14 ? 89 : 110, Math.max(4, Math.ceil(maj * 0.8)), maj <= 7 ? 3 : 4, 0, sh2, maj >= 7, SRC_IND), `EG M${m}×${p} (헬리코일 M${m}용) · ${use} · 하공 ⌀${hole}`);
+  }
+}
+// TST-LS 롱섕크 탭 — 깊은 자리·간섭 회피, 미터 M3–M20 · 포인트/스파이럴
+for (const t of METRIC.filter(t => t.major >= 3 && t.major <= 20)) for (const [v, sh2, use] of [['SP', 'tap-point', '관통'], ['CU', 'tap-spiral', '막힘']] as const) {
+  push(rec('T', 'TST-LS', `${t.code}${v}`, t.major, Math.round(t.major * 2 + 4), t.major <= 6 ? 100 : t.major <= 12 ? 150 : 200, Math.max(3, Math.ceil(t.major * 0.8)), t.major <= 6 ? 3 : 4, 0, sh2, t.major >= 6, SRC_IND), `${t.label}${t.pitch} · 롱섕크 · ${use} · 하공 ⌀${t.tap}`);
+}
+// 왼나사 탭 — TST-SP·TST-CU 미터 M3–M20 LH
+for (const t of METRIC.filter(t => t.major >= 3 && t.major <= 20)) for (const [std, shape, use] of [['TST-SP', 'tap-point', '관통'], ['TST-CU', 'tap-spiral', '막힘']] as const) {
+  push(rec('T', std, `${t.code}LH`, t.major, Math.round(t.major * 2 + 4), t.major <= 3 ? 46 : t.major <= 6 ? 63 : t.major <= 12 ? 89 : 110, Math.max(3, Math.ceil(t.major * 0.8)), t.major <= 6 ? 3 : 4, 0, shape, t.major >= 6, SRC_IND), `${t.label}${t.pitch} 왼나사(LH) · ${use} · 하공 ⌀${t.tap}`);
+}
+
 // ════════════════════════════════════════════════════
 const byKeyMap = new Map<string, SpecRecord>();
 for (const r of list) if (!byKeyMap.has(r.key)) byKeyMap.set(r.key, r);

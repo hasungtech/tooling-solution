@@ -31,6 +31,38 @@ const SHAPE: Record<string, Record<L4, string>> = {
   helical: { ko: '헬리컬', en: 'helical', ja: 'ヘリカル', zh: '螺旋' },
 };
 const MAT: Record<string, [string, string]> = { P: ['#2f6fd6', '#fff'], M: ['#f2c200', '#1a1200'], K: ['#d93a2f', '#fff'], N: ['#2e9d5b', '#fff'], S: ['#e07a12', '#fff'], H: ['#7a7a80', '#fff'] };
+type Kind = 'drill' | 'mill' | 'reamer' | 'tap' | 'bar';
+const L1N: Record<Kind, Record<L4, string>> = {
+  drill: { ko: '홈 길이', en: 'Flute length', ja: '溝長', zh: '槽长' }, mill: { ko: '날 길이', en: 'Length of cut', ja: '刃長', zh: '刃长' },
+  reamer: { ko: '날 길이', en: 'Length of cut', ja: '刃長', zh: '刃长' }, tap: { ko: '나사부 길이', en: 'Thread length', ja: 'ねじ部長', zh: '螺纹长' },
+  bar: { ko: '가공 깊이', en: 'Reach', ja: '加工深さ', zh: '加工深度' },
+};
+const DN: Record<'d' | 'tap' | 'bar', Record<L4, string>> = {
+  d: { ko: '지름', en: 'Diameter', ja: '径', zh: '直径' }, tap: { ko: '호칭경', en: 'Nominal size', ja: '呼び径', zh: '公称直径' }, bar: { ko: '최소 내경', en: 'Min. bore', ja: '最小内径', zh: '最小内径' },
+};
+/** 치수 기준 그림 (공구군별 선화) */
+function DimFig({ kind, L, l1, dn, oil }: { kind: Kind; L: L4; l1: string; dn: string; oil: boolean }) {
+  const tL = { ko: '전장 L', en: 'Overall L', ja: '全長 L', zh: '总长 L' }[L], tS = { ko: '생크 d', en: 'Shank d', ja: 'シャンク d', zh: '柄径 d' }[L];
+  const S = kind === 'bar' ? 120 : 150, E = 320, cy = 50, r = 13;
+  const body = kind === 'bar' ? <><rect x={S} y={cy - 5} width={E - 14 - S} height={10} fill="#fff" stroke="#0e0e10" /><path d={`M${E - 14} ${cy - 5} L${E} ${cy - 11} L${E} ${cy + 1} L${E - 14} ${cy + 5}Z`} fill="#fff" stroke="#0e0e10" /></>
+    : kind === 'drill' ? <><path d={`M${S} ${cy - r} L${E - 16} ${cy - r + 1} L${E} ${cy} L${E - 16} ${cy + r - 1} L${S} ${cy + r}Z`} fill="#fff" stroke="#0e0e10" strokeWidth="1.4" />{[0, 1, 2, 3, 4].map(i => <path key={i} d={`M${S + 14 + i * 30} ${cy - r + 1} Q${S + 28 + i * 30} ${cy} ${S + 42 + i * 30} ${cy + r - 1}`} fill="none" stroke="#0e0e10" />)}</>
+    : kind === 'mill' ? <><path d={`M${S} ${cy - r} L${E - 2} ${cy - r} L${E} ${cy} L${E - 2} ${cy + r} L${S} ${cy + r}Z`} fill="#fff" stroke="#0e0e10" strokeWidth="1.4" />{[0, 1, 2, 3, 4].map(i => <path key={i} d={`M${S + 14 + i * 32} ${cy - r} L${S + 36 + i * 32} ${cy + r}`} stroke="#0e0e10" />)}</>
+    : kind === 'reamer' ? <><rect x={S} y={cy - r + 1} width={E - S} height={2 * r - 2} fill="#fff" stroke="#0e0e10" strokeWidth="1.4" />{[-6, 0, 6].map(k => <path key={k} d={`M${S + 8} ${cy + k} L${E - 8} ${cy + k}`} stroke="#0e0e10" strokeWidth=".7" />)}</>
+    : <><path d={`M${S} ${cy - r + 2} L${E - 14} ${cy - r + 2} L${E} ${cy - 6} L${E} ${cy + 6} L${E - 14} ${cy + r - 2} L${S} ${cy + r - 2}Z`} fill="#fff" stroke="#0e0e10" strokeWidth="1.4" />{Array.from({ length: 16 }, (_, i) => <path key={i} d={`M${S + 18 + i * 9} ${cy - r + 3} L${S + 22 + i * 9} ${cy + r - 3}`} stroke="#0e0e10" strokeWidth=".7" />)}</>;
+  return (
+    <svg viewBox="-70 0 470 100" width="100%" role="img" aria-label={`${tL} · ${l1} · ${tS} · ${dn}`} style={{ display: 'block' }}>
+      <defs><marker id="pva" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0e0e10" /></marker>
+        <marker id="pvg" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c98a0b" /></marker></defs>
+      <rect x={0} y={cy - r} width={S} height={2 * r} fill="#f4f4f5" stroke="#0e0e10" strokeWidth="1.4" />
+      {body}
+      {oil && <circle cx={E - 26} cy={cy} r="3" fill="#c98a0b" />}
+      <path d={`M0 14 L${E} 14`} stroke="#0e0e10" markerStart="url(#pva)" markerEnd="url(#pva)" /><rect x={E / 2 - 34} y={5} width={68} height={16} fill="#fff" /><text x={E / 2} y={18} textAnchor="middle" fontSize="12" fontWeight="700">{tL}</text>
+      <path d={`M${S} 86 L${E} 86`} stroke="#c98a0b" strokeWidth="1.4" markerStart="url(#pvg)" markerEnd="url(#pvg)" /><rect x={(S + E) / 2 - 44} y={77} width={88} height={16} fill="#fff" /><text x={(S + E) / 2} y={90} textAnchor="middle" fontSize="12" fontWeight="700" fill="#8a5a00">{l1} L1</text>
+      <path d={`M-12 ${cy - r + 2} L-12 ${cy + r - 2}`} stroke="#0e0e10" markerStart="url(#pva)" markerEnd="url(#pva)" /><text x={-20} y={cy + 4} textAnchor="end" fontSize="12" fontWeight="700">{tS}</text>
+      <path d={`M${E + 12} ${cy - (kind === 'bar' ? 6 : r - 2)} L${E + 12} ${cy + (kind === 'bar' ? 6 : r - 2)}`} stroke="#0e0e10" markerStart="url(#pva)" markerEnd="url(#pva)" /><text x={E + 20} y={cy + 4} fontSize="12" fontWeight="700">{dn} D</text>
+    </svg>
+  );
+}
 const CODE_RE = /TS[DERT]-[A-Z]{1,2}\b/g;
 const fmt = (d: number) => (Math.abs(d * 10 - Math.round(d * 10)) > 1e-6 ? d.toFixed(2) : d.toFixed(1));
 const enName = (m?: Meta) => (m?.en ?? '').split(/,| Ø| ⌀| —| \(/)[0] || m?.name || '';
@@ -140,6 +172,9 @@ export default function ProductViewer({ lang }: { lang: Lang }) {
   if (!std) return null;
   const meta = list?.find(m => m.std === std);
   const fam = std[2] as 'D' | 'E' | 'R' | 'T';
+  const kind: Kind = rows?.some(r => r.shape === 'borer') ? 'bar' : fam === 'T' ? 'tap' : fam === 'R' ? 'reamer' : fam === 'E' ? 'mill' : 'drill';
+  const l1n = L1N[kind][L];
+  const dn = DN[kind === 'tap' ? 'tap' : kind === 'bar' ? 'bar' : 'd'][L];
   const groups = (meta?.groups ?? '').split('·').map(x => x.trim()).filter(Boolean);
   const allD = rows ? rows.map(r => r.d) : [];
   const vRows = pool.filter(r => r.v === v);
@@ -188,13 +223,17 @@ export default function ProductViewer({ lang }: { lang: Lang }) {
               </div>
               <div className={s.note}>{groups.map(g => `${g} ${t.grp[g as keyof typeof t.grp] ?? ''}`).join(' · ')}</div>
             </div>
+            <div className={s.pn}>
+              <h3>{({ ko: '치수 기준', en: 'Dimensions', ja: '寸法基準', zh: '尺寸说明' } as const)[L]}</h3>
+              <DimFig kind={kind} L={L} l1={l1n} dn={dn} oil={rows.some(r => r.c)} />
+            </div>
           </div>
 
           <div className={s.stage}>
             <div className={`${s.ring} ${s.r3}`} /><div className={`${s.ring} ${s.r1}`} /><div className={`${s.ring} ${s.r2}`} />
             <img key={std} className={s.tool} src={SERIES_IMAGE(std)} alt={`${std} ${meta?.name ?? ''}`} />
             <div key={cur.no}>
-              {[[`Ø ${fmt(cur.d)} mm`, '52%', '14%', 60], [`${t.l1} ${cur.w}`, '40%', '74%', 60], [`${t.l} ${cur.l}`, '12%', '86%', 60], [`${t.shank} Ø${cur.sh}`, '6%', '62%', 40]].map(([txt, l, tp, w], i) => (
+              {[[`Ø ${fmt(cur.d)} mm`, '52%', '14%', 60], [`${l1n} ${cur.w}`, '40%', '74%', 60], [`${t.l} ${cur.l}`, '12%', '86%', 60], [`${t.shank} Ø${cur.sh}`, '6%', '62%', 40]].map(([txt, l, tp, w], i) => (
                 <div key={i} className={s.dim} style={{ left: l as string, top: tp as string }}>
                   <div className={s.ln} style={{ width: w as number, animationDelay: `${0.4 + i * 0.25}s` }} />
                   <div className={s.tg} style={{ animationDelay: `${0.6 + i * 0.25}s` }}>{txt}</div>
@@ -211,7 +250,7 @@ export default function ProductViewer({ lang }: { lang: Lang }) {
                 <button aria-pressed={inch} onClick={() => setUnit(true)}>{t.inch}</button>
               </div>
             )}
-            <div className={s.lbl}>{t.dia}</div>
+            <div className={s.lbl}>{dn}</div>
             <div className={s.dia}>Ø {fmt(cur.d)}{inch && cur.note && <small>({cur.note.split(' · ')[0]})</small>}</div>
             {dias.length > 1 && <>
               <input className={s.range} type="range" min={0} max={dias.length - 1} value={idx} onChange={e => setIdx(+e.target.value)} aria-label={t.dia} />
@@ -230,7 +269,7 @@ export default function ProductViewer({ lang }: { lang: Lang }) {
               <div className={s.muted} style={{ fontSize: 13 }}>{t.chosen}</div>
               <div className={s.pno}>{cur.no}</div>
               <div className={s.kv}>
-                <span>{t.l1}</span><b className={s.mono}>{cur.w} mm</b>
+                <span>{l1n}</span><b className={s.mono}>{cur.w} mm</b>
                 <span>{t.l}</span><b className={s.mono}>{cur.l} mm</b>
                 <span>{t.shank}</span><b className={s.mono}>Ø{cur.sh} h6</b>
                 {cur.f > 0 && <><span>{t.flutes}</span><b>{cur.f}</b></>}
@@ -253,7 +292,7 @@ export default function ProductViewer({ lang }: { lang: Lang }) {
             </div>
             <div className={s.scroll}>
               <table className={s.t}>
-                <thead><tr><th>{t.parts}</th><th>Ø</th><th>{t.type}</th><th>{t.l1}</th><th>{t.l}</th><th>{t.shank}</th><th>{t.cool}</th><th /></tr></thead>
+                <thead><tr><th>{t.parts}</th><th>{dn} D</th><th>{t.type}</th><th>{l1n} L1</th><th>{t.l} L</th><th>{t.shank} d</th><th>{t.oil}</th><th /></tr></thead>
                 <tbody>
                   {tableRows.map(r => (
                     <tr key={r.no} className={r.no === cur.no ? s.on : undefined} onClick={() => pickRow(r)}>

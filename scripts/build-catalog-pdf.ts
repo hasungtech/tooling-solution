@@ -94,12 +94,68 @@ function matDots(p: PDFPage, f: Fonts, groups: string[], x: number, y: number, r
 
 // ── 시리즈 쪽 ─────────────────────────────────────────────
 interface Img { std: string; img?: PDFImage }
-const COLS2 = [ // 2단 표 (한 단 폭 ≈ 252)
-  { k: 'no', h: '품번', w: 96 }, { k: 'd', h: 'Ø D', w: 30, r: true }, { k: 'w', h: 'L1', w: 28, r: true }, { k: 'l', h: 'L', w: 28, r: true }, { k: 'sh', h: 'd', w: 22, r: true }, { k: 'z', h: 'Z', w: 16, r: true }, { k: 'c', h: 'IC', w: 18, r: true },
+const COLS2 = [ // 2단 표 (한 단 폭 ≈ 240) — 머리말 2줄: 이름 / 기호
+  { k: 'no', h: '품번', h2: 'Part No.', w: 92 }, { k: 'd', h: '지름', h2: 'D', w: 30, r: true }, { k: 'w', h: 'L1', h2: 'L1', w: 28, r: true }, { k: 'l', h: '전장', h2: 'L', w: 28, r: true }, { k: 'sh', h: '생크', h2: 'd', w: 24, r: true }, { k: 'z', h: '날수', h2: 'Z', w: 18, r: true }, { k: 'c', h: '오일홀', h2: '', w: 22, r: true },
 ] as const;
 const COLS1 = [
-  { k: 'no', h: '품번 Part No.', w: 120 }, { k: 'd', h: 'Ø D', w: 38, r: true }, { k: 'w', h: 'L1', w: 34, r: true }, { k: 'l', h: 'L', w: 34, r: true }, { k: 'sh', h: 'd', w: 30, r: true }, { k: 'z', h: 'Z', w: 22, r: true }, { k: 'c', h: 'IC', w: 22, r: true }, { k: 'note', h: '비고 Note', w: 195 },
+  { k: 'no', h: '품번', h2: 'Part No.', w: 120 }, { k: 'd', h: '지름', h2: 'D', w: 38, r: true }, { k: 'w', h: 'L1', h2: 'L1', w: 40, r: true }, { k: 'l', h: '전장', h2: 'L', w: 34, r: true }, { k: 'sh', h: '생크', h2: 'd', w: 30, r: true }, { k: 'z', h: '날 수', h2: 'Z', w: 24, r: true }, { k: 'c', h: '오일홀', h2: '', w: 26, r: true }, { k: 'note', h: '비고', h2: 'Note', w: 183 },
 ] as const;
+type Kind = 'drill' | 'mill' | 'reamer' | 'tap' | 'bar';
+/** 시리즈별 치수 이름 — L1·D가 공구마다 뜻이 다르므로 글자로 풀어 쓴다 */
+function dimNames(std: string, rows: SpecRecord[]): { kind: Kind; D: string; L1: string; L1s: string } {
+  const fam = std[2];
+  if (rows.some(r => r.shape === 'borer')) return { kind: 'bar', D: std === 'TSR-TH' ? '최소 내경 D' : '최소 내경 D', L1: '가공 깊이 L1', L1s: '깊이' };
+  if (fam === 'T') return { kind: 'tap', D: '호칭경 D', L1: '나사부 길이 L1', L1s: '나사부' };
+  if (fam === 'R') return { kind: 'reamer', D: std === 'TSR-TP' ? '소단경 D' : '지름 D (H7)', L1: '날 길이 L1', L1s: '날 길이' };
+  if (fam === 'E') return { kind: 'mill', D: '지름 D', L1: '날 길이 L1', L1s: '날 길이' };
+  return { kind: 'drill', D: std === 'TSD-ST' ? '하공 지름 D' : '지름 D', L1: '홈 길이 L1', L1s: '홈 길이' };
+}
+/** 치수 기준 그림 — 공구군별 선화 + 전장 L · L1 · 생크 d · 지름 D 치수선 */
+function dimFigure(p: PDFPage, f: Fonts, x: number, yTop: number, w: number, kind: Kind, nm: { D: string; L1: string }, coolant: boolean) {
+  const h = 92;
+  p.drawRectangle({ x, y: yTop - h, width: w, height: h, borderColor: LINE, borderWidth: 0.8 });
+  txt(p, f, '치수 기준  DIMENSIONS', x + 8, yTop - 12, 7, true, GOLD_D);
+  const ox = x + 120, oy = yTop - 8; // 그림 원점 (y는 아래로)
+  const sv = (d: string, o: { fill?: boolean; gold?: boolean; wdt?: number } = {}) =>
+    p.drawSvgPath(d, { x: ox, y: oy, borderColor: o.gold ? GOLD : INK, borderWidth: o.wdt ?? 1.1, color: o.fill ? rgb(0.957, 0.957, 0.961) : undefined });
+  const L = 0, S = 150, E = 320; // 생크 시작 · 날 시작 · 끝
+  const cy = 46, r = 13;
+  if (kind === 'bar') {
+    sv(`M${L} ${cy - r} L${S - 30} ${cy - r} L${S - 30} ${cy + r} L${L} ${cy + r} Z`, { fill: true });
+    sv(`M${S - 30} ${cy - 5} L${E - 14} ${cy - 5} L${E - 14} ${cy + 5} L${S - 30} ${cy + 5} Z`);
+    sv(`M${E - 14} ${cy - 5} L${E} ${cy - 11} L${E} ${cy + 1} L${E - 14} ${cy + 5} Z`);
+  } else {
+    sv(`M${L} ${cy - r} L${S} ${cy - r} L${S} ${cy + r} L${L} ${cy + r} Z`, { fill: true });
+    if (kind === 'drill') {
+      sv(`M${S} ${cy - r} L${E - 16} ${cy - r + 1} L${E} ${cy} L${E - 16} ${cy + r - 1} L${S} ${cy + r} Z`);
+      for (let i = 0; i < 5; i++) sv(`M${S + 14 + i * 30} ${cy - r + 1} Q${S + 28 + i * 30} ${cy} ${S + 42 + i * 30} ${cy + r - 1}`, { wdt: 0.7 });
+    } else if (kind === 'mill') {
+      sv(`M${S} ${cy - r} L${E - 2} ${cy - r} L${E} ${cy} L${E - 2} ${cy + r} L${S} ${cy + r} Z`);
+      for (let i = 0; i < 5; i++) sv(`M${S + 14 + i * 32} ${cy - r} L${S + 36 + i * 32} ${cy + r}`, { wdt: 0.7 });
+    } else if (kind === 'reamer') {
+      sv(`M${S} ${cy - r + 1} L${E - 4} ${cy - r + 1} L${E} ${cy - r + 5} L${E} ${cy + r - 5} L${E - 4} ${cy + r - 1} L${S} ${cy + r - 1} Z`);
+      for (const k of [-6, 0, 6]) sv(`M${S + 8} ${cy + k} L${E - 8} ${cy + k}`, { wdt: 0.6 });
+    } else {
+      sv(`M${S} ${cy - r + 2} L${E - 14} ${cy - r + 2} L${E} ${cy - 6} L${E} ${cy + 6} L${E - 14} ${cy + r - 2} L${S} ${cy + r - 2} Z`);
+      for (let xx = S + 18; xx < E - 6; xx += 9) sv(`M${xx} ${cy - r + 3} L${xx + 4} ${cy + r - 3}`, { wdt: 0.6 });
+    }
+  }
+  if (coolant) p.drawCircle({ x: ox + E - 26, y: oy - cy, size: 2.6, color: GOLD });
+  const arrow = (x1: number, y1: number, x2: number, y2: number, gold = false) => {
+    sv(`M${x1} ${y1} L${x2} ${y2}`, { gold, wdt: 0.8 });
+    const a = Math.atan2(y2 - y1, x2 - x1), s2 = 4.5;
+    for (const [px, py, aa] of [[x2, y2, a], [x1, y1, a + Math.PI]] as [number, number, number][])
+      p.drawSvgPath(`M${px} ${py} L${px - s2 * Math.cos(aa - 0.4)} ${py - s2 * Math.sin(aa - 0.4)} L${px - s2 * Math.cos(aa + 0.4)} ${py - s2 * Math.sin(aa + 0.4)} Z`, { x: ox, y: oy, color: gold ? GOLD : INK });
+  };
+  const lab = (s: string, lx: number, ly: number, gold = false, center = true) => { const tw0 = tw(f, s, 7.5, true); txt(p, f, s, ox + lx - (center ? tw0 / 2 : 0), oy - ly - 2.6, 7.5, true, gold ? GOLD_D : INK); };
+  const l1s = kind === 'bar' ? S - 30 : S;
+  arrow(L, 12, E, 12); rect(p, ox + (L + E) / 2 - 22, oy - 16, 44, 9, rgb(1, 1, 1)); lab('전장 L', (L + E) / 2, 12);
+  arrow(l1s, 80, E, 80, true); rect(p, ox + (l1s + E) / 2 - 34, oy - 84, 68, 9, rgb(1, 1, 1)); lab(nm.L1, (l1s + E) / 2, 80, true);
+  arrow(-14, cy - r + 1, -14, cy + r - 1); lab('생크 d', -60, cy, false, false);
+  const dh = kind === 'bar' ? 6 : r - 1;
+  arrow(E + 14, cy - dh, E + 14, cy + dh); lab(nm.D, E + 20, cy, false, false);
+  if (coolant) lab('● 오일홀', E - 40, 26, true, false);
+}
 const cell = (r: SpecRecord, k: string) => k === 'no' ? r.no : k === 'd' ? fmtD(r.id_mm) : k === 'w' ? String(r.w_mm) : k === 'l' ? String(r.l_mm) : k === 'sh' ? String(r.d_mm) : k === 'z' ? String(r.flutes || '') : k === 'c' ? (r.coolant ? '●' : '') : (r.note ?? '');
 
 function groupLabel(rows: SpecRecord[], v: string) {
@@ -122,6 +178,7 @@ function drawSeries(doc: PDFDocument, f: Fonts, std: string, img: PDFImage | und
   let pages = 0;
   let page!: PDFPage, y = 0, lane = 0, top = 0;
   const head = `${std}  ${meta.name}`;
+  const nm = dimNames(std, rows);
   const newPage = (first: boolean) => {
     page = doc.addPage([W, H]); pages++;
     chrome(page, f, startNo() + pages - 1, `${FAM[fam][0]} · ${head}${first ? '' : '  (계속)'}`, fam);
@@ -145,18 +202,25 @@ function drawSeries(doc: PDFDocument, f: Fonts, std: string, img: PDFImage | und
       facts.forEach(([k, v], i) => { txt(page, f, k, M + i * 120, yy + 12, 7.5, false, MUTE); txt(page, f, v, M + i * 120, yy, 10.5, true); });
       txt(page, f, '적용 소재 ISO 513', W - M - 14 - 160, yy + 12, 7.5, false, MUTE);
       matDots(page, f, groups, W - M - 14 - 160, yy + 3, 8.5);
-      hline(page, M, W - M - 14, yy - 14, 1.2, INK);
-      top = yy - 26;
-    } else top = H - 52;
+      dimFigure(page, f, M, yy - 18, W - 2 * M - 14, nm.kind, nm, rows.some(r => r.coolant));
+      hline(page, M, W - M - 14, yy - 120, 1.2, INK);
+      top = yy - 134;
+    } else top = H - 58;
     y = top; lane = 0;
     drawHead();
   };
   const x0 = () => M + lane * (colW + laneGap);
   const drawHead = () => {
     let x = x0();
-    for (const c of cols) { 'r' in c && c.r ? txtR(page, f, c.h, x + c.w - 3, y, 7, true) : txt(page, f, c.h, x + 2, y, 7, true); x += c.w; }
-    hline(page, x0(), x0() + colW, y - 3.5, 0.9, INK);
-    y -= RH + 1;
+    for (const c of cols) {
+      const h1 = c.k === 'w' ? nm.L1s : c.h;
+      const right = 'r' in c && c.r;
+      right ? txtR(page, f, h1, x + c.w - 3, y + 7, 6.8, true) : txt(page, f, h1, x + 2, y + 7, 6.8, true);
+      if (c.h2) right ? txtR(page, f, c.h2, x + c.w - 3, y - 1, 6.2, false, MUTE) : txt(page, f, c.h2, x + 2, y - 1, 6.2, false, MUTE);
+      x += c.w;
+    }
+    hline(page, x0(), x0() + colW, y - 4.5, 0.9, INK);
+    y -= RH + 2;
   };
   const room = (n: number) => y - n * RH > 44;
   const nextSlot = () => {
@@ -232,8 +296,8 @@ function partNoPage(doc: PDFDocument, f: Fonts, no: number) {
   codes.forEach(([c, d], i) => { const cx = M + (i % 2) * 260, cy = yy - Math.floor(i / 2) * 16; txt(p, f, c, cx, cy, 8.5, true); txt(p, f, d, cx + 92, cy, 8.5); });
   yy -= Math.ceil(codes.length / 2) * 16 + 24;
   txt(p, f, '표 머리말', M, yy, 11, true); yy -= 16;
-  [['Ø D', '공구 지름'], ['L1', '유효장(드릴 홈 길이 · 엔드밀 날장 · 리머 날 길이)'], ['L', '전장'], ['d', '생크 지름 (h6)'], ['Z', '날 수'], ['IC ●', '오일홀(내부 급유)']].forEach(([a, b], i) => { txt(p, f, a, M + (i % 2) * 260, yy - Math.floor(i / 2) * 15, 8.5, true); txt(p, f, b, M + (i % 2) * 260 + 40, yy - Math.floor(i / 2) * 15, 8.5); });
-  yy -= 3 * 15 + 30;
+  [['지름 D', '공구 지름 (탭은 호칭경, 보링바는 최소 내경)'], ['L1', '드릴 홈 길이 · 엔드밀·리머 날 길이 · 탭 나사부 길이 · 바 가공 깊이'], ['전장 L', '공구 전체 길이'], ['생크 d', '자루 지름 (공차 h6)'], ['날 수 Z', '절삭날 개수'], ['오일홀 ●', '내부 급유 구멍 있음']].forEach(([a, b], i) => { txt(p, f, a, M, yy - i * 15, 8.5, true); txt(p, f, b, M + 58, yy - i * 15, 8.5); });
+  yy -= 6 * 15 + 16;
 
   // 규격 커버리지
   txt(p, f, '규격 커버리지', M, yy, 20, true); txt(p, f, 'Standard coverage — 세계 주요 규격 사이즈 범위를 통합해 수록', M, yy - 16, 9, false, MUTE);

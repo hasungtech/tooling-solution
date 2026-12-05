@@ -9,6 +9,6 @@ export function GET() {
   for (const r of CATALOG) count[r.std] = (count[r.std] ?? 0) + 1;
   const list = Object.entries(SERIES).map(([std, s]) => ({
     std, family: std[2], name: s.name, use: s.use, groups: s.groups, en: SERIES_EN[std] ?? '', count: count[std] ?? 0,
-  }));
+  })).sort((a, b) => 'DERT'.indexOf(a.family) - 'DERT'.indexOf(b.family));
   return Response.json({ total: CATALOG.length, series: list });
 }

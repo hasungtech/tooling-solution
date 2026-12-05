@@ -57,6 +57,15 @@ export const SERIES: Record<string, { name: string; use: string; groups: string 
   'TST-CU': { name: '초경 스파이럴 탭', use: '막힌 구멍 나사 — 미터·가는나사·UNC·UNF', groups: 'P·K·H' },
   'TST-ST': { name: '초경 직선홈 탭', use: '주철·고경도강(HRC~63)·단칩재', groups: 'K·H' },
   'TST-FM': { name: '초경 전조 탭', use: '칩 없는 소성 나사 — 강·알루미늄·연성재', groups: 'P·M·N' },
+  'TSD-CF': { name: 'CFRP·복합재 드릴', use: '탄소섬유·유리섬유 강화수지 — 8면 이중각·단검형·W포인트, ⌀2.5~12.7 + 인치', groups: 'N' },
+  'TSE-DC': { name: '다이아몬드 코팅 엔드밀', use: '흑연(그래파이트) 전극·CFRP·세라믹 그린바디 — 스퀘어·볼·코너R, ⌀1~12', groups: 'N' },
+  'TSR-TP': { name: '테이퍼 핀 리머 1:50', use: '테이퍼 핀 구멍(DIN 9 계열) — 소단경 ⌀1~12, 직선홈·나선홈', groups: 'P·M·K·N' },
+  'TSR-GV': { name: '소경 내경 홈 바', use: '스냅링·O링 홈 — 최소 내경 ⌀3~12, 홈 폭 0.5~2.0', groups: 'P·M·K·N' },
+  'TSR-TH': { name: '소경 내경 나사 바', use: '선반 내경 나사 — M3~M20 보통·가는나사', groups: 'P·M·K·N' },
+  'TSR-BK': { name: '백챔퍼·역면취 바', use: '구멍 뒷면 면취·버 제거 — 최소 구멍 ⌀2~12, 45°·30°', groups: 'P·M·K·N' },
+  'TST-PT': { name: '초경 관용 나사 탭', use: '배관 나사 — Rc(PT)·G(PF)·NPT 1/16~1', groups: 'P·K·N' },
+  'TST-EG': { name: '초경 STI(헬리코일) 탭', use: '나사 삽입물(헬리코일) 자리 — EG M3~M20 관통·막힘', groups: 'P·K·N' },
+  'TST-LS': { name: '초경 롱섕크 탭', use: '깊은 자리·간섭 회피 — M3~M20 포인트·스파이럴, 전장 100~200', groups: 'P·M·K' },
 };
 
 /** 영문 설명 (llms.txt · 영문 화면 · PDF 카탈로그) */
@@ -116,4 +125,13 @@ export const SERIES_EN: Record<string, string> = {
   'TST-CU': 'solid carbide spiral-flute tap (blind holes)',
   'TST-ST': 'solid carbide straight-flute tap (cast iron, hardened steel)',
   'TST-FM': 'solid carbide form tap (chipless)',
+  'TSD-CF': 'CFRP/composite drill, 8-facet double angle, dagger and brad-point, Ø2.5–12.7 + inch',
+  'TSE-DC': 'diamond-coated end mill for graphite electrodes, CFRP and green ceramics, square/ball/corner radius Ø1–12',
+  'TSR-TP': 'taper pin reamer 1:50 (DIN 9 type), small end Ø1–12, straight and spiral flute',
+  'TSR-GV': 'small internal grooving bar for circlip/O-ring grooves, min bore Ø3–12, width 0.5–2.0',
+  'TSR-TH': 'small internal threading bar, M3–M20 coarse and fine',
+  'TSR-BK': 'back chamfering / back deburring bar, min hole Ø2–12, 45° and 30°',
+  'TST-PT': 'solid carbide pipe tap, Rc (BSPT), G (BSPP) and NPT 1/16–1',
+  'TST-EG': 'solid carbide STI tap for helical inserts, EG M3–M20 through and blind',
+  'TST-LS': 'solid carbide long-shank tap, M3–M20 spiral point and spiral flute, OAL 100–200',
 };
