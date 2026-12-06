@@ -1,7 +1,7 @@
 // 시리즈 이름·용도·적용 소재 — 화면(클라이언트)에서도 가볍게 쓰도록 카탈로그 생성 코드와 분리했다.
 
 export const SERIES: Record<string, { name: string; use: string; groups: string }> = {
-  'TSD-G': { name: '범용 초경 드릴', use: '⌀1~25(0.1mm 간격) 3D·5D 일반/오일홀(C), 8D·12D 오일홀, 인치(분수·번호·문자) · 스터브(스크루머신) 길이 · 왼손(LH)', groups: 'P·K·M' },
+  'TSD-G': { name: '범용 초경 드릴', use: '⌀1~25(0.1mm 간격) 3D·5D 일반/오일홀(C), 8D·12D 오일홀, 인치(분수·번호·문자) · 스터브(스크루머신) 길이 · 왼손(LH) · 이중 선단각 3D', groups: 'P·K·M' },
   'TSD-HF': { name: '고이송 3날 오일홀 드릴', use: '양산 사이클 단축, ⌀3~20 3D·5D', groups: 'P·K' },
   'TSD-AL': { name: '비철 고나선 드릴', use: '알루미늄·동합금, ⌀1~20 3D·5D·8D', groups: 'N' },
   'TSD-DH': { name: '깊은구멍 오일홀 드릴', use: '10D~50D 심공, ⌀2~16', groups: 'P·K·M' },
@@ -24,7 +24,7 @@ export const SERIES: Record<string, { name: string; use: string; groups: string 
   'TSE-HP': { name: '다이내믹 가공 엔드밀', use: '트로코이달·고효율 측면, 가변 리드 5·6·7날, ⌀3~32 · 칩브레이커 · 쿨런트 스루 · 넥 릴리프', groups: 'P·M·K·S' },
   'TSE-RF': { name: '황삭 칩 분할 엔드밀', use: '대량 절삭 황삭, 3·4날 ⌀3~32', groups: 'P·M·K' },
   'TSE-HF': { name: '고이송 엔드밀', use: '얕은 절입·초고이송 면 황삭, ⌀1~32', groups: 'P·H·S' },
-  'TSE-LN': { name: '롱넥 엔드밀', use: '금형 깊은 리브 — 스퀘어·볼·코너R ⌀0.1~6, 넥 3~20×D', groups: 'P·H' },
+  'TSE-LN': { name: '롱넥 엔드밀', use: '금형 깊은 리브 — 스퀘어·볼·코너R ⌀0.1~6, 넥 3~20×D · 리브 엔드밀(유효길이 4~50mm 지정형)', groups: 'P·H' },
   'TSE-MC': { name: '마이크로 엔드밀', use: '⌀0.03~0.95 미세 가공 (의료·전자·금형) · 인치 소수 .005"~.060"', groups: 'P·H·N' },
   'TSE-BR': { name: '5축 정삭 엔드밀', use: '코니컬 테이퍼볼·배럴·오벌 — 임펠러·블레이드·금형 벽', groups: 'P·S·N' },
   'TSE-CH': { name: '면취 엔드밀', use: '60°·90°·120° 모따기·디버링, 앞뒤 면취, 교차 구멍·뒷면 디버링 밀', groups: 'P·M·K·N·H' },
