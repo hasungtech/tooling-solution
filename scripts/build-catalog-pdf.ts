@@ -94,51 +94,9 @@ function matDots(p: PDFPage, f: Fonts, groups: string[], x: number, y: number, r
 }
 
 // ── 표지 공통 ─────────────────────────────────────────
-// 방침(2026-12-06 대표 지시): 검은 바탕 금지 · 꾸밈 위주의 "AI 티" 금지 → 흰 바탕, 도면식 선화, 표 중심의 정통 공구 카탈로그 표지
-const RULE = rgb(0.78, 0.78, 0.8), DRAW = rgb(0.2, 0.2, 0.22);
-const seg = (p: PDFPage, x1: number, y1: number, x2: number, y2: number, t = 0.9, color = DRAW, dash?: number[]) => p.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, thickness: t, color, ...(dash ? { dashArray: dash } : {}) });
-// 치수선(양끝 화살표) — 가로 또는 세로
-function dimLine(p: PDFPage, x1: number, y1: number, x2: number, y2: number) {
-  seg(p, x1, y1, x2, y2, 0.5, GOLD_D);
-  const a = 4.5, b = 1.6;
-  if (y1 === y2) { for (const [x, d] of [[x1, 1], [x2, -1]] as const) { seg(p, x, y1, x + d * a, y1 + b, 0.5, GOLD_D); seg(p, x, y1, x + d * a, y1 - b, 0.5, GOLD_D); } }
-  else { for (const [y, d] of [[y1, 1], [y2, -1]] as const) { seg(p, x1, y, x1 + b, y + d * a, 0.5, GOLD_D); seg(p, x1, y, x1 - b, y + d * a, 0.5, GOLD_D); } }
-}
-// 표지 도면: 2날 드릴 외형도(자루 · 날 · 선단) + 치수 기호
-function coverDrawing(p: PDFPage, f: Fonts, x0: number, yc: number, len: number, dia: number) {
-  const r = dia / 2, xs = x0 + len * 0.4, xt = x0 + len - dia * 0.32, top = yc + r, bot = yc - r, ch = 4;
-  // 자루(모따기 포함)
-  seg(p, x0 + ch, top, xs, top, 1.1); seg(p, x0 + ch, bot, xs, bot, 1.1);
-  seg(p, x0, top - ch, x0 + ch, top, 1.1); seg(p, x0, bot + ch, x0 + ch, bot, 1.1); seg(p, x0, bot + ch, x0, top - ch, 1.1);
-  seg(p, x0 + ch, bot, x0 + ch, top, 0.4, RULE);
-  seg(p, xs, bot, xs, top, 0.6);
-  // 날부 외형 · 선단(140° 근사)
-  seg(p, xs, top, xt, top, 1.1); seg(p, xs, bot, xt, bot, 1.1);
-  seg(p, xt, top, x0 + len, yc, 1.1); seg(p, xt, bot, x0 + len, yc, 1.1);
-  // 나선 홈: 굵은 선(홈 가장자리) + 가는 선(마진)
-  const pitch = dia * 0.78;
-  for (let x = xs + 6; x < xt - 4; x += pitch) {
-    const x2 = Math.min(x + pitch * 0.62, xt);
-    seg(p, x, bot, x2, top, 0.9);
-    const x3 = x + pitch * 0.2, x4 = Math.min(x3 + pitch * 0.62, xt);
-    if (x4 > x3 && x3 < xt - 4) seg(p, x3, bot, x4, top, 0.35, MUTE);
-  }
-  // 중심선
-  seg(p, x0 - 16, yc, x0 + len + 16, yc, 0.4, GOLD_D, [10, 3, 2, 3]);
-  // 치수: 전장 L(위) · 날 길이 L1(아래) · 지름 D(오른쪽) · 자루 d(왼쪽)
-  const yL = top + 34, yL1 = bot - 30;
-  seg(p, x0, top + 4, x0, yL + 5, 0.35, MUTE); seg(p, x0 + len, yc + 4, x0 + len, yL + 5, 0.35, MUTE);
-  dimLine(p, x0, yL, x0 + len, yL);
-  txt(p, f, '전장 L', x0 + len / 2 - tw(f, '전장 L', 8, true) / 2, yL + 5, 8, true);
-  seg(p, xs, bot - 4, xs, yL1 - 5, 0.35, MUTE); seg(p, x0 + len, yc - 4, x0 + len, yL1 - 5, 0.35, MUTE);
-  dimLine(p, xs, yL1, x0 + len, yL1);
-  txt(p, f, '날 길이 L1', (xs + x0 + len) / 2 - tw(f, '날 길이 L1', 8, true) / 2, yL1 - 12, 8, true);
-  const xD = x0 + len + 30, xd = x0 - 30;
-  seg(p, xt + 2, top, xD + 5, top, 0.35, MUTE); seg(p, xt + 2, bot, xD + 5, bot, 0.35, MUTE);
-  dimLine(p, xD, bot, xD, top); txt(p, f, '지름 D', xD + 6, yc - 3, 8, true);
-  seg(p, x0 - 2, top, xd - 5, top, 0.35, MUTE); seg(p, x0 - 2, bot, xd - 5, bot, 0.35, MUTE);
-  dimLine(p, xd, bot, xd, top); txtR(p, f, '자루 d', xd - 6, yc - 3, 8, true);
-}
+// 방침(2026-12-06 대표 지시): 검은 바탕 금지. 표지는 대표가 준 참고 카탈로그 방식 —
+// 단색 바탕 전면 · 오른쪽 위 흰 로고 · 가운데 웹 주소 + 가는 선 · 점 두 개 + 굵고 좁은 흰색 영문 제목 · 뒤표지는 같은 색에 연락처만
+const COVER = rgb(0.79, 0.69, 0.49), WHITE = rgb(1, 1, 1), COVER_INK = rgb(0.36, 0.29, 0.16);
 
 // ── 시리즈 쪽 ─────────────────────────────────────────────
 interface Img { std: string; img?: PDFImage }
@@ -324,77 +282,40 @@ function drawSeries(doc: PDFDocument, f: Fonts, std: string, img: PDFImage | und
 }
 
 // ── 앞쪽 ─────────────────────────────────────────────
-function cover(p: PDFPage, f: Fonts, logo: PDFImage, title2: string, famStart: Map<string, number>) {
-  // 머리: 로고 · 판 표시
-  const lw = 190;
-  p.drawImage(logo, { x: M, y: H - 82, width: lw, height: (lw * LOGO_H) / LOGO_W });
-  txtR(p, f, 'PRODUCT CATALOG', W - M, H - 64, 9, true);
-  txtR(p, f, `Edition ${edition}`, W - M, H - 78, 9, false, MUTE);
-  hline(p, M, W - M, H - 100, 1.4, INK);
-  // 도면
-  coverDrawing(p, f, M + 62, H - 255, W - 2 * M - 124, 62);
-  txt(p, f, '외형도 — 초경 드릴 (치수 기호는 본문 사이즈 표와 같습니다)', M, H - 356, 7.5, false, MUTE);
-  // 제목
-  const t1 = '초경 절삭공구';
-  txt(p, f, t1, M, 388, 44, true);
-  rect(p, M - 3, 330, tw(f, title2, 44, true) + 6, 17, HL);
-  txt(p, f, title2, M, 336, 44, true);
-  txt(p, f, '드릴 · 엔드밀 · 리머 · 탭', M, 304, 12);
-  // 수록 내용 표
-  let y = 250;
-  hline(p, M, W - M, y + 14, 1.2, INK);
-  txt(p, f, '수록', M, y, 8, true, MUTE); txt(p, f, '시리즈', M + 250, y, 8, true, MUTE); txt(p, f, '품번', M + 340, y, 8, true, MUTE); txtR(p, f, '쪽', W - M, y, 8, true, MUTE);
-  hline(p, M, W - M, y - 7, 0.6, RULE); y -= 24;
-  for (const fam of ['D', 'E', 'R', 'T']) {
-    const sN = Object.keys(SERIES).filter(k => k[2] === fam).length, n = CATALOG.filter(r => r.family === fam).length;
-    txt(p, f, FAM[fam][0], M, y, 12, true); txt(p, f, FAM[fam][1], M + 90, y, 8.5, false, MUTE);
-    txt(p, f, String(sN), M + 250, y, 11); txt(p, f, n.toLocaleString(), M + 340, y, 11);
-    txtR(p, f, String(famStart.get(fam) ?? ''), W - M, y, 11, true);
-    hline(p, M, W - M, y - 9, 0.6, RULE); y -= 26;
-  }
-  txt(p, f, '합계', M, y, 10, true); txt(p, f, String(Object.keys(SERIES).length), M + 250, y, 11, true); txt(p, f, CATALOG.length.toLocaleString(), M + 340, y, 11, true);
-  // 발
-  hline(p, M, W - M, 76, 1.4, INK);
-  txt(p, f, 'www.toolingsolution.ai', M, 56, 9.5, true);
-  if (FACTS.email) txtR(p, f, FACTS.email, W - M, 56, 9.5);
+function cover(p: PDFPage, f: Fonts, logoW: PDFImage, title: string, display: PDFFont) {
+  rect(p, 0, 0, W, H, COVER);
+  // 오른쪽 위 로고
+  const lw = 185;
+  p.drawImage(logoW, { x: W - M - 12 - lw, y: H - 96, width: lw, height: (lw * LOGO_H) / LOGO_W });
+  // 웹 주소 + 오른쪽 끝까지 가는 선
+  const url = 'www.toolingsolution.ai', ux = 58, uy = 518;
+  txt(p, f, url, ux, uy, 10.5, true, WHITE);
+  p.drawLine({ start: { x: ux + tw(f, url, 10.5, true) + 6, y: uy + 2 }, end: { x: W, y: uy + 2 }, thickness: 0.7, color: WHITE });
+  // 점 두 개 + 제목(굵고 좁은 영문)
+  let size = 108;
+  while (display.widthOfTextAtSize(title, size) > W - ux - 40) size -= 2;
+  // Anton: 글자 아랫선은 drawText 기준 y에서 약 0.14em 위, 대문자 높이는 약 0.77em (렌더 실측)
+  const lift = size * 0.14, capH = size * 0.77;
+  const top = uy - 14;                       // 대문자 윗선
+  const ty = top - capH - lift;              // drawText 기준 y
+  p.drawCircle({ x: ux - 13, y: top - 14, size: 4.2, color: WHITE });
+  p.drawCircle({ x: ux - 13, y: top - 32, size: 4.2, color: WHITE });
+  p.drawText(title, { x: ux, y: ty, size, font: display, color: WHITE });
+  // 제목 아래 왼쪽 끝부터 오른쪽 끝까지 가는 선
+  p.drawLine({ start: { x: 0, y: top - capH - 26 }, end: { x: W, y: top - capH - 26 }, thickness: 0.7, color: WHITE });
 }
 
 // ── 뒤표지 ─────────────────────────────────────────────
-function backCover(doc: PDFDocument, f: Fonts, logo: PDFImage, imgs: Map<string, PDFImage>) {
+function backCover(doc: PDFDocument, f: Fonts) {
   const p = doc.addPage([W, H]);
-  hline(p, M, W - M, H - 60, 1.4, INK);
-  // 제품군 그림 4점
-  const fams: [string, string][] = [['D', 'TSD-G'], ['E', 'TSE-G'], ['R', 'TSR-HX'], ['T', 'TST-CU']];
-  const cw = (W - 2 * M - 3 * 18) / 4;
-  fams.forEach(([fam, std], i) => {
-    const x = M + i * (cw + 18);
-    const im = imgs.get(std);
-    if (im) { const ih = (cw * im.height) / im.width; p.drawImage(im, { x, y: H - 118 - ih / 2, width: cw, height: ih }); }
-    hline(p, x, x + cw, H - 152, 0.6, RULE);
-    txt(p, f, FAM[fam][0], x, H - 168, 10.5, true); txt(p, f, FAM[fam][1], x, H - 180, 7, false, MUTE);
-  });
-  // 견적 문의 — 표
-  txt(p, f, '견적 문의', M, H - 250, 22, true);
-  txt(p, f, '아래 세 가지를 이메일로 보내 주시면 견적서를 보내 드립니다.', M, H - 270, 9.5, false, MUTE);
-  const rows: [string, string][] = [
-    ['1  품번 또는 도면', '카탈로그 품번, 도면, 지금 쓰는 공구 품번 중 하나'],
-    ['2  수량 · 가공 소재', '필요 수량과 깎을 소재, 받으실 곳'],
-    ['3  견적 회신', '단가 · 납기 · 운송비를 적은 견적서를 이메일로 보내 드립니다'],
-    ['샘플', '문의를 주시면 담당자가 안내해 드립니다'],
-    ['회신', '문의를 받으면 최대한 빠르게 연락드리겠습니다'],
-    ['치수', '표기 치수는 주문 전 견적서에서 다시 확인해 드립니다'],
-  ];
-  let y = H - 304;
-  hline(p, M, W - M, y + 16, 1.2, INK);
-  for (const [k, v] of rows) { txt(p, f, k, M, y, 10, true); txt(p, f, v, M + 150, y, 10); hline(p, M, W - M, y - 10, 0.6, RULE); y -= 28; }
-  // 맺음
-  const lw = 200;
-  p.drawImage(logo, { x: M, y: 150, width: lw, height: (lw * LOGO_H) / LOGO_W });
-  txt(p, f, 'www.toolingsolution.ai', M, 122, 13, true);
-  if (FACTS.email) txt(p, f, FACTS.email, M, 104, 11);
-  hline(p, M, W - M, 76, 1.4, INK);
-  txt(p, f, `Edition ${edition}`, M, 56, 8.5, false, MUTE);
-  txtR(p, f, `${Object.keys(SERIES).length}개 시리즈 · ${CATALOG.length.toLocaleString()} 품번`, W - M, 56, 8.5, false, MUTE);
+  rect(p, 0, 0, W, H, COVER);
+  const rows: [string, string][] = [['제품', '초경 드릴 · 엔드밀 · 리머 · 탭'], ['문의', '품번 또는 도면, 수량, 가공 소재를 이메일로 보내 주세요']];
+  const rows2: [string, string][] = [['WEB', 'www.toolingsolution.ai'], ['E-MAIL', FACTS.email ?? '']];
+  let y = 150;
+  const x = 66;
+  for (const [k, v] of rows) { txt(p, f, k, x, y, 8.5, true, COVER_INK); txt(p, f, v, x + tw(f, k, 8.5, true) + 6, y, 8.5, false, WHITE); y -= 14; }
+  y -= 10;
+  for (const [k, v] of rows2) { if (!v) continue; txt(p, f, k, x, y, 8.5, true, COVER_INK); txt(p, f, v, x + tw(f, k, 8.5, true) + 6, y, 8.5, false, WHITE); y -= 14; }
 }
 
 function partNoPage(doc: PDFDocument, f: Fonts, no: number) {
@@ -579,7 +500,9 @@ async function main() {
   // 구분 쪽 (자리에 다시 그리기)
   const famArt: Record<string, string> = { D: 'TSD-G', E: 'TSE-G', R: 'TSR-HX', T: 'TST-CU' };
   for (const d of dividers) familyDivider(d.page, f, d.no, d.fam, toc, imgs.get(famArt[d.fam]));
-  cover(coverPage, f, logo, '종합 카탈로그', famStart);
+  const logoW = await doc.embedPng(fs.readFileSync(path.join(ROOT, 'public/brand/ts-logo-white.png')));
+  const display = await doc.embedFont(fs.readFileSync(path.join(ROOT, 'scripts/fonts/Anton-Regular.ttf')), { subset: true });
+  cover(coverPage, f, logoW, 'CARBIDE TOOLS', display);
   // 목차
   chrome(tocPage, f, 2, '목차 Contents');
   txt(tocPage, f, '목차', M, H - 80, 20, true); txt(tocPage, f, 'Contents', M, H - 96, 9, false, MUTE);
@@ -601,7 +524,7 @@ async function main() {
   });
   guidePages(doc, f);
   // 뒤표지
-  backCover(doc, f, logo, imgs);
+  backCover(doc, f);
   const bytes = await doc.save({ useObjectStreams: true });
   fs.writeFileSync(path.join(OUT_DIR, 'Tooling-Solution-Catalog.pdf'), bytes);
   console.log(`[catalog-pdf] 전체판 ${doc.getPageCount()}쪽 · ${CATALOG.length} 품번 · ${(bytes.length / 1048576).toFixed(1)}MB · ${((Date.now() - t0) / 1000).toFixed(1)}s`);
