@@ -699,6 +699,24 @@ for (const t of UNIFIED.filter(t => t.major <= 12.7)) {
 for (const p of [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3]) { const cd = p <= 1 ? 10 : p <= 2 ? 12 : 16; push(rec('E', 'TSE-TM', `EXP${String(Math.round(p * 100)).padStart(3, '0')}`, cd, Math.round(cd * 2), cd <= 10 ? 72 : cd <= 12 ? 83 : 92, cd, 4, 0, 'thread', true, SRC_IND), `외경(수나사) 나사 밀 · 미터 피치 ${p} · 지름 무관 공용`); }
 for (const tpi of [32, 28, 24, 20, 18, 16, 14, 13, 12]) { const cd = tpi >= 20 ? 9.53 : 12.7; push(rec('E', 'TSE-TM', `EXT${tpi}`, cd, Math.round(cd * 2), cd <= 10 ? 72 : 83, cd, 4, 0, 'thread', true, SRC_INCH), `외경(수나사) 나사 밀 · ${tpi}산(UN·UNJ 60°) · 지름 무관 공용`); }
 
+// ════════════════════════ 9차 (2026-12-06) — 1~5차 조사 중 미반영분 정리 ════════════════════════
+// TSE-MC 인치 소수 지름 마이크로 엔드밀 .005"–.060" (스퀘어·볼 2날, 생크 1/8")
+for (const th of [5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 31, 35, 40, 45, 47, 50, 55, 60]) { const mm = r2(th / 1000 * IN);
+  for (const [sfx, shp] of [['SQI', 'square'], ['BI', 'ball']] as const) push(rec('E', 'TSE-MC', sfx, mm, r2(Math.max(0.05, mm * 1.5)), 38, 3.175, 2, 0, shp, false, SRC_INCH), `.${String(th).padStart(3, '0')}" · 생크 1/8"`);
+}
+// TSE-HP 넥 릴리프(목을 가늘게 — 깊은 벽 간섭 회피) 7날, 목 길이 3×D
+for (const d of [6, 8, 10, 12, 16, 20]) { const m = emDims(d); push(rec('E', 'TSE-HP', 'RN7', d, Math.round(d * 1.5), Math.round(m.l + d * 2), m.sh, 7, 0, 'corner', false, SRC_WORLD), `7날 칩브레이커 · 넥 릴리프(목 ⌀${r2(d - 0.4)} × 3×D) · 코너 R${d <= 10 ? 0.5 : 1.0}`); }
+// TSE-CE DLC 코팅(구리·황동·알루미늄 겸용) 스퀘어 2날·볼
+emLine('TSE-CE', [{ s: 'DSQ2', fl: 2, shape: 'square', max: 12, inch: false }, { s: 'DB2', fl: 2, shape: 'ball', max: 12, inch: false }]);
+// TSE-DC 초경·세라믹 소결체 직접 가공용 다이아몬드 코팅 볼·코너R ⌀0.2–6
+for (const d of [0.2, 0.3, 0.5, 0.8, 1, 1.5, 2, 3, 4, 6]) for (const [sfx, shp, nm] of [['HMB', 'ball', '볼'], ['HMR', 'corner', '코너R']] as const) push(rec('E', 'TSE-DC', sfx, d, r2(d * 1.0), 50, d <= 3 ? 4 : 6, 2, 0, shp, false, SRC_WORLD), `초경(소결체)·세라믹 직접 가공 · 다이아몬드 코팅 ${nm}`);
+// TSE-CH 교차 구멍·뒷면 디버링 밀(앞뒤 90° 날, 목 가늘게) ⌀1–12
+for (const d of [1, 1.5, 2, 3, 4, 5, 6, 8, 10, 12]) push(rec('E', 'TSE-CH', 'BD', d, r2(d * 0.5), d <= 6 ? 50 : 63, Math.max(3, d), d < 3 ? 2 : 4, 0, 'chamfer', false, SRC_WORLD), `교차 구멍·뒷면 디버링 · 목 ⌀${r2(d * 0.6)} × 3×D`);
+// UNJ(항공 인치 · 골 R) 탭 — #4 ~ 1/2, 포인트·스파이럴
+for (const t of UNIFIED.filter(t => t.major >= 2.8 && t.major <= 12.7)) for (const [std, shape, use] of [['TST-SP', 'tap-point', '관통'], ['TST-CU', 'tap-spiral', '막힘']] as const) {
+  push(rec('T', std, t.code.replace(/^U/, 'J'), t.major, Math.round(t.major * 2 + 4), t.major <= 3 ? 46 : t.major <= 6 ? 63 : 89, Math.max(3, Math.ceil(t.major * 0.8)), t.major <= 6 ? 3 : 4, 0, shape, t.major >= 6, SRC_INCH), `${t.label.replace('UNC', 'UNJC').replace('UNF', 'UNJF')} (항공 · 골 R · 3B) · ${use} · 하공 ⌀${r2(t.tap + 0.1)}`);
+}
+
 // ════════════════════════════════════════════════════
 const byKeyMap = new Map<string, SpecRecord>();
 for (const r of list) if (!byKeyMap.has(r.key)) byKeyMap.set(r.key, r);
