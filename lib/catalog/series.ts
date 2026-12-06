@@ -18,7 +18,7 @@ export const SERIES: Record<string, { name: string; use: string; groups: string 
   'TSD-BN': { name: '버니싱 드릴', use: '알루미늄 하공 없이 정밀 구멍(드릴+다듬질 일체), ⌀3~16', groups: 'N' },
   'TSE-G': { name: '범용 엔드밀', use: '스퀘어 2·3·4날·볼·코너R, ⌀1~32 보통/롱, 인치 · AlTiN 코팅', groups: 'P·K' },
   'TSE-S': { name: 'SUS용 엔드밀', use: '스테인리스 — 스퀘어·코너R·볼, ⌀1~32', groups: 'M' },
-  'TSE-H': { name: '고경도 엔드밀', use: '열처리 금형강(HRC 45~70) — 스퀘어 4·6날·볼·코너R', groups: 'H·P' },
+  'TSE-H': { name: '고경도 엔드밀', use: '열처리 금형강(HRC 45~70) — 스퀘어 4·6날·볼·코너R · Si 계열 코팅', groups: 'H·P' },
   'TSE-NT': { name: '내열합금 엔드밀', use: '인코넬·티타늄 — 스퀘어·코너R, ⌀3~32', groups: 'S' },
   'TSE-AL': { name: '알루미늄 엔드밀', use: '비철 고속 — 2·3날·볼·코너R, ⌀1~32, 인치', groups: 'N' },
   'TSE-HP': { name: '다이내믹 가공 엔드밀', use: '트로코이달·고효율 측면, 가변 리드 5·6·7날, ⌀3~32 · 칩브레이커 · 쿨런트 스루 · 넥 릴리프', groups: 'P·M·K·S' },
