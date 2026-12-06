@@ -648,6 +648,57 @@ for (const b of [6, 8, 10, 12]) for (const w of [1, 1.5, 2]) {
 // TSE-CE 구리 전극 엔드밀(CrN 코팅 — 구리가 날에 들러붙지 않게) — 스퀘어 2날·볼·코너R, ⌀1–12 (2026-12-06 Mitsubishi CRN 계열 대조)
 emLine('TSE-CE', [{ s: 'SQ2', fl: 2, shape: 'square', max: 12, inch: false }, { s: 'B2', fl: 2, shape: 'ball', max: 12, inch: false }, { s: 'CR2', fl: 2, shape: 'corner', min: 2, max: 12, inch: false }]);
 
+// ════════════════════════ 8차 보강 (2026-12-06) — Seco·Walter·Iscar·OSG·KYOCERA SGS·YG-1·Helical·Garr·Hoffmann·MSC·McMaster·ZCC-CT·Emuge·Ingersoll·Valor 대조 ════════════════════════
+// TSE-MF 초다날 피니셔(측면 정삭 전용) — 8·10·12날, 45° 헬릭스, 스퀘어·코너R0.5, 레귤러·롱, ⌀6–20
+for (const d of [6, 8, 10, 12, 16, 20]) for (const fl of [8, 10, 12]) {
+  if ((fl === 10 && d < 10) || (fl === 12 && d < 12)) continue;
+  const m = emDims(d);
+  for (const long of [false, true]) {
+    const l1 = long ? Math.round(d * 4) : Math.round(d * 2.2), l = long ? Math.round(d * 4 + Math.max(50, d * 4)) : m.l;
+    push(rec('E', 'TSE-MF', `F${fl}${long ? 'L' : ''}`, d, l1, l, m.sh, fl, 0, 'square', false, SRC_WORLD), `${fl}날 측면 정삭 · 45° 헬릭스${long ? ' · 롱(날 길이 4×D)' : ''}`);
+    if (d >= 8) push(rec('E', 'TSE-MF', `F${fl}R${long ? 'L' : ''}`, d, l1, l, m.sh, fl, 0, 'corner', false, SRC_WORLD), `${fl}날 측면 정삭 · 코너 R0.5${long ? ' · 롱(날 길이 4×D)' : ''}`);
+  }
+}
+// TSE-HP 사양 축 — 칩브레이커(칩을 잘게 끊는 노치) 5·6·7날 · 쿨런트 스루(날 사이로 절삭유 분출) 6날
+for (const d of [6, 8, 10, 12, 16, 20, 25]) {
+  const m = emDims(d);
+  for (const fl of [5, 6, 7]) push(rec('E', 'TSE-HP', `CB${fl}`, d, Math.round(d * 2.5), m.l, m.sh, fl, 0, 'rougher', false, SRC_WORLD), `${fl}날 칩브레이커 · 가변 피치 · 코너 R${d <= 10 ? 0.5 : 1.0}`);
+  push(rec('E', 'TSE-HP', 'CT6', d, Math.round(d * 2.5), m.l, m.sh, 6, 0, 'corner', true, SRC_WORLD), `6날 쿨런트 스루 · 칩브레이커 · 코너 R${d <= 10 ? 0.5 : 1.0} · 내열합금·SUS 깊은 포켓`);
+}
+// TSD-G 사양 축 — 스크루머신(스터브) 길이: 짧고 강성 높음. 미터 ⌀1–13(0.1) + 인치 분수·번호·문자 / 왼손(LH) 드릴 ⌀1–10
+for (const d of range(1, 13, 0.1)) push(rec('D', 'TSD-G', 'STB', d, Math.max(6, Math.round(d * 2.5 + 3)), Math.round(d * 2.5 + 3 + Math.max(28, d * 3.2)), Math.max(3, Math.ceil(d)), 2, 2, 'point', false, SRC_IND), '스터브(스크루머신) 길이 · 135°');
+for (const x of inchDrills(1.0, 12.7)) push(rec('D', 'TSD-G', 'STBI', x.mm, Math.max(6, Math.round(x.mm * 2.5 + 3)), Math.round(x.mm * 2.5 + 3 + Math.max(28, x.mm * 3.2)), Math.max(3, Math.ceil(x.mm)), 2, 2, 'point', false, SRC_INCH), `${x.label} · 스터브(스크루머신) 길이 · 135°`);
+for (const d of range(1, 10, 0.5)) push(rec('D', 'TSD-G', 'LH', d, Math.round(d * 4 + 4), Math.round(d * 4 + 4 + Math.max(30, d * 3.5)), Math.max(3, Math.ceil(d)), 2, 3, 'point', false, SRC_WORLD), '왼손 절삭(주축 역회전용 — 자동선반·부러진 볼트 제거)');
+// TSD-FB 플랫 보텀 카운터보어(스폿페이서) — 4날 · 원통 마진(구멍 벽을 깎지 않음) · 센터컷, ⌀1–25 + 롱리치
+for (const d of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 11, 12, 14, 15, 16, 18, 20, 25]) {
+  const m = emDims(d);
+  push(rec('D', 'TSD-FB', 'SF4', d, r2(Math.max(2, d * 1.0)), m.l, m.sh, 4, 0, 'flat180', false, SRC_WORLD), '4날 플랫 보텀 카운터보어 · 원통 마진 · 센터컷');
+  if (d >= 3 && d <= 16) push(rec('D', 'TSD-FB', 'SF4L', d, r2(d * 1.0), Math.round(m.l + d * 3), m.sh, 4, 0, 'flat180', false, SRC_WORLD), '4날 플랫 보텀 카운터보어 · 롱리치(목 3×D)');
+}
+// TSD-MC 세라믹·유리용 다이아몬드 코팅 마이크로 드릴 ⌀0.05–2.0
+for (const d of [0.05, 0.08, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.2, 1.5, 2]) push(rec('D', 'TSD-MC', 'GL', d, r2(Math.max(0.3, d * 5)), 38, 3, 2, 5, 'point', false, SRC_WORLD), '세라믹·유리·석영용 · 다이아몬드 코팅');
+// TSE-CV 볼록 R 커터(공구 날이 볼록 → 가공물에 반원 홈) — R0.5–R4, 목 릴리프
+for (const r of [0.5, 0.8, 1, 1.2, 1.5, 2, 2.5, 3, 4]) push(rec('E', 'TSE-CV', 'VX', r, r2(r * 2), r <= 2 ? 57 : 75, r <= 1.5 ? 6 : r <= 3 ? 10 : 16, 4, 0, 'concave', false, SRC_WORLD), `볼록 R${fmtW(r)} · 반원 홈(폭 ${fmtW(r * 2)}) 성형 · 목 릴리프`);
+// TSR-BB 역선삭(백턴) 바 — 스위스형 자동선반 뒷면 가공, 최소 내경 ⌀4–8
+for (const d of [4, 5, 6, 7, 8]) push(rec('R', 'TSR-BB', 'BT', d, r2(d * 3), 50, d <= 5 ? 5 : d <= 6 ? 6 : 7, 1, 3, 'borer', true, SRC_WORLD), `역선삭(백턴) · 최소 내경 ⌀${d} · 날끝 R0.1`);
+// TST-ST 전용 탭 — HD: 고경도강 HRC 50~63 전용(6HX) / CI: 주철·알루미늄 다이캐스트 전용(대유량 오일홀, 6HX). M3–M12
+for (const t of METRIC.filter(t => t.major >= 3 && t.major <= 12 && Number.isInteger(t.major))) {
+  const base = [Math.round(t.major * 2 + 4), t.major <= 3 ? 46 : t.major <= 6 ? 63 : 89, Math.max(3, Math.ceil(t.major * 0.8))] as const;
+  push(rec('T', 'TST-ST', `${t.code}HD`, t.major, base[0], base[1], base[2], t.major <= 6 ? 4 : 5, 0, 'tap-straight', false, SRC_IND), `${t.label}${t.pitch} · 고경도강 HRC 50~63 전용 · 6HX · 하공 ⌀${r2(t.tap + (t.major <= 6 ? 0.1 : 0.2))} (일반보다 크게)`);
+  if (t.major >= 4) push(rec('T', 'TST-ST', `${t.code}CI`, t.major, base[0], base[1], base[2], t.major <= 6 ? 3 : 4, 0, 'tap-straight', true, SRC_IND), `${t.label}${t.pitch} · 주철·알루미늄 다이캐스트 전용 · 대유량 오일홀 · 6HX · 하공 ⌀${t.tap}`);
+}
+// TSE-TM — MJ·UNJ(항공 · 골 R 관리) 내경 나사 밀 / 외경 나사 밀(피치별 · 수나사 가공)
+for (const t of METRIC.filter(t => t.major >= 3 && t.major <= 12 && Number.isInteger(t.major))) {
+  const cd = r2(Math.round(t.major * 0.72 * 10) / 10);
+  push(rec('E', 'TSE-TM', `MJ${t.major}`, cd, r2(t.major * 2), cd <= 6 ? 57 : 72, Math.max(3, Math.ceil(cd)), cd < 3 ? 3 : 4, 0, 'thread', cd >= 6, SRC_IND), `MJ${t.major}${t.pitch} (항공 · 골 R) 내경 나사 밀 · 2×D`);
+}
+for (const t of UNIFIED.filter(t => t.major <= 12.7)) {
+  const cd = r2(Math.round(t.major * 0.72 * 10) / 10), j = t.code.replace(/^U/, 'J');
+  push(rec('E', 'TSE-TM', j, cd, r2(t.major * 2), cd <= 6 ? 57 : 72, Math.max(3, Math.ceil(cd)), cd < 3 ? 3 : 4, 0, 'thread', cd >= 6, SRC_INCH), `${t.label.replace('UNC', 'UNJC').replace('UNF', 'UNJF')} (항공 · 골 R) 내경 나사 밀 · 2×D`);
+}
+for (const p of [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3]) { const cd = p <= 1 ? 10 : p <= 2 ? 12 : 16; push(rec('E', 'TSE-TM', `EXP${String(Math.round(p * 100)).padStart(3, '0')}`, cd, Math.round(cd * 2), cd <= 10 ? 72 : cd <= 12 ? 83 : 92, cd, 4, 0, 'thread', true, SRC_IND), `외경(수나사) 나사 밀 · 미터 피치 ${p} · 지름 무관 공용`); }
+for (const tpi of [32, 28, 24, 20, 18, 16, 14, 13, 12]) { const cd = tpi >= 20 ? 9.53 : 12.7; push(rec('E', 'TSE-TM', `EXT${tpi}`, cd, Math.round(cd * 2), cd <= 10 ? 72 : 83, cd, 4, 0, 'thread', true, SRC_INCH), `외경(수나사) 나사 밀 · ${tpi}산(UN·UNJ 60°) · 지름 무관 공용`); }
+
 // ════════════════════════════════════════════════════
 const byKeyMap = new Map<string, SpecRecord>();
 for (const r of list) if (!byKeyMap.has(r.key)) byKeyMap.set(r.key, r);
