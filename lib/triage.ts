@@ -10,6 +10,7 @@ import type { Dict, Lang } from './i18n';
 import { ko } from './locales/ko';
 import { failureText } from './catalog/failure-i18n';
 import { FAILURE_MODES } from './catalog/materials';
+import { FACTS } from './facts';
 import { byKey, crossReference, detectMedia, findPartKey, nearestByDims as nearestRecord, search } from './catalog/search';
 import type { SpecRecord } from './catalog/types';
 import { cuttingConditions, detectTool, detectXd } from './calc';
@@ -74,8 +75,10 @@ export function detDims(tx: string): Dims | null {
   const t = normalizeNumbers(tx).replace(new RegExp(QTY_RE.source, 'gi'), ' ');
   const m = t.match(/(?:[⌀ØΦφ]|\bD|직경|지름|외경|dia(?:meter)?\.?|径|直径)\s*[:=]?\s*(\d{1,2}(?:\.\d{1,2})?)(?![\d.])/i)
     ?? t.match(/(\d{1,2}(?:\.\d{1,2})?)\s*(?:파이|mm\s*(?:드릴|엔드밀|리머|drill|end\s?mill|reamer))/i);
-  if (!m) return null;
-  const id = parseFloat(m[1]);
+  // 공구 종류가 문장에 있으면 «10mm», «8.5 mm»도 지름으로 읽는다 (깊이·길이 표현은 제외)
+  const m2 = m ?? (detectTool(t) ? t.replace(/(?:깊이|depth|深さ|深|전장|길이|long|length)\s*[:=]?\s*\d+(?:\.\d+)?\s*(?:mm)?/gi, ' ').replace(/\d+(?:\.\d+)?\s*mm?\s*(?:deep|깊이)/gi, ' ').match(/(\d{1,2}(?:\.\d{1,2})?)\s*(?:mm|㎜|ミリ|毫米)(?![\d.])/i) : null);
+  if (!m2) return null;
+  const id = parseFloat(m2[1]);
   if (!(id >= 0.5 && id <= 32)) return null;
   return { id, w: detW(t) ?? 0 };
 }
@@ -141,6 +144,50 @@ const PROBLEM_HINT =
 const CUT_HINT = /절삭\s*조건|가공\s*조건|회전수|이송|절삭\s*속도|rpm|\bS\s*값|\bF\s*값|feeds?\s*(?:and|&)\s*speeds?|cutting\s*(?:data|speed|condition)|spindle|feed\s*rate|\bVc\b|切削条件|回転数|送り|切削速度|转速|进给|切削参数|轉速|進給|Schnittdaten|Drehzahl|Vorschub|velocidad de corte|avance|vitesse de coupe/i;
 /** 고장·불량 증상 — 공구 손상과 가공 품질 */
 const TOOL_PROBLEM = /부러|파손|깨지|깨져|빨리\s*닳|마모|치핑|이빨|떨림|채터|진동|칩.*(?:막|엉|감)|버\b|거스러미|면\s*조도|면이\s*거칠|구멍.*(?:커|크게|틀어)|진원|붙어|녹아\s*붙|열|break|broke|snap|chip(?:ping)?|chatter|vibrat|burr|rough|oversize|built[- ]?up|折れ|欠け|びびり|バリ|断|崩刃|振动|毛刺/i;
+const PRICE_HINT = /가격|단가|얼마|견적가|납기|리드\s*타임|재고|price|cost|how much|lead\s*time|in stock|delivery time|価格|値段|納期|在庫|价格|多少钱|交期|库存/i;
+const SAMPLE_HINT = /샘플|시제품|sample|サンプル|样品|樣品/i;
+const REPLY_HINT = /(언제|얼마나).{0,12}(답|연락|회신)|(답변|회신|연락).{0,8}(시간|언제|얼마나)|how (long|soon|fast).{0,30}(reply|respond|answer|hear)|いつ.{0,10}(返信|回答|連絡)|多久.{0,6}(回复|答复)/i;
+const CONTACT_HINT = /전화|연락처|핸드폰|휴대폰|카톡|phone|\btel\b|call you|whatsapp|電話|电话|微信/i;
+const SCOPE_HINT = /하이스|\bHSS\b|인서트|insert|홀더|holder|콜릿|collet|척\b|chuck|측정|PCD|CBN|서멧|cermet|ハイス|インサート|ホルダ|高速钢|刀片|刀柄/i;
+const FAQ_MAIL = FACTS.email || 'info@toolingsolution.ai';
+const FAQ = {
+  ko: {
+    price: '가격·납기·재고는 품번과 수량에 따라 달라 담당자가 견적서로 답해 드립니다.\n«품번(또는 구멍 치수)·피삭재·수량»을 알려 주시면 문의서에 담아 드립니다.',
+    sample: '샘플은 문의를 주시면 담당자가 가능 여부와 조건을 안내해 드립니다.\n필요한 «품번(또는 치수)·피삭재»를 알려 주세요.',
+    reply: '문의를 받으면 담당자가 최대한 빠르게 연락드리겠습니다.\n«품번·피삭재·수량»을 함께 주시면 한 번에 답해 드릴 수 있습니다.',
+    contact: `문의는 이 창 또는 이메일 ${FAQ_MAIL} 로 받습니다. 전화 상담은 운영하지 않습니다.`,
+    scope: '현재 솔리드 초경 공구(드릴·엔드밀·리머·탭)를 취급합니다.\n다른 품목이 필요하시면 문의로 남겨 주세요 — 담당자가 안내해 드립니다.',
+    tap: (a: string, b: string) => `관통 구멍이면 포인트 탭 «${a}», 막힌 구멍이면 스파이럴 탭 «${b}»를 권합니다.\n피삭재와 수량을 알려 주시면 문의서에 담아 드립니다.`,
+    ch: ['SUS304 ⌀8.5 깊이 40 드릴', 'TSD-G-5D-08.5 SCM440 10개'],
+  },
+  en: {
+    price: 'Price, lead time and stock depend on the part number and quantity, so an engineer answers with a written quote.\nSend «part number (or hole size) · workpiece · quantity» and it goes into your inquiry.',
+    sample: 'For samples, send an inquiry and our staff will tell you whether one is available and on what terms.\nPlease give the «part number (or size) · workpiece».',
+    reply: 'We will get back to you as quickly as we can.\nSending «part number · workpiece · quantity» together lets us answer in one go.',
+    contact: `Please use this box or e-mail ${FAQ_MAIL}. We do not take phone inquiries.`,
+    scope: 'We currently supply solid carbide tools (drills, end mills, reamers, taps).\nIf you need something else, leave an inquiry and our staff will advise.',
+    tap: (a: string, b: string) => `For through holes use the spiral-point tap «${a}»; for blind holes the spiral-flute tap «${b}».\nTell us the workpiece and quantity and it goes into your inquiry.`,
+    ch: ['SUS304 Ø8.5, 40 mm deep drill', 'TSD-G-5D-08.5 SCM440 10 pcs'],
+  },
+  ja: {
+    price: '価格・納期・在庫は品番と数量で変わるため、担当者が見積書でお答えします。\n«品番(または穴寸法)・被削材・数量»をお知らせください。',
+    sample: 'サンプルはお問い合わせいただければ、担当者が可否と条件をご案内します。\n«品番(または寸法)・被削材»をお知らせください。',
+    reply: 'お問い合わせにはできるだけ早くご連絡いたします。\n«品番・被削材・数量»を合わせていただくと一度でお答えできます。',
+    contact: `お問い合わせはこの入力欄またはメール ${FAQ_MAIL} で承ります。電話窓口はございません。`,
+    scope: '現在は超硬ソリッド工具(ドリル・エンドミル・リーマ・タップ)を取り扱っています。\nほかの品目はお問い合わせください — 担当者がご案内します。',
+    tap: (a: string, b: string) => `通り穴はポイントタップ «${a}»、止まり穴はスパイラルタップ «${b}» をおすすめします。\n被削材と数量をお知らせください。`,
+    ch: ['SUS304 φ8.5 深さ40 ドリル', 'TSD-G-5D-08.5 SCM440 10本'],
+  },
+  zh: {
+    price: '价格、交期和库存随型号和数量而变，由工程师以书面报价答复。\n请告知«型号(或孔尺寸)·被加工材料·数量»。',
+    sample: '样品请先咨询，负责人会告知能否提供及条件。\n请告知«型号(或尺寸)·被加工材料»。',
+    reply: '收到咨询后，我们会尽快与您联系。\n同时提供«型号·被加工材料·数量»可一次答复。',
+    contact: `请在此输入或发邮件至 ${FAQ_MAIL}。我们不提供电话咨询。`,
+    scope: '目前供应整体硬质合金刀具(钻头、立铣刀、铰刀、丝锥)。\n如需其他品类请留言，负责人会为您说明。',
+    tap: (a: string, b: string) => `通孔建议用螺尖丝锥 «${a}»，盲孔建议用螺旋槽丝锥 «${b}»。\n请告知被加工材料和数量。`,
+    ch: ['SUS304 φ8.5 深40 钻头', 'TSD-G-5D-08.5 SCM440 10支'],
+  },
+};
 const TERMS_HINT = /결제|계좌|세금계산서|인보이스|배송|운송|택배|반품|교환|환불|EXW|incoterm|payment|invoice|shipping|freight|return|refund|支払|配送|返品|付款|运费|发货|退货|付款|運費|退貨|Zahlung|Versand|Lieferung|Rückgabe|Umtausch|pago|envío|devoluci|paiement|livraison|retour|pagamento|entrega|devolução|frete|оплат|доставк|возврат|دفع|شحن|إرجاع|भुगतान|शिपिंग|रिटर्न|pembayaran|pengiriman|pengembalian|thanh toán|vận chuyển|giao hàng|trả lại|ชำระ|จัดส่ง|คืน|ödeme|kargo|nakliye|iade|spedizione|reso|płatno|wysyłk|zwrot/i;
 const XREF_HINT = /대체|다른\s*시리즈|비슷한|환산|대응\s*규격|호환|alternative|equivalent|cross[- ]?ref|相当|対応規格|对应|换算|對應|換算|entspricht|Entsprechung|equivalencia|équivalent|equivalente|аналог|соответств|مكافئ|समकक्ष|setara|tương đương|เทียบเท่า|eşdeğer|karşılığı|odpowiednik/i;
 
@@ -204,6 +251,19 @@ export function analyzeText(raw: string, t: Dict, pendingPhoto: boolean): TextRe
       const hit = nearestByDims(d, raw);
       if (hit) return { resp: askMissing(hit, mat, hasQty(raw), hasEnv(raw), t, qty) ?? specResp(hit, mat, qty, t, t.srcMeas(d.id, d.w), 0.95), pendingPhoto: false };
       return { resp: { kind: 'esc', why: t.rMeas(d.id, d.w), draft: ko.dMeas(d.id, d.w) }, pendingPhoto: false };
+    }
+  }
+
+  // ── 자주 묻는 질문 (가격·납기·샘플·회신·연락처·취급 범위) — 형번이 없는 일반 질문만, 숫자 약속 없음 ──
+  if (!s && !detDims(raw)) {
+    const L = (FAQ as Record<string, typeof FAQ.en>)[t.lang] ?? FAQ.en;
+    const hit = SCOPE_HINT.test(raw) ? L.scope : SAMPLE_HINT.test(raw) ? L.sample : REPLY_HINT.test(raw) ? L.reply : CONTACT_HINT.test(raw) ? L.contact : PRICE_HINT.test(raw) ? L.price : null;
+    if (hit) return { resp: { kind: 'advice', adv: { tx: hit, ch: L.ch } } };
+    // 탭 추천: 나사 호칭만 있으면 관통용·막힌 구멍용 두 가지를 안내
+    const th = normalizeNumbers(raw).toUpperCase().match(/\bM\s?(\d{1,2})(?![\d.])/);
+    if (th && detectTool(raw) === 'T') {
+      const a = byKey(`TST-SP-M${th[1]}`), b = byKey(`TST-CU-M${th[1]}`);
+      if (a && b) return { resp: { kind: 'advice', adv: { tx: L.tap(a.no, b.no), ch: [`${a.no} SCM440 10`, `${b.no} SUS304 10`] } } };
     }
   }
 

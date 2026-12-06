@@ -204,7 +204,7 @@ for (const d of range(0.10, 2.99, 0.01)) {
   for (const xd of [3, 5, 8, 10, 15, 20, 30]) {
     const c = xd >= 10 && d >= 1.0;
     const l1 = r2(d * (xd + 1.5));
-    push(rec('D', 'TSD-MC', `${xd}D${c ? 'C' : ''}`, d, l1, xd <= 8 ? 38 : xd <= 15 ? 50 : 70, 3, 2, xd, 'point', c, SRC_WORLD));
+    push(rec('D', 'TSD-MC', `${xd}D${c ? 'C' : ''}`, d, l1, Math.max(xd <= 8 ? 38 : xd <= 15 ? 50 : 70, Math.ceil((l1 + 25) / 5) * 5), 3, 2, xd, 'point', c, SRC_WORLD)); // 전장은 날 길이 + 자루 물림 25mm 이상
   }
 }
 // TSD-MC 인치 번호 드릴 #61~#80 · 분수 1/64~3/64 (5D)
@@ -451,7 +451,7 @@ for (const b of [3, 4, 5, 6, 8, 10, 12]) for (const w of [0.5, 0.8, 1, 1.5, 2].f
 }
 // TSR-TH 소경 내경 나사 바 — 미터 보통·가는나사 (최소 내경 = 나사 하공)
 for (const t of [...METRIC, ...METRIC_FINE].filter(t => t.major >= 3 && t.major <= 20)) {
-  push(rec('R', 'TSR-TH', t.code, t.tap, r2(t.major * 2.5), t.major <= 6 ? 40 : 50, t.major <= 5 ? 4 : t.major <= 10 ? 6 : 8, 1, 0, 'borer', t.major >= 6, SRC_WORLD), `${t.label}${t.label.includes('×') ? '' : t.pitch} 내경 나사 · 최소 내경 ⌀${t.tap}`);
+  push(rec('R', 'TSR-TH', t.code, t.tap, r2(t.major * 2.5), Math.max(t.major <= 6 ? 40 : 50, Math.ceil((t.major * 2.5 + 25) / 5) * 5), t.major <= 5 ? 4 : t.major <= 10 ? 6 : 8, 1, 0, 'borer', t.major >= 6, SRC_WORLD), `${t.label}${t.label.includes('×') ? '' : t.pitch} 내경 나사 · 최소 내경 ⌀${t.tap}`);
 }
 // TSR-BK 백챔퍼·역면취 미니 바 — 최소 구멍 ⌀2–12, 45°·30°
 for (const b of [2, 2.5, 3, 4, 5, 6, 8, 10, 12]) for (const a of [45, 30]) {
