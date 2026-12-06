@@ -94,7 +94,8 @@ function matDots(p: PDFPage, f: Fonts, groups: string[], x: number, y: number, r
 }
 
 // ── 표지·구분 쪽 공통 (어두운 바탕) ─────────────────────
-const DARK = rgb(0.055, 0.055, 0.063), DARK2 = rgb(0.105, 0.105, 0.118), WHITE = rgb(1, 1, 1), ASH = rgb(0.66, 0.66, 0.69), GOLD_L = rgb(0.86, 0.66, 0.2);
+// 검은 바탕은 쓰지 않는다(2026-12-06 대표 지시) — 흰 바탕 · 크림 면 · 금색 포인트
+const DARK = rgb(1, 1, 1), DARK2 = SOFT, WHITE = INK, ASH = MUTE, GOLD_L = GOLD_D, CREAM = rgb(0.992, 0.972, 0.925), RULE = rgb(0.84, 0.82, 0.78);
 // 자간을 벌린 글자(영문 소제목용)
 function spaced(p: PDFPage, f: Fonts, s: string, x: number, y: number, size: number, gap: number, color = GOLD_L, bold = true) {
   let cx = x;
@@ -295,29 +296,30 @@ function drawSeries(doc: PDFDocument, f: Fonts, std: string, img: PDFImage | und
 function cover(doc: PDFDocument, f: Fonts, logoL: PDFImage, art: (PDFImage | undefined)[], title2: string) {
   const p = doc.addPage([W, H]);
   rect(p, 0, 0, W, H, DARK);
+  rect(p, 0, 396, W, H - 396, CREAM);
+  rect(p, 0, 396, W, 3, GOLD);
   // 머리: 로고 · 판 표시
   const lw = 210;
   p.drawImage(logoL, { x: M, y: H - 78, width: lw, height: (lw * LOGO_H) / LOGO_W });
   const tag = 'PRODUCT CATALOG';
   spaced(p, f, tag, W - M - spacedW(f, tag, 8.5, 2.6), H - 58, 8.5, 2.6);
   txtR(p, f, `Edition ${edition}`, W - M, H - 72, 8.5, false, ASH);
-  hline(p, M, W - M, H - 96, 0.8, rgb(0.24, 0.24, 0.26));
+  hline(p, M, W - M, H - 96, 0.8, RULE);
   // 공구 그림 2점 — 오른쪽으로 흘러나가게
   const [a1, a2] = art;
   if (a1) { const w1 = 560, h1 = (w1 * a1.height) / a1.width; p.drawImage(a1, { x: W - w1 + 70, y: H - 122 - h1, width: w1, height: h1 }); }
   if (a2) { const w2 = 440, h2 = (w2 * a2.height) / a2.width; p.drawImage(a2, { x: W - w2 + 120, y: H - 305 - h2, width: w2, height: h2 }); }
   // 제목
-  rect(p, M, 372, 46, 3, GOLD);
   spaced(p, f, 'SOLID CARBIDE CUTTING TOOLS', M, 350, 10, 3.2);
   txt(p, f, '초경 절삭공구', M, 296, 46, true, WHITE);
   txt(p, f, title2, M, 244, 46, true, WHITE);
   txt(p, f, '드릴  ·  엔드밀  ·  리머  ·  탭', M, 214, 13, false, ASH);
   // 숫자 띠
-  hline(p, M, W - M, 172, 0.8, rgb(0.24, 0.24, 0.26));
+  hline(p, M, W - M, 172, 0.8, RULE);
   const dAll = CATALOG.map(r => r.id_mm);
   const stats: [string, string][] = [[String(Object.keys(SERIES).length), '시리즈  SERIES'], [CATALOG.length.toLocaleString(), '품번  PART NUMBERS'], [`Ø${fmtD(Math.min(...dAll))}–${Math.round(Math.max(...dAll))}`, '지름 범위  mm'], ['6', '소재군  ISO 513']];
   stats.forEach(([n, l], i) => { const x = M + i * ((W - 2 * M) / 4); txt(p, f, n, x, 132, 19, true, GOLD_L); txt(p, f, l, x, 114, 7.5, false, ASH); });
-  hline(p, M, W - M, 92, 0.8, rgb(0.24, 0.24, 0.26));
+  hline(p, M, W - M, 92, 0.8, RULE);
   txt(p, f, 'www.toolingsolution.ai', M, 62, 10, true, WHITE);
   if (FACTS.email) txtR(p, f, FACTS.email, W - M, 62, 10, false, ASH);
 }
@@ -330,7 +332,7 @@ function backCover(doc: PDFDocument, f: Fonts, logoL: PDFImage, art: Map<string,
   // 제품군 4칸
   spaced(p, f, 'LINEUP', M, H - 62, 8.5, 2.6);
   txtR(p, f, `${Object.keys(SERIES).length}개 시리즈 · ${CATALOG.length.toLocaleString()} 품번`, W - M, H - 62, 8.5, false, ASH);
-  hline(p, M, W - M, H - 76, 0.8, rgb(0.24, 0.24, 0.26));
+  hline(p, M, W - M, H - 76, 0.8, RULE);
   const fams: [string, string][] = [['D', 'TSD-G'], ['E', 'TSE-G'], ['R', 'TSR-HX'], ['T', 'TST-CU']];
   const cw = (W - 2 * M - 3 * 12) / 4;
   fams.forEach(([fam, std], i) => {
@@ -362,11 +364,12 @@ function backCover(doc: PDFDocument, f: Fonts, logoL: PDFImage, art: Map<string,
   txt(p, f, '샘플은 문의를 주시면 담당자가 안내해 드립니다.', M + 20, H - 508, 10, false, WHITE);
   txt(p, f, '문의를 받으면 최대한 빠르게 연락드리겠습니다.', M + 20, H - 528, 10, false, WHITE);
   // 맺음: 로고 · 연락처
+  rect(p, 0, 0, W, 262, CREAM); rect(p, 0, 262, W, 3, GOLD);
   const lw = 230;
   p.drawImage(logoL, { x: (W - lw) / 2, y: 206, width: lw, height: (lw * LOGO_H) / LOGO_W });
   ctr('www.toolingsolution.ai', 150, 15, true);
   if (FACTS.email) ctr(FACTS.email, 128, 11, false, ASH);
-  hline(p, M, W - M, 78, 0.8, rgb(0.24, 0.24, 0.26));
+  hline(p, M, W - M, 78, 0.8, RULE);
   txt(p, f, `Edition ${edition}`, M, 56, 8, false, ASH);
   txtR(p, f, '표기 치수는 주문 전 견적서에서 다시 확인해 드립니다.', W - M, 56, 8, false, ASH);
 }
@@ -461,11 +464,8 @@ function materialPage(doc: PDFDocument, f: Fonts, no: number) {
 }
 
 function familyDivider(p: PDFPage, f: Fonts, no: number, fam: string, toc: Map<string, number>, art?: PDFImage) {
-  rect(p, 0, H - 176, W, 176, DARK);
+  rect(p, 0, H - 176, W, 176, CREAM); rect(p, 0, H - 178, W, 2, GOLD);
   chrome(p, f, no, FAM[fam][0], fam);
-  rect(p, M, H - 36, W - 2 * M, 14, DARK);
-  txt(p, f, 'TOOLING SOLUTION', M, H - 28, 8, true, WHITE); txtR(p, f, FAM[fam][0], W - M, H - 28, 8, false, ASH);
-  hline(p, M, W - M, H - 34, 0.8, rgb(0.24, 0.24, 0.26));
   if (art) { const iw = 250, ih = (iw * art.height) / art.width; p.drawImage(art, { x: W - M - 30 - iw, y: H - 108 - ih / 2, width: iw, height: ih }); }
   txt(p, f, FAM[fam][1], M, H - 104, 40, true, WHITE);
   txt(p, f, FAM[fam][0], M, H - 132, 18, true, GOLD_L);
@@ -537,10 +537,9 @@ async function main() {
   // 전체판
   const { doc, f, logo } = await newDoc('Tooling Solution Product Catalog');
   const imgs = await images(doc);
-  const logoL = await doc.embedPng(fs.readFileSync(path.join(ROOT, 'public/brand/ts-logo-light.png')));
   const art = new Map<string, PDFImage | undefined>();
   for (const k of ['TSD-G', 'TSE-G', 'TSR-HX', 'TST-CU']) art.set(k, await alphaImg(doc, k));
-  cover(doc, f, logoL, [art.get('TSD-G'), art.get('TSE-G')], '종합 카탈로그');
+  cover(doc, f, logo, [art.get('TSD-G'), art.get('TSE-G')], '종합 카탈로그');
   const tocPage = doc.addPage([W, H]);
   let no = 3;
   partNoPage(doc, f, no++);
@@ -581,7 +580,7 @@ async function main() {
   });
   guidePages(doc, f);
   // 뒤표지
-  backCover(doc, f, logoL, art);
+  backCover(doc, f, logo, art);
   const bytes = await doc.save({ useObjectStreams: true });
   fs.writeFileSync(path.join(OUT_DIR, 'Tooling-Solution-Catalog.pdf'), bytes);
   console.log(`[catalog-pdf] 전체판 ${doc.getPageCount()}쪽 · ${CATALOG.length} 품번 · ${(bytes.length / 1048576).toFixed(1)}MB · ${((Date.now() - t0) / 1000).toFixed(1)}s`);
