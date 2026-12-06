@@ -73,7 +73,7 @@ export const zh: Dict = {
   fCo: '公司', fCoPh: '例：○○精密', fNm: '联系人', fEm: '邮箱', fPh: '电话',
   fPr: '希望的回复方式', fPrA: '电话', fPrB: '邮箱', escBtn: '提交并获取回复',
   sla: `工程师确认后回复（工作日 ${FACTS.bizStart}:00–${FACTS.bizEnd}:00 KST）`,
-  ticketLine: '已收到您的咨询。', ticketSla: '工程师确认后会用您的语言回复。',
+  ticketLine: '已收到您的咨询。', ticketSla: '工程师确认后会尽快用您的语言与您联系。',
   ticketDirect: '咨询已记录。为确保快速回复，也欢迎通过下方联系方式直接联系我们。',
   eDwg: 'DWG 无法直接读取。请在 CAD 中«导出为 PDF 或 DXF»后重新上传。',
   eBad: '不支持的格式 — 仅接受 PDF、DXF、JPG、PNG、WEBP、XLSX、CSV。',

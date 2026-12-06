@@ -81,7 +81,7 @@ export const ko: Dict = {
   fPr: '회신 선호 수단', fPrA: '전화', fPrB: '이메일', escBtn: '접수하고 회신 받기',
   sla: `담당자가 확인 후 회신합니다 (평일 ${FACTS.bizStart}–${FACTS.bizEnd}시 운영)`,
   ticketLine: '접수가 완료되었습니다.',
-  ticketSla: '담당자가 확인 후 문의하신 언어로 회신드립니다.',
+  ticketSla: '담당자가 확인 후 최대한 빠르게, 문의하신 언어로 연락드리겠습니다.',
   ticketDirect: '접수 정보가 기록되었습니다. 빠르고 확실한 회신을 위해 아래 대표 연락처로도 문의해 주시면 감사하겠습니다.',
   eDwg: 'DWG는 직접 판독이 어렵습니다. CAD에서 «PDF 또는 DXF로 내보내» 다시 올려 주세요. (1차 지원: PDF·DXF)',
   eBad: '지원 형식이 아닙니다 — PDF·DXF·JPG·PNG·WEBP·XLSX·CSV만 받습니다.',

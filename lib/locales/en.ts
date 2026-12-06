@@ -81,7 +81,7 @@ export const en: Dict = {
   fPr: 'Preferred reply', fPrA: 'Phone', fPrB: 'E-mail', escBtn: 'Submit and get a reply',
   sla: `An engineer will check and reply (Mon–Fri ${FACTS.bizStart}:00–${FACTS.bizEnd}:00 KST)`,
   ticketLine: 'Your request has been received.',
-  ticketSla: 'An engineer will check and reply in your language.',
+  ticketSla: 'An engineer will check and reply in your language as quickly as possible.',
   ticketDirect: 'Your request has been recorded. For a fast, certain reply, you are also welcome to contact us directly below.',
   eDwg: 'DWG cannot be read directly. Please «export to PDF or DXF» from your CAD and upload again.',
   eBad: 'Unsupported format — we accept PDF, DXF, JPG, PNG, WEBP, XLSX and CSV.',

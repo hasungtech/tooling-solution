@@ -73,7 +73,7 @@ export const ja: Dict = {
   fCo: '会社名', fCoPh: '例）○○精密', fNm: 'ご担当者', fEm: 'メール', fPh: '電話',
   fPr: 'ご希望の返信方法', fPrA: '電話', fPrB: 'メール', escBtn: '送信して返信を受け取る',
   sla: `担当者が確認して返信します（平日 ${FACTS.bizStart}:00–${FACTS.bizEnd}:00 KST）`,
-  ticketLine: '受付が完了しました。', ticketSla: '担当者が確認し、お問い合わせの言語で返信します。',
+  ticketLine: '受付が完了しました。', ticketSla: '担当者が確認し、できるだけ早くお問い合わせの言語でご連絡します。',
   ticketDirect: '受付内容を記録しました。迅速で確実な返信のため、下記の代表連絡先にもお問い合わせください。',
   eDwg: 'DWGは直接読み取れません。CADで«PDFまたはDXFに書き出して»再度アップロードしてください。',
   eBad: '対応していない形式です — PDF・DXF・JPG・PNG・WEBP・XLSX・CSVのみ受け付けます。',
