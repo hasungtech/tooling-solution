@@ -16,7 +16,7 @@ export const SERIES: Record<string, { name: string; use: string; groups: string 
   'TSD-SF': { name: '직선날 드릴', use: '주철·알루미늄·황동 단칩재, ⌀2~20 3D·5D 오일홀', groups: 'K·N' },
   'TSD-PC': { name: 'PCB 드릴', use: '인쇄회로기판 ⌀0.1~6.5, 생크 3.175', groups: 'N' },
   'TSD-BN': { name: '버니싱 드릴', use: '알루미늄 하공 없이 정밀 구멍(드릴+다듬질 일체), ⌀3~16', groups: 'N' },
-  'TSE-G': { name: '범용 엔드밀', use: '스퀘어 2·3·4날·볼·코너R, ⌀1~32 보통/롱, 인치', groups: 'P·K' },
+  'TSE-G': { name: '범용 엔드밀', use: '스퀘어 2·3·4날·볼·코너R, ⌀1~32 보통/롱, 인치 · AlTiN 코팅', groups: 'P·K' },
   'TSE-S': { name: 'SUS용 엔드밀', use: '스테인리스 — 스퀘어·코너R·볼, ⌀1~32', groups: 'M' },
   'TSE-H': { name: '고경도 엔드밀', use: '열처리 금형강(HRC 45~70) — 스퀘어 4·6날·볼·코너R', groups: 'H·P' },
   'TSE-NT': { name: '내열합금 엔드밀', use: '인코넬·티타늄 — 스퀘어·코너R, ⌀3~32', groups: 'S' },
