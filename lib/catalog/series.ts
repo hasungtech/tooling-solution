@@ -1,7 +1,7 @@
 // 시리즈 이름·용도·적용 소재 — 화면(클라이언트)에서도 가볍게 쓰도록 카탈로그 생성 코드와 분리했다.
 
 export const SERIES: Record<string, { name: string; use: string; groups: string }> = {
-  'TSD-G': { name: '범용 초경 드릴', use: '⌀1~25(0.1mm 간격) 3D·5D 일반/오일홀(C), 8D·12D 오일홀, 인치(분수·번호·문자) · 스터브(스크루머신) 길이 · 왼손(LH) · 이중 선단각 3D', groups: 'P·K·M' },
+  'TSD-G': { name: '범용 초경 드릴', use: '⌀1~25(0.1mm 간격) 3D·5D 일반/오일홀(C), 8D·12D 오일홀, 인치(분수·번호·문자) · 스터브(스크루머신) 길이 · 왼손(LH) · 이중 선단각 3D·5D · 코어 드릴 3날(구멍 확대용)', groups: 'P·K·M' },
   'TSD-HF': { name: '고이송 3날 오일홀 드릴', use: '양산 사이클 단축, ⌀3~20 3D·5D', groups: 'P·K' },
   'TSD-AL': { name: '비철 고나선 드릴', use: '알루미늄·동합금, ⌀1~20 3D·5D·8D', groups: 'N' },
   'TSD-DH': { name: '깊은구멍 오일홀 드릴', use: '10D~50D 심공, ⌀2~16 · 심공 파일럿 드릴(본 드릴 +0.03)', groups: 'P·K·M' },
@@ -24,7 +24,7 @@ export const SERIES: Record<string, { name: string; use: string; groups: string 
   'TSE-HP': { name: '다이내믹 가공 엔드밀', use: '트로코이달·고효율 측면, 가변 리드 5·6·7날, ⌀3~32 · 칩브레이커 · 쿨런트 스루 · 넥 릴리프', groups: 'P·M·K·S' },
   'TSE-RF': { name: '황삭 칩 분할 엔드밀', use: '대량 절삭 황삭, 3·4날 ⌀3~32', groups: 'P·M·K' },
   'TSE-HF': { name: '고이송 엔드밀', use: '얕은 절입·초고이송 면 황삭, ⌀1~32', groups: 'P·H·S' },
-  'TSE-LN': { name: '롱넥 엔드밀', use: '금형 깊은 리브 — 스퀘어·볼·코너R ⌀0.1~6, 넥 3~20×D · 리브 엔드밀(유효길이 지정형 — 범용 AlTiN, 고경도 Si 계열 코팅 ⌀0.1~12)', groups: 'P·H' },
+  'TSE-LN': { name: '롱넥 엔드밀', use: '금형 깊은 리브 — 스퀘어·볼·코너R ⌀0.1~6, 넥 3~20×D · 리브 엔드밀(유효길이 지정형 — 범용 AlTiN, 고경도 Si 계열 코팅 ⌀0.1~12) · 테이퍼넥 볼 R0.2~R3', groups: 'P·H' },
   'TSE-MC': { name: '마이크로 엔드밀', use: '⌀0.03~0.95 미세 가공 (의료·전자·금형) · 인치 소수 .005"~.060"', groups: 'P·H·N' },
   'TSE-BR': { name: '5축 정삭 엔드밀', use: '코니컬 테이퍼볼·배럴·오벌 — 임펠러·블레이드·금형 벽', groups: 'P·S·N' },
   'TSE-CH': { name: '면취 엔드밀', use: '60°·90°·120° 모따기·디버링, 앞뒤 면취, 교차 구멍·뒷면 디버링 밀', groups: 'P·M·K·N·H' },
@@ -38,10 +38,10 @@ export const SERIES: Record<string, { name: string; use: string; groups: string 
   'TSD-HR': { name: '반달(하프라운드) 평저 드릴', use: '경사면·곡면 진입, 교차 구멍 — ⌀0.3~12', groups: 'P·M·K·N·H' },
   'TSD-GD': { name: '건드릴', use: '⌀1.5~16 초심공 20·40·60·80D — 건드릴 머신·고압 급유', groups: 'P·M·K·N' },
   'TSE-KW': { name: '키홈 엔드밀 2날', use: '축 키홈 폭 공차(e8) ⌀1~32, 인치', groups: 'P·M·K' },
-  'TSE-TP': { name: '테이퍼 엔드밀', use: '금형 구배 0.5~5° — 플랫(T)·볼(PB), 선단 ⌀0.5~10 · 러너(탕도) 커터 편측 10~30°', groups: 'P·H' },
+  'TSE-TP': { name: '테이퍼 엔드밀', use: '금형 구배 0.5~5° — 플랫(T)·볼(PB), 선단 ⌀0.5~10 · 러너(탕도) 커터 편측 10~30° · 역구배(백드래프트) 커터 편측 3°·5°', groups: 'P·H' },
   'TSE-EG': { name: '각인(인그레이빙) 커터', use: '문자·눈금·로고, 날끝 10~90° × 선단 폭 0.05~0.5', groups: 'P·M·K·N' },
   'TSE-TS': { name: 'T홈 커터', use: '공작기계 테이블식 T홈 폭 5~28', groups: 'P·K' },
-  'TSE-KS': { name: '키시트·측면 홈 커터', use: '우드러프 키 홈·O링 홈·언더컷, ⌀3~40 × 날폭 0.5~8', groups: 'P·M·K·N' },
+  'TSE-KS': { name: '키시트·측면 홈 커터', use: '우드러프 키 홈·O링 홈·언더컷, ⌀3~40 × 날폭 0.5~8 · 풀 R 날 · 엇갈린 날(스태거)', groups: 'P·M·K·N' },
   'TSE-DV': { name: '도브테일 커터', use: '30°·45°·60° 더브테일 홈 ⌀3~40, O링 더브테일 홈(66°) ⌀2~12', groups: 'P·K·N' },
   'TSE-UC': { name: '언더컷(롤리팝) 커터', use: '구형 날로 뒷면·언더컷·5축 — 감싸는 각 220°·270°·300°, ⌀1~20', groups: 'P·M·K·N' },
   'TSE-RD': { name: '코너 라운딩 커터', use: '모서리 볼록 R0.1~R10', groups: 'P·M·K·N' },
