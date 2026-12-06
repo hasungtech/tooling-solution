@@ -879,6 +879,15 @@ for (const d of range(3, 20, 0.1)) { const m = reamDims(d); push(rec('R', 'TSR-H
 for (const d of [3, 4, 5, 6, 8, 10]) { const m = reamDims(d); push(rec('R', 'TSR-HX', 'DBR', r2(d - 0.03), m.l1, m.l, m.sh, 6, 0, 'helical', true, SRC_WORLD), `교차구멍 디버링 리머 · 구멍 ⌀${d}용(-0.03) · 내부 급유`); }
 // 렌즈형 서클세그먼트: 큰 R의 볼록한 바닥 날 — 5축 바닥면 정삭을 넓은 간격으로
 for (const [d, R, l] of [[4, 6, 62], [6, 10, 62], [8, 0, 75], [10, 0, 83], [12, 25, 93]]) push(rec('E', 'TSE-BR', 'LN3', d, d, l, d <= 6 ? 6 : d, 3, 0, 'oval', false, SRC_WORLD), R ? `렌즈형 3날 · 바닥 R${R} · 5축 바닥 정삭` : '렌즈형 3날 · 5축 바닥 정삭 · 바닥 R은 견적 시 안내');
+// ── 세계 대조 13차 (2026-12-06, 2차 대조: Walter·Micro 100·Iscar): 면취 겸용 나사 밀·프로파일링 바·키웨이 브로칭 바·코너R T홈 ──
+// 면취 겸용 나사 밀: 나사를 깎은 뒤 같은 공구로 입구 90° 면취까지
+for (const t of METRIC.filter(t => t.major >= 3 && t.major <= 16)) { const cd = r2(t.major * 0.75); push(rec('E', 'TSE-TM', `${t.code}CS`, cd, Math.round(t.major * 2 + 4), cd <= 6 ? 57 : 72, Math.max(6, Math.ceil(t.major)), 3, 0, 'thread', cd >= 6, SRC_WORLD), `${t.label}${t.pitch} · 입구 90° 면취 겸용 · 가공 깊이 2×D`); }
+// 소경 프로파일링 바: 선반에서 구멍 안쪽을 모양대로 깎는 바(날끝 R0.1~0.2)
+for (const d of [3, 4, 5, 6, 8]) push(rec('R', 'TSR-BB', 'PF', d, r2(d * 3), 50, d <= 4 ? 4 : d <= 6 ? 6 : 8, 1, 3, 'borer', d >= 3, SRC_WORLD), `내경 프로파일링 · 최소 내경 ⌀${d} · 날끝 R${d <= 4 ? 0.1 : 0.2}`);
+// 키웨이 브로칭 바: 선반 주축을 고정하고 밀어서 구멍 안에 키 홈을 파는 바. 뒤 숫자 = 키 폭
+for (const [w, b] of [[2, 6], [3, 8], [4, 10], [5, 12], [6, 16]]) push(rec('R', 'TSR-GV', `KW${String(w * 10).padStart(2, '0')}`, b, r2(w * 5), b <= 8 ? 60 : 75, b <= 8 ? 8 : 10, 1, 0, 'borer', false, SRC_WORLD), `키웨이 브로칭 · 키 폭 ${w} · 최소 내경 ⌀${b}`);
+// 코너R T홈 커터: 홈 모서리에 R을 남겨 응력 집중을 줄임
+for (const [dd, w] of [[12.5, 6], [16, 8], [18, 8], [21, 9], [25, 11], [32, 14]]) push(rec('E', 'TSE-TS', 'TSR', dd, w, dd <= 21 ? 70 : dd <= 32 ? 90 : 110, dd <= 16 ? 10 : dd <= 25 ? 16 : 25, dd < 20 ? 6 : 8, 0, 'tslot', false, SRC_WORLD), `코너R T홈 · 날폭 ${w} · 모서리 R${dd <= 18 ? 0.5 : 1}`);
 // 같은 지름의 다른 길이·자루 — 품번 타입 뒤에 V(날 길이)T(전장)[S(자루)]를 붙인다. 예 TSE-S-SQ4V25T70-08.0
 const MAKER_VARIANTS: [string, string, string, number, [number, number, number, number][]][] = [ // 시리즈, 기본 타입, 형상, 날수, [지름, L1, L, 자루]
   ['TSE-S', 'SQ4', 'square', 4, [[3, 10, 60, 6], [4, 12, 60, 6], [6, 15, 60, 6], [6, 20, 65, 6], [7, 20, 70, 8], [8, 20, 70, 8], [8, 25, 70, 8], [8, 30, 80, 8], [9, 25, 80, 10], [10, 25, 80, 10], [10, 35, 80, 10], [12, 30, 80, 12], [12, 40, 90, 12]]],
