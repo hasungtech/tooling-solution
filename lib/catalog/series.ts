@@ -6,7 +6,7 @@ export const SERIES: Record<string, { name: string; use: string; groups: string 
   'TSD-AL': { name: '비철 고나선 드릴', use: '알루미늄·동합금, ⌀1~20 3D·5D·8D', groups: 'N' },
   'TSD-DH': { name: '깊은구멍 오일홀 드릴', use: '10D~50D 심공, ⌀2~16', groups: 'P·K·M' },
   'TSD-C': { name: 'NC 스팟 드릴', use: '구멍 위치 잡기·모따기 — 60°·82°·90°·120°·142°, ⌀1~20', groups: 'P·M·K·N·H' },
-  'TSD-PR': { name: '정밀 더블마진 드릴', use: '진원도·직진도 요구 구멍, ⌀3~20 3D·5D', groups: 'P·M·K' },
+  'TSD-PR': { name: '정밀 더블마진 드릴', use: '진원도·직진도 요구 구멍, ⌀3~20 3D·5D 오일홀 · 5D 오일홀 없음 ⌀4~16', groups: 'P·M·K' },
   'TSD-SU': { name: '스테인리스 전용 드릴', use: 'SUS304·316 — 가공경화·구성인선 억제, ⌀1~20 3D·5D·8D', groups: 'M' },
   'TSD-NT': { name: '내열합금·티타늄 드릴', use: '인코넬·Ti-6Al-4V — 저속·내부 급유, ⌀1~20 3D·5D·8D', groups: 'S' },
   'TSD-HD': { name: '고경도강 드릴', use: '열처리강 HRC 50~70, ⌀1~16 3D·5D', groups: 'H' },
